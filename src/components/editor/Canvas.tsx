@@ -100,13 +100,13 @@ export function Canvas() {
       }
 
       // Drawing tools
-      if (['rectangle', 'ellipse', 'frame', 'line', 'polygon'].includes(currentTool)) {
+      if (['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'star'].includes(currentTool)) {
         startDrawing(point)
 
         // Create element immediately
         const elementType = currentTool === 'frame' ? 'frame' : currentTool
         const newId = addElement({
-          type: elementType as 'rectangle' | 'ellipse' | 'frame' | 'line' | 'polygon',
+          type: elementType as 'rectangle' | 'ellipse' | 'frame' | 'line' | 'polygon' | 'star',
           name: `${elementType.charAt(0).toUpperCase() + elementType.slice(1)} ${rootElementIds.length + 1}`,
           x: point.x,
           y: point.y,
@@ -126,6 +126,7 @@ export function Canvas() {
           ...(elementType === 'frame' ? { clipContent: true } : {}),
           ...(elementType === 'line' ? { points: [{ x: 0, y: 0 }, { x: 0, y: 0 }] } : {}),
           ...(elementType === 'polygon' ? { points: [], closed: true, sides: 6 } : {}),
+          ...(elementType === 'star' ? { points: [], numPoints: 5, innerRadius: 0.5 } : {}),
         })
 
         setDrawingElementId(newId)

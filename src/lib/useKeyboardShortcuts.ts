@@ -9,6 +9,7 @@ const toolShortcuts: Record<string, ToolType> = {
   o: 'ellipse',
   l: 'line',
   p: 'polygon',
+  s: 'star',
   t: 'text',
   f: 'frame',
   c: 'comment',

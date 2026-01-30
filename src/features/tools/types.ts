@@ -5,6 +5,7 @@ export type ToolType =
   | 'ellipse'
   | 'line'
   | 'polygon'
+  | 'star'
   | 'text'
   | 'frame'
   | 'comment'

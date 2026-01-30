@@ -7,6 +7,7 @@ export type ElementType =
   | 'ellipse'
   | 'line'
   | 'polygon'
+  | 'star'
   | 'text'
   | 'frame'
   | 'image'
@@ -209,6 +210,13 @@ export interface ImageElement extends BaseElement {
   originalHeight: number
 }
 
+export interface StarElement extends BaseElement {
+  type: 'star'
+  points: Point[]
+  numPoints: number
+  innerRadius: number
+}
+
 export interface GroupElement extends BaseElement {
   type: 'group'
 }
@@ -219,6 +227,7 @@ export type Element =
   | EllipseElement
   | LineElement
   | PolygonElement
+  | StarElement
   | TextElement
   | FrameElement
   | ImageElement

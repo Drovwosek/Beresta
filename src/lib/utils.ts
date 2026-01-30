@@ -41,3 +41,42 @@ export function generatePolygonPoints(width: number, height: number, sides: numb
 
   return points
 }
+
+/**
+ * Generate points for a star shape
+ * @param width - Width of the bounding box
+ * @param height - Height of the bounding box
+ * @param numPoints - Number of star points/rays (3-12)
+ * @param innerRadius - Inner radius ratio (0-1), default 0.5
+ * @returns Array of points centered at (0, 0), alternating outer and inner points
+ */
+export function generateStarPoints(
+  width: number,
+  height: number,
+  numPoints: number,
+  innerRadius: number = 0.5
+): Point[] {
+  const points: Point[] = []
+  const centerX = width / 2
+  const centerY = height / 2
+  const outerRadiusX = width / 2
+  const outerRadiusY = height / 2
+  const innerRadiusX = outerRadiusX * innerRadius
+  const innerRadiusY = outerRadiusY * innerRadius
+
+  // Start from top (angle = -90 degrees)
+  const startAngle = -Math.PI / 2
+
+  for (let i = 0; i < numPoints * 2; i++) {
+    const angle = startAngle + (i * Math.PI) / numPoints
+    const isOuter = i % 2 === 0
+    const radiusX = isOuter ? outerRadiusX : innerRadiusX
+    const radiusY = isOuter ? outerRadiusY : innerRadiusY
+
+    const x = centerX + radiusX * Math.cos(angle)
+    const y = centerY + radiusY * Math.sin(angle)
+    points.push({ x, y })
+  }
+
+  return points
+}

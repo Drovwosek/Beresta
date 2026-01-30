@@ -8,6 +8,7 @@ import {
   Circle,
   Minus,
   Pentagon,
+  Star,
   Type,
   Frame,
   MessageSquare,
@@ -32,6 +33,7 @@ const tools: ToolButton[] = [
   { tool: 'ellipse', icon: <Circle size={20} />, label: 'Эллипс', shortcut: 'O' },
   { tool: 'line', icon: <Minus size={20} />, label: 'Линия', shortcut: 'L' },
   { tool: 'polygon', icon: <Pentagon size={20} />, label: 'Полигон', shortcut: 'P' },
+  { tool: 'star', icon: <Star size={20} />, label: 'Звезда', shortcut: 'S' },
   { tool: 'text', icon: <Type size={20} />, label: 'Текст', shortcut: 'T' },
   { tool: 'comment', icon: <MessageSquare size={20} />, label: 'Комментарий', shortcut: 'C' },
 ]
