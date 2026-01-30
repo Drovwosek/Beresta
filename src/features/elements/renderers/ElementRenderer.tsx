@@ -1,0 +1,37 @@
+import { memo } from 'react'
+import type { Element } from '../types'
+import { RectangleRenderer } from './RectangleRenderer'
+import { EllipseRenderer } from './EllipseRenderer'
+import { FrameRenderer } from './FrameRenderer'
+import { LineRenderer } from './LineRenderer'
+
+export interface ElementRendererProps {
+  element: Element
+  isSelected: boolean
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const rendererMap: Record<string, React.FC<any>> = {
+  rectangle: RectangleRenderer,
+  ellipse: EllipseRenderer,
+  frame: FrameRenderer,
+  line: LineRenderer,
+}
+
+export const ElementRenderer = memo(function ElementRenderer({
+  element,
+  isSelected,
+}: ElementRendererProps) {
+  if (!element.visible) {
+    return null
+  }
+
+  const Renderer = rendererMap[element.type]
+
+  if (!Renderer) {
+    console.warn(`Unknown element type: ${element.type}`)
+    return null
+  }
+
+  return <Renderer element={element} isSelected={isSelected} />
+})

@@ -1,0 +1,267 @@
+import { useEditorStore } from '@/stores'
+import type { Element, Fill, SolidFill } from '@/features/elements/types'
+
+export function RightPanel() {
+  const selectedIds = useEditorStore((s) => s.selectedIds)
+  const elements = useEditorStore((s) => s.elements)
+  const updateElement = useEditorStore((s) => s.updateElement)
+
+  const selectedElements = selectedIds
+    .map((id) => elements[id])
+    .filter(Boolean)
+
+  if (selectedElements.length === 0) {
+    return (
+      <div className="w-[280px] bg-white border-l border-neutral-200 flex flex-col">
+        <div className="p-4 text-center text-sm text-neutral-400">
+          Выберите элемент
+        </div>
+      </div>
+    )
+  }
+
+  const element = selectedElements[0]
+  const multipleSelected = selectedElements.length > 1
+
+  return (
+    <div className="w-[280px] bg-white border-l border-neutral-200 flex flex-col overflow-y-auto">
+      {/* Header */}
+      <div className="px-4 py-3 border-b border-neutral-200">
+        <h3 className="text-sm font-medium text-neutral-900">
+          {multipleSelected
+            ? `${selectedElements.length} объектов`
+            : element.name}
+        </h3>
+        <p className="text-xs text-neutral-500 capitalize">{element.type}</p>
+      </div>
+
+      {/* Position & Size */}
+      <Section title="Позиция">
+        <div className="grid grid-cols-2 gap-2">
+          <PropertyInput
+            label="X"
+            value={element.x}
+            onChange={(v) => updateElement(element.id, { x: v })}
+          />
+          <PropertyInput
+            label="Y"
+            value={element.y}
+            onChange={(v) => updateElement(element.id, { y: v })}
+          />
+          <PropertyInput
+            label="W"
+            value={element.width}
+            onChange={(v) => updateElement(element.id, { width: v })}
+          />
+          <PropertyInput
+            label="H"
+            value={element.height}
+            onChange={(v) => updateElement(element.id, { height: v })}
+          />
+        </div>
+        <div className="mt-2">
+          <PropertyInput
+            label="Угол"
+            value={element.rotation}
+            onChange={(v) => updateElement(element.id, { rotation: v })}
+            suffix="°"
+          />
+        </div>
+      </Section>
+
+      {/* Fill */}
+      <Section title="Заливка">
+        <FillEditor
+          fills={element.fills}
+          onChange={(fills) => updateElement(element.id, { fills })}
+        />
+      </Section>
+
+      {/* Stroke */}
+      <Section title="Обводка">
+        <StrokeEditor
+          strokes={element.strokes}
+          onChange={(strokes) => updateElement(element.id, { strokes })}
+        />
+      </Section>
+
+      {/* Opacity */}
+      <Section title="Прозрачность">
+        <div className="flex items-center gap-2">
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={element.opacity * 100}
+            onChange={(e) =>
+              updateElement(element.id, {
+                opacity: parseInt(e.target.value) / 100,
+              })
+            }
+            className="flex-1"
+          />
+          <span className="text-sm text-neutral-600 w-10 text-right">
+            {Math.round(element.opacity * 100)}%
+          </span>
+        </div>
+      </Section>
+    </div>
+  )
+}
+
+function Section({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="px-4 py-3 border-b border-neutral-100">
+      <h4 className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-2">
+        {title}
+      </h4>
+      {children}
+    </div>
+  )
+}
+
+interface PropertyInputProps {
+  label: string
+  value: number
+  onChange: (value: number) => void
+  suffix?: string
+}
+
+function PropertyInput({ label, value, onChange, suffix }: PropertyInputProps) {
+  return (
+    <div className="flex items-center gap-1">
+      <label className="text-xs text-neutral-500 w-4">{label}</label>
+      <div className="flex-1 relative">
+        <input
+          type="number"
+          value={Math.round(value * 100) / 100}
+          onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
+          className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+        />
+        {suffix && (
+          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-neutral-400">
+            {suffix}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+interface FillEditorProps {
+  fills: Fill[]
+  onChange: (fills: Fill[]) => void
+}
+
+function FillEditor({ fills, onChange }: FillEditorProps) {
+  const fill = fills[0] as SolidFill | undefined
+
+  const handleColorChange = (color: string) => {
+    if (fill) {
+      onChange([{ ...fill, color }])
+    } else {
+      onChange([{ type: 'solid', color, opacity: 1 }])
+    }
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        type="color"
+        value={fill?.color || '#D9D9D9'}
+        onChange={(e) => handleColorChange(e.target.value)}
+        className="w-8 h-8 rounded border border-neutral-200 cursor-pointer"
+      />
+      <input
+        type="text"
+        value={fill?.color?.toUpperCase() || '#D9D9D9'}
+        onChange={(e) => handleColorChange(e.target.value)}
+        className="flex-1 px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+      />
+    </div>
+  )
+}
+
+interface StrokeEditorProps {
+  strokes: Element['strokes']
+  onChange: (strokes: Element['strokes']) => void
+}
+
+function StrokeEditor({ strokes, onChange }: StrokeEditorProps) {
+  const stroke = strokes[0]
+
+  const handleColorChange = (color: string) => {
+    if (stroke) {
+      onChange([{ ...stroke, color }])
+    } else {
+      onChange([
+        {
+          color,
+          width: 1,
+          opacity: 1,
+          align: 'center',
+          cap: 'round',
+          join: 'round',
+        },
+      ])
+    }
+  }
+
+  const handleWidthChange = (width: number) => {
+    if (stroke) {
+      onChange([{ ...stroke, width }])
+    }
+  }
+
+  if (!stroke) {
+    return (
+      <button
+        onClick={() =>
+          onChange([
+            {
+              color: '#000000',
+              width: 1,
+              opacity: 1,
+              align: 'center',
+              cap: 'round',
+              join: 'round',
+            },
+          ])
+        }
+        className="text-sm text-blue-600 hover:text-blue-700"
+      >
+        + Добавить обводку
+      </button>
+    )
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          value={stroke.color}
+          onChange={(e) => handleColorChange(e.target.value)}
+          className="w-8 h-8 rounded border border-neutral-200 cursor-pointer"
+        />
+        <input
+          type="text"
+          value={stroke.color.toUpperCase()}
+          onChange={(e) => handleColorChange(e.target.value)}
+          className="flex-1 px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+        />
+      </div>
+      <PropertyInput
+        label="Толщина"
+        value={stroke.width}
+        onChange={handleWidthChange}
+      />
+    </div>
+  )
+}

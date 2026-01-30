@@ -1,0 +1,330 @@
+import { useRef, useEffect, useCallback, useState } from 'react'
+import { Stage, Layer, Rect, Line } from 'react-konva'
+import type Konva from 'konva'
+import { useEditorStore } from '@/stores'
+import { ElementRenderer } from '@/features/elements/renderers/ElementRenderer'
+import { SelectionBox } from './SelectionBox'
+import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS } from '@/features/elements/types'
+
+export function Canvas() {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<Konva.Stage>(null)
+  const [stageSize, setStageSize] = useState({ width: 800, height: 600 })
+
+  // Store
+  const elements = useEditorStore((s) => s.elements)
+  const rootElementIds = useEditorStore((s) => s.rootElementIds)
+  const selectedIds = useEditorStore((s) => s.selectedIds)
+  const currentTool = useEditorStore((s) => s.currentTool)
+  const zoom = useEditorStore((s) => s.zoom)
+  const panX = useEditorStore((s) => s.panX)
+  const panY = useEditorStore((s) => s.panY)
+  const canvasWidth = useEditorStore((s) => s.canvasWidth)
+  const canvasHeight = useEditorStore((s) => s.canvasHeight)
+  const backgroundColor = useEditorStore((s) => s.backgroundColor)
+  const showGrid = useEditorStore((s) => s.showGrid)
+  const gridSize = useEditorStore((s) => s.gridSize)
+  const isDrawing = useEditorStore((s) => s.isDrawing)
+  const drawStartPoint = useEditorStore((s) => s.drawStartPoint)
+
+  const setZoom = useEditorStore((s) => s.setZoom)
+  const setPan = useEditorStore((s) => s.setPan)
+  const panBy = useEditorStore((s) => s.panBy)
+  const select = useEditorStore((s) => s.select)
+  const clearSelection = useEditorStore((s) => s.clearSelection)
+  const addElement = useEditorStore((s) => s.addElement)
+  const startDrawing = useEditorStore((s) => s.startDrawing)
+  const finishDrawing = useEditorStore((s) => s.finishDrawing)
+  const updateElement = useEditorStore((s) => s.updateElement)
+
+  // Track drawing element
+  const [drawingElementId, setDrawingElementId] = useState<string | null>(null)
+
+  // Resize observer
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const updateSize = () => {
+      setStageSize({
+        width: container.clientWidth,
+        height: container.clientHeight,
+      })
+    }
+
+    updateSize()
+    const observer = new ResizeObserver(updateSize)
+    observer.observe(container)
+
+    return () => observer.disconnect()
+  }, [])
+
+  // Center canvas initially
+  useEffect(() => {
+    const centerX = (stageSize.width - canvasWidth * zoom) / 2
+    const centerY = (stageSize.height - canvasHeight * zoom) / 2
+    setPan(centerX, centerY)
+  }, [stageSize.width, stageSize.height])
+
+  // Get root elements sorted by order
+  const rootElements = rootElementIds
+    .map((id) => elements[id])
+    .filter(Boolean)
+    .sort((a, b) => a.order - b.order)
+
+  // Get canvas coordinates from stage event
+  const getCanvasPoint = useCallback(
+    (_e: Konva.KonvaEventObject<MouseEvent>) => {
+      const stage = stageRef.current
+      if (!stage) return { x: 0, y: 0 }
+
+      const pos = stage.getPointerPosition()
+      if (!pos) return { x: 0, y: 0 }
+
+      return {
+        x: (pos.x - panX) / zoom,
+        y: (pos.y - panY) / zoom,
+      }
+    },
+    [zoom, panX, panY]
+  )
+
+  // Mouse handlers
+  const handleMouseDown = useCallback(
+    (e: Konva.KonvaEventObject<MouseEvent>) => {
+      const point = getCanvasPoint(e)
+
+      // Hand tool - start panning
+      if (currentTool === 'hand') {
+        return
+      }
+
+      // Drawing tools
+      if (['rectangle', 'ellipse', 'frame', 'line'].includes(currentTool)) {
+        startDrawing(point)
+
+        // Create element immediately
+        const elementType = currentTool === 'frame' ? 'frame' : currentTool
+        const newId = addElement({
+          type: elementType as 'rectangle' | 'ellipse' | 'frame' | 'line',
+          name: `${elementType.charAt(0).toUpperCase() + elementType.slice(1)} ${rootElementIds.length + 1}`,
+          x: point.x,
+          y: point.y,
+          width: elementType === 'line' ? 0 : 0,
+          height: elementType === 'line' ? 0 : 0,
+          rotation: 0,
+          parentId: null,
+          visible: true,
+          locked: false,
+          opacity: 1,
+          blendMode: 'normal',
+          fills: elementType === 'line' ? [] : [{ ...DEFAULT_FILL }],
+          strokes: elementType === 'line' ? [{ color: '#000000', width: 2, opacity: 1, align: 'center', cap: 'round', join: 'round' }] : [],
+          ...(elementType === 'rectangle' || elementType === 'frame'
+            ? { cornerRadius: { ...DEFAULT_CORNER_RADIUS } }
+            : {}),
+          ...(elementType === 'frame' ? { clipContent: true } : {}),
+          ...(elementType === 'line' ? { points: [{ x: 0, y: 0 }, { x: 0, y: 0 }] } : {}),
+        })
+
+        setDrawingElementId(newId)
+        select(newId)
+        return
+      }
+
+      // Select tool - clicked on empty space
+      if (currentTool === 'select' && e.target === e.target.getStage()) {
+        clearSelection()
+      }
+    },
+    [currentTool, getCanvasPoint, startDrawing, addElement, select, clearSelection, rootElementIds.length]
+  )
+
+  const handleMouseMove = useCallback(
+    (e: Konva.KonvaEventObject<MouseEvent>) => {
+      const stage = stageRef.current
+      if (!stage) return
+
+      // Panning with hand tool or middle mouse
+      if (currentTool === 'hand' && e.evt.buttons === 1) {
+        panBy(e.evt.movementX, e.evt.movementY)
+        return
+      }
+
+      // Drawing
+      if (isDrawing && drawStartPoint && drawingElementId) {
+        const point = getCanvasPoint(e)
+        const element = elements[drawingElementId]
+
+        if (element && element.type === 'line') {
+          // For line: update second point
+          updateElement(drawingElementId, {
+            points: [{ x: 0, y: 0 }, { x: point.x - drawStartPoint.x, y: point.y - drawStartPoint.y }],
+          })
+        } else {
+          // For rectangle/ellipse/frame: update dimensions
+          const width = point.x - drawStartPoint.x
+          const height = point.y - drawStartPoint.y
+
+          // Handle negative dimensions
+          const x = width < 0 ? point.x : drawStartPoint.x
+          const y = height < 0 ? point.y : drawStartPoint.y
+
+          updateElement(drawingElementId, {
+            x,
+            y,
+            width: Math.abs(width),
+            height: Math.abs(height),
+          })
+        }
+      }
+    },
+    [currentTool, isDrawing, drawStartPoint, drawingElementId, getCanvasPoint, panBy, updateElement]
+  )
+
+  const handleMouseUp = useCallback(() => {
+    if (isDrawing) {
+      finishDrawing()
+      setDrawingElementId(null)
+    }
+  }, [isDrawing, finishDrawing])
+
+  // Wheel handler for zoom
+  const handleWheel = useCallback(
+    (e: Konva.KonvaEventObject<WheelEvent>) => {
+      e.evt.preventDefault()
+
+      const stage = stageRef.current
+      if (!stage) return
+
+      // Zoom with Ctrl/Cmd + wheel
+      if (e.evt.ctrlKey || e.evt.metaKey) {
+        const oldZoom = zoom
+        const pointer = stage.getPointerPosition()
+        if (!pointer) return
+
+        const mousePointTo = {
+          x: (pointer.x - panX) / oldZoom,
+          y: (pointer.y - panY) / oldZoom,
+        }
+
+        const direction = e.evt.deltaY > 0 ? -1 : 1
+        const newZoom = Math.min(Math.max(oldZoom * (1 + direction * 0.1), 0.1), 10)
+
+        const newPos = {
+          x: pointer.x - mousePointTo.x * newZoom,
+          y: pointer.y - mousePointTo.y * newZoom,
+        }
+
+        setZoom(newZoom)
+        setPan(newPos.x, newPos.y)
+      } else {
+        // Pan with wheel
+        panBy(-e.evt.deltaX, -e.evt.deltaY)
+      }
+    },
+    [zoom, panX, panY, setZoom, setPan, panBy]
+  )
+
+  // Grid lines
+  const gridLines = []
+  if (showGrid && zoom > 0.3) {
+    const scaledGridSize = gridSize * zoom
+    const startX = (panX % scaledGridSize) - scaledGridSize
+    const startY = (panY % scaledGridSize) - scaledGridSize
+
+    for (let x = startX; x < stageSize.width + scaledGridSize; x += scaledGridSize) {
+      gridLines.push(
+        <Line
+          key={`v-${x}`}
+          points={[x, 0, x, stageSize.height]}
+          stroke="#E5E5E5"
+          strokeWidth={1}
+          listening={false}
+        />
+      )
+    }
+
+    for (let y = startY; y < stageSize.height + scaledGridSize; y += scaledGridSize) {
+      gridLines.push(
+        <Line
+          key={`h-${y}`}
+          points={[0, y, stageSize.width, y]}
+          stroke="#E5E5E5"
+          strokeWidth={1}
+          listening={false}
+        />
+      )
+    }
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full h-full"
+      style={{
+        cursor:
+          currentTool === 'hand'
+            ? 'grab'
+            : ['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'text', 'star'].includes(currentTool)
+              ? 'crosshair'
+              : 'default',
+      }}
+    >
+      <Stage
+        ref={stageRef}
+        width={stageSize.width}
+        height={stageSize.height}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onWheel={handleWheel}
+      >
+        {/* Grid layer */}
+        <Layer listening={false}>{gridLines}</Layer>
+
+        {/* Canvas background & elements */}
+        <Layer
+          x={panX}
+          y={panY}
+          scaleX={zoom}
+          scaleY={zoom}
+        >
+          {/* Canvas background */}
+          <Rect
+            x={0}
+            y={0}
+            width={canvasWidth}
+            height={canvasHeight}
+            fill={backgroundColor}
+            shadowColor="black"
+            shadowBlur={20}
+            shadowOpacity={0.1}
+            shadowOffsetX={0}
+            shadowOffsetY={4}
+            listening={false}
+          />
+
+          {/* Elements */}
+          {rootElements.map((element) => (
+            <ElementRenderer
+              key={element.id}
+              element={element}
+              isSelected={selectedIds.includes(element.id)}
+            />
+          ))}
+        </Layer>
+
+        {/* Selection layer */}
+        <Layer
+          x={panX}
+          y={panY}
+          scaleX={zoom}
+          scaleY={zoom}
+        >
+          <SelectionBox />
+        </Layer>
+      </Stage>
+    </div>
+  )
+}

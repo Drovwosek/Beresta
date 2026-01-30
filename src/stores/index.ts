@@ -1,0 +1,461 @@
+import { create } from 'zustand'
+import { subscribeWithSelector } from 'zustand/middleware'
+import { immer } from 'zustand/middleware/immer'
+import type { Element } from '@/features/elements/types'
+import type { ToolType } from '@/features/tools/types'
+import { generateId } from '@/lib/utils'
+
+// ============================================
+// STORE STATE TYPE
+// ============================================
+
+interface EditorState {
+  // Document
+  documentName: string
+
+  // Elements
+  elements: Record<string, Element>
+  rootElementIds: string[]
+
+  // Selection
+  selectedIds: string[]
+  hoveredId: string | null
+
+  // Tools
+  currentTool: ToolType
+  isDrawing: boolean
+  drawStartPoint: { x: number; y: number } | null
+
+  // Canvas
+  zoom: number
+  panX: number
+  panY: number
+  canvasWidth: number
+  canvasHeight: number
+  backgroundColor: string
+  showGrid: boolean
+  gridSize: number
+
+  // History
+  past: Array<{ elements: Record<string, Element>; rootElementIds: string[] }>
+  future: Array<{ elements: Record<string, Element>; rootElementIds: string[] }>
+}
+
+interface EditorActions {
+  // Document
+  setDocumentName: (name: string) => void
+
+  // Elements
+  addElement: (element: Omit<Element, 'id' | 'createdAt' | 'updatedAt' | 'order'>) => string
+  updateElement: (id: string, updates: Partial<Element>) => void
+  deleteElement: (id: string) => void
+  deleteSelectedElements: () => void
+  duplicateElement: (id: string) => string | null
+
+  // Selection
+  select: (id: string) => void
+  selectMultiple: (ids: string[]) => void
+  addToSelection: (id: string) => void
+  toggleSelection: (id: string) => void
+  clearSelection: () => void
+  selectAll: () => void
+  setHovered: (id: string | null) => void
+
+  // Tools
+  setTool: (tool: ToolType) => void
+  startDrawing: (point: { x: number; y: number }) => void
+  finishDrawing: () => void
+  cancelDrawing: () => void
+
+  // Canvas
+  setZoom: (zoom: number) => void
+  zoomIn: () => void
+  zoomOut: () => void
+  resetView: () => void
+  setPan: (x: number, y: number) => void
+  panBy: (dx: number, dy: number) => void
+  setCanvasSize: (width: number, height: number) => void
+  setBackgroundColor: (color: string) => void
+  toggleGrid: () => void
+
+  // Coordinates
+  screenToCanvas: (screenX: number, screenY: number) => { x: number; y: number }
+
+  // History
+  pushHistory: () => void
+  undo: () => void
+  redo: () => void
+  canUndo: () => boolean
+  canRedo: () => boolean
+
+  // Helpers
+  getElementById: (id: string) => Element | undefined
+  getSelectedElements: () => Element[]
+  getChildrenOf: (parentId: string | null) => Element[]
+}
+
+export type EditorStore = EditorState & EditorActions
+
+// ============================================
+// INITIAL STATE
+// ============================================
+
+const initialState: EditorState = {
+  documentName: 'Untitled',
+  elements: {},
+  rootElementIds: [],
+  selectedIds: [],
+  hoveredId: null,
+  currentTool: 'select',
+  isDrawing: false,
+  drawStartPoint: null,
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  canvasWidth: 1920,
+  canvasHeight: 1080,
+  backgroundColor: '#FFFFFF',
+  showGrid: true,
+  gridSize: 10,
+  past: [],
+  future: [],
+}
+
+// ============================================
+// STORE
+// ============================================
+
+export const useEditorStore = create<EditorStore>()(
+  subscribeWithSelector(
+    immer((set, get) => ({
+      ...initialState,
+
+      // Document
+      setDocumentName: (name) => {
+        set((state) => {
+          state.documentName = name
+        })
+      },
+
+      // Elements
+      addElement: (elementData) => {
+        const id = generateId()
+        const now = Date.now()
+        const state = get()
+
+        // Determine order
+        const siblings = elementData.parentId
+          ? Object.values(state.elements).filter((el) => el.parentId === elementData.parentId)
+          : state.rootElementIds.map((rid) => state.elements[rid])
+        const order = siblings.length
+
+        const element = {
+          ...elementData,
+          id,
+          order,
+          createdAt: now,
+          updatedAt: now,
+        } as Element
+
+        set((state) => {
+          state.elements[id] = element
+          if (element.parentId === null) {
+            state.rootElementIds.push(id)
+          }
+        })
+
+        get().pushHistory()
+        return id
+      },
+
+      updateElement: (id, updates) => {
+        set((state) => {
+          if (state.elements[id]) {
+            Object.assign(state.elements[id], {
+              ...updates,
+              updatedAt: Date.now(),
+            })
+          }
+        })
+        get().pushHistory()
+      },
+
+      deleteElement: (id) => {
+        set((state) => {
+          const element = state.elements[id]
+          if (!element) return
+
+          // Recursively delete children
+          const deleteRecursive = (elementId: string) => {
+            const children = Object.values(state.elements).filter(
+              (el) => el.parentId === elementId
+            )
+            children.forEach((child) => deleteRecursive(child.id))
+            delete state.elements[elementId]
+          }
+
+          deleteRecursive(id)
+
+          // Remove from rootElementIds
+          if (element.parentId === null) {
+            state.rootElementIds = state.rootElementIds.filter((eid) => eid !== id)
+          }
+
+          // Remove from selection
+          state.selectedIds = state.selectedIds.filter((sid) => sid !== id)
+        })
+        get().pushHistory()
+      },
+
+      deleteSelectedElements: () => {
+        const { selectedIds, deleteElement } = get()
+        selectedIds.forEach((id) => deleteElement(id))
+      },
+
+      duplicateElement: (id) => {
+        const element = get().elements[id]
+        if (!element) return null
+
+        const { id: _id, createdAt: _ca, updatedAt: _ua, order: _o, ...rest } = element
+        const newId = get().addElement({
+          ...rest,
+          name: `${element.name} copy`,
+          x: element.x + 20,
+          y: element.y + 20,
+        } as Omit<Element, 'id' | 'createdAt' | 'updatedAt' | 'order'>)
+
+        return newId
+      },
+
+      // Selection
+      select: (id) => {
+        set((state) => {
+          state.selectedIds = [id]
+        })
+      },
+
+      selectMultiple: (ids) => {
+        set((state) => {
+          state.selectedIds = ids
+        })
+      },
+
+      addToSelection: (id) => {
+        set((state) => {
+          if (!state.selectedIds.includes(id)) {
+            state.selectedIds.push(id)
+          }
+        })
+      },
+
+      toggleSelection: (id) => {
+        const isSelected = get().selectedIds.includes(id)
+        if (isSelected) {
+          set((state) => {
+            state.selectedIds = state.selectedIds.filter((sid) => sid !== id)
+          })
+        } else {
+          get().addToSelection(id)
+        }
+      },
+
+      clearSelection: () => {
+        set((state) => {
+          state.selectedIds = []
+        })
+      },
+
+      selectAll: () => {
+        set((state) => {
+          state.selectedIds = Object.keys(state.elements)
+        })
+      },
+
+      setHovered: (id) => {
+        set((state) => {
+          state.hoveredId = id
+        })
+      },
+
+      // Tools
+      setTool: (tool) => {
+        set((state) => {
+          state.currentTool = tool
+          state.isDrawing = false
+          state.drawStartPoint = null
+        })
+      },
+
+      startDrawing: (point) => {
+        set((state) => {
+          state.isDrawing = true
+          state.drawStartPoint = point
+        })
+      },
+
+      finishDrawing: () => {
+        set((state) => {
+          state.isDrawing = false
+          state.drawStartPoint = null
+          state.currentTool = 'select'
+        })
+      },
+
+      cancelDrawing: () => {
+        set((state) => {
+          state.isDrawing = false
+          state.drawStartPoint = null
+        })
+      },
+
+      // Canvas
+      setZoom: (zoom) => {
+        set((state) => {
+          state.zoom = Math.min(Math.max(zoom, 0.1), 10)
+        })
+      },
+
+      zoomIn: () => {
+        set((state) => {
+          state.zoom = Math.min(state.zoom * 1.2, 10)
+        })
+      },
+
+      zoomOut: () => {
+        set((state) => {
+          state.zoom = Math.max(state.zoom / 1.2, 0.1)
+        })
+      },
+
+      resetView: () => {
+        set((state) => {
+          state.zoom = 1
+          state.panX = 0
+          state.panY = 0
+        })
+      },
+
+      setPan: (x, y) => {
+        set((state) => {
+          state.panX = x
+          state.panY = y
+        })
+      },
+
+      panBy: (dx, dy) => {
+        set((state) => {
+          state.panX += dx
+          state.panY += dy
+        })
+      },
+
+      setCanvasSize: (width, height) => {
+        set((state) => {
+          state.canvasWidth = width
+          state.canvasHeight = height
+        })
+      },
+
+      setBackgroundColor: (color) => {
+        set((state) => {
+          state.backgroundColor = color
+        })
+      },
+
+      toggleGrid: () => {
+        set((state) => {
+          state.showGrid = !state.showGrid
+        })
+      },
+
+      // Coordinates
+      screenToCanvas: (screenX, screenY) => {
+        const { zoom, panX, panY } = get()
+        return {
+          x: (screenX - panX) / zoom,
+          y: (screenY - panY) / zoom,
+        }
+      },
+
+      // History
+      pushHistory: () => {
+        set((state) => {
+          const snapshot = {
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          }
+
+          state.past.push(snapshot)
+          if (state.past.length > 50) {
+            state.past.shift()
+          }
+          state.future = []
+        })
+      },
+
+      undo: () => {
+        const { past } = get()
+        if (past.length === 0) return
+
+        set((state) => {
+          const current = {
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          }
+
+          const previous = state.past.pop()!
+          state.future.push(current)
+
+          state.elements = previous.elements
+          state.rootElementIds = previous.rootElementIds
+          state.selectedIds = state.selectedIds.filter((id) => previous.elements[id])
+        })
+      },
+
+      redo: () => {
+        const { future } = get()
+        if (future.length === 0) return
+
+        set((state) => {
+          const current = {
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          }
+
+          const next = state.future.pop()!
+          state.past.push(current)
+
+          state.elements = next.elements
+          state.rootElementIds = next.rootElementIds
+          state.selectedIds = state.selectedIds.filter((id) => next.elements[id])
+        })
+      },
+
+      canUndo: () => get().past.length > 0,
+      canRedo: () => get().future.length > 0,
+
+      // Helpers
+      getElementById: (id) => get().elements[id],
+
+      getSelectedElements: () => {
+        const { elements, selectedIds } = get()
+        return selectedIds.map((id) => elements[id]).filter(Boolean)
+      },
+
+      getChildrenOf: (parentId) => {
+        return Object.values(get().elements)
+          .filter((el) => el.parentId === parentId)
+          .sort((a, b) => a.order - b.order)
+      },
+    }))
+  )
+)
+
+// ============================================
+// SELECTORS
+// ============================================
+
+export const useElements = () => useEditorStore((state) => state.elements)
+export const useSelectedIds = () => useEditorStore((state) => state.selectedIds)
+export const useCurrentTool = () => useEditorStore((state) => state.currentTool)
+export const useZoom = () => useEditorStore((state) => state.zoom)
