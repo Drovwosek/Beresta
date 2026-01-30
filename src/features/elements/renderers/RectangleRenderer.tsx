@@ -1,5 +1,5 @@
-import { Rect } from 'react-konva'
-import type { RectangleElement } from '../types'
+import { Rect, Group } from 'react-konva'
+import type { RectangleElement, Element } from '../types'
 import { useEditorStore } from '@/stores'
 import { applyFillToKonva } from '@/lib/gradients'
 
@@ -15,11 +15,11 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
   const currentTool = useEditorStore((s) => s.currentTool)
   const setHovered = useEditorStore((s) => s.setHovered)
 
-  // Get fill props
-  const fillProps = applyFillToKonva(element)
-
   // Get stroke
   const stroke = element.strokes[0]
+
+  // Multiple fills support
+  const hasMultipleFills = element.fills.length > 1
 
   // Corner radius (use uniform value for now)
   const cornerRadius = element.cornerRadius?.uniform
@@ -66,6 +66,44 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
       rotation: node.rotation(),
     })
   }
+
+  // Render multiple fills
+  if (hasMultipleFills) {
+    return (
+      <Group
+        x={element.x}
+        y={element.y}
+        rotation={element.rotation}
+        draggable={currentTool === 'select' && !element.locked}
+        onClick={handleClick}
+        onTap={handleClick}
+        onDragEnd={handleDragEnd}
+        onTransformEnd={handleTransformEnd}
+        onMouseEnter={() => setHovered(element.id)}
+        onMouseLeave={() => setHovered(null)}
+      >
+        {element.fills.map((fill, index) => {
+          const tempElement: Element = { ...element, fills: [fill] }
+          const fillProps = applyFillToKonva(tempElement)
+          return (
+            <Rect
+              key={index}
+              width={element.width}
+              height={element.height}
+              {...fillProps}
+              stroke={index === element.fills.length - 1 ? stroke?.color : undefined}
+              strokeWidth={index === element.fills.length - 1 ? stroke?.width || 0 : 0}
+              cornerRadius={cornerRadius}
+              listening={false}
+            />
+          )
+        })}
+      </Group>
+    )
+  }
+
+  // Single fill
+  const fillProps = applyFillToKonva(element)
 
   return (
     <Rect
