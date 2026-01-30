@@ -144,6 +144,140 @@ export function RightPanel() {
         </Section>
       )}
 
+      {/* Text Settings */}
+      {element.type === 'text' && (
+        <Section title="Текст">
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs text-neutral-500 mb-1 block">Содержание</label>
+              <textarea
+                value={element.text}
+                onChange={(e) =>
+                  updateElement(element.id, { text: e.target.value })
+                }
+                className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none resize-none"
+                rows={3}
+              />
+            </div>
+            <div>
+              <label className="text-xs text-neutral-500 mb-1 block">Шрифт</label>
+              <select
+                value={element.textStyle.fontFamily}
+                onChange={(e) =>
+                  updateElement(element.id, {
+                    textStyle: { ...element.textStyle, fontFamily: e.target.value },
+                  })
+                }
+                className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+              >
+                <option value="Inter">Inter</option>
+                <option value="Arial">Arial</option>
+                <option value="Helvetica">Helvetica</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Courier New">Courier New</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-xs text-neutral-500 mb-1 block">Размер</label>
+                <input
+                  type="number"
+                  value={element.textStyle.fontSize}
+                  onChange={(e) =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        fontSize: parseInt(e.target.value) || 16,
+                      },
+                    })
+                  }
+                  className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-neutral-500 mb-1 block">Вес</label>
+                <select
+                  value={element.textStyle.fontWeight}
+                  onChange={(e) =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        fontWeight: parseInt(e.target.value) as any,
+                      },
+                    })
+                  }
+                  className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+                >
+                  <option value="400">Regular</option>
+                  <option value="500">Medium</option>
+                  <option value="600">Semi Bold</option>
+                  <option value="700">Bold</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="text-xs text-neutral-500 mb-1 block">Выравнивание</label>
+              <div className="grid grid-cols-3 gap-1">
+                {(['left', 'center', 'right'] as const).map((align) => (
+                  <button
+                    key={align}
+                    onClick={() =>
+                      updateElement(element.id, {
+                        textStyle: { ...element.textStyle, textAlign: align },
+                      })
+                    }
+                    className={`px-2 py-1 text-xs rounded ${
+                      element.textStyle.textAlign === align
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                    }`}
+                  >
+                    {align === 'left' ? 'Слева' : align === 'center' ? 'Центр' : 'Справа'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-xs text-neutral-500 mb-1 block">Высота строки</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={element.textStyle.lineHeight}
+                  onChange={(e) =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        lineHeight: parseFloat(e.target.value) || 1.2,
+                      },
+                    })
+                  }
+                  className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-neutral-500 mb-1 block">Межбуквенное</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={element.textStyle.letterSpacing}
+                  onChange={(e) =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        letterSpacing: parseFloat(e.target.value) || 0,
+                      },
+                    })
+                  }
+                  className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+        </Section>
+      )}
+
       {/* Fill */}
       <Section title="Заливка">
         <FillEditor

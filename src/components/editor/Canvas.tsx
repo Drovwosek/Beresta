@@ -4,7 +4,7 @@ import type Konva from 'konva'
 import { useEditorStore } from '@/stores'
 import { ElementRenderer } from '@/features/elements/renderers/ElementRenderer'
 import { SelectionBox } from './SelectionBox'
-import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS } from '@/features/elements/types'
+import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
 
 export function Canvas() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -100,25 +100,25 @@ export function Canvas() {
       }
 
       // Drawing tools
-      if (['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'star'].includes(currentTool)) {
+      if (['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'star', 'text'].includes(currentTool)) {
         startDrawing(point)
 
         // Create element immediately
         const elementType = currentTool === 'frame' ? 'frame' : currentTool
         const newId = addElement({
-          type: elementType as 'rectangle' | 'ellipse' | 'frame' | 'line' | 'polygon' | 'star',
+          type: elementType as 'rectangle' | 'ellipse' | 'frame' | 'line' | 'polygon' | 'star' | 'text',
           name: `${elementType.charAt(0).toUpperCase() + elementType.slice(1)} ${rootElementIds.length + 1}`,
           x: point.x,
           y: point.y,
-          width: 0,
-          height: 0,
+          width: elementType === 'text' ? 200 : 0,
+          height: elementType === 'text' ? 50 : 0,
           rotation: 0,
           parentId: null,
           visible: true,
           locked: false,
           opacity: 1,
           blendMode: 'normal',
-          fills: elementType === 'line' ? [] : [{ ...DEFAULT_FILL }],
+          fills: elementType === 'line' ? [] : elementType === 'text' ? [{ type: 'solid', color: '#000000', opacity: 1 }] : [{ ...DEFAULT_FILL }],
           strokes: elementType === 'line' ? [{ color: '#000000', width: 2, opacity: 1, align: 'center', cap: 'round', join: 'round' }] : [],
           ...(elementType === 'rectangle' || elementType === 'frame'
             ? { cornerRadius: { ...DEFAULT_CORNER_RADIUS } }
@@ -127,10 +127,18 @@ export function Canvas() {
           ...(elementType === 'line' ? { points: [{ x: 0, y: 0 }, { x: 0, y: 0 }] } : {}),
           ...(elementType === 'polygon' ? { points: [], closed: true, sides: 6 } : {}),
           ...(elementType === 'star' ? { points: [], numPoints: 5, innerRadius: 0.5 } : {}),
+          ...(elementType === 'text' ? { text: 'Text', textStyle: { ...DEFAULT_TEXT_STYLE }, autoWidth: true, autoHeight: true } : {}),
         })
 
         setDrawingElementId(newId)
         select(newId)
+
+        // For text, finish drawing immediately (no drag needed)
+        if (elementType === 'text') {
+          finishDrawing()
+          setDrawingElementId(null)
+        }
+
         return
       }
 
