@@ -1,5 +1,6 @@
 import { useEditorStore } from '@/stores'
-import type { Element, Fill, SolidFill } from '@/features/elements/types'
+import type { Element } from '@/features/elements/types'
+import { GradientEditor } from '@/components/editor/GradientEditor'
 
 export function RightPanel() {
   const selectedIds = useEditorStore((s) => s.selectedIds)
@@ -280,7 +281,7 @@ export function RightPanel() {
 
       {/* Fill */}
       <Section title="Заливка">
-        <FillEditor
+        <GradientEditor
           fills={element.fills}
           onChange={(fills) => updateElement(element.id, { fills })}
         />
@@ -363,39 +364,6 @@ function PropertyInput({ label, value, onChange, suffix }: PropertyInputProps) {
   )
 }
 
-interface FillEditorProps {
-  fills: Fill[]
-  onChange: (fills: Fill[]) => void
-}
-
-function FillEditor({ fills, onChange }: FillEditorProps) {
-  const fill = fills[0] as SolidFill | undefined
-
-  const handleColorChange = (color: string) => {
-    if (fill) {
-      onChange([{ ...fill, color }])
-    } else {
-      onChange([{ type: 'solid', color, opacity: 1 }])
-    }
-  }
-
-  return (
-    <div className="flex items-center gap-2">
-      <input
-        type="color"
-        value={fill?.color || '#D9D9D9'}
-        onChange={(e) => handleColorChange(e.target.value)}
-        className="w-8 h-8 rounded border border-neutral-200 cursor-pointer"
-      />
-      <input
-        type="text"
-        value={fill?.color?.toUpperCase() || '#D9D9D9'}
-        onChange={(e) => handleColorChange(e.target.value)}
-        className="flex-1 px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
-      />
-    </div>
-  )
-}
 
 interface StrokeEditorProps {
   strokes: Element['strokes']

@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { Line } from 'react-konva'
 import { useEditorStore } from '@/stores'
 import { generateStarPoints } from '@/lib/utils'
+import { applyFillToKonva } from '@/lib/gradients'
 import type { StarElement } from '../types'
 
 interface StarRendererProps {
@@ -48,8 +49,8 @@ export function StarRenderer({ element, isSelected }: StarRendererProps) {
   // Convert points to flat array for Konva
   const points = starPoints.flatMap((p) => [p.x, p.y])
 
-  // Get fill and stroke
-  const fill = element.fills[0]
+  // Get fill props and stroke
+  const fillProps = applyFillToKonva(element)
   const stroke = element.strokes[0]
 
   return (
@@ -62,9 +63,7 @@ export function StarRenderer({ element, isSelected }: StarRendererProps) {
       closed={true}
 
       // Appearance
-      fill={fill?.type === 'solid' ? fill.color : undefined}
-      fillEnabled={!!fill}
-      opacity={element.opacity * (fill?.opacity || 1)}
+      {...fillProps}
 
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}

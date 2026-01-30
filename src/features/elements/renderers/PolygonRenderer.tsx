@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { Line } from 'react-konva'
 import { useEditorStore } from '@/stores'
 import { generatePolygonPoints } from '@/lib/utils'
+import { applyFillToKonva } from '@/lib/gradients'
 import type { PolygonElement } from '../types'
 
 interface PolygonRendererProps {
@@ -42,8 +43,8 @@ export function PolygonRenderer({ element, isSelected }: PolygonRendererProps) {
   // Convert points to flat array for Konva
   const points = polygonPoints.flatMap((p) => [p.x, p.y])
 
-  // Get fill and stroke
-  const fill = element.fills[0]
+  // Get fill props and stroke
+  const fillProps = applyFillToKonva(element)
   const stroke = element.strokes[0]
 
   return (
@@ -56,9 +57,7 @@ export function PolygonRenderer({ element, isSelected }: PolygonRendererProps) {
       closed={element.closed}
 
       // Appearance
-      fill={fill?.type === 'solid' ? fill.color : undefined}
-      fillEnabled={!!fill}
-      opacity={element.opacity * (fill?.opacity || 1)}
+      {...fillProps}
 
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}

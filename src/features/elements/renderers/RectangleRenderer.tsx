@@ -1,6 +1,7 @@
 import { Rect } from 'react-konva'
-import type { RectangleElement, SolidFill } from '../types'
+import type { RectangleElement } from '../types'
 import { useEditorStore } from '@/stores'
+import { applyFillToKonva } from '@/lib/gradients'
 
 interface RectangleRendererProps {
   element: RectangleElement
@@ -14,10 +15,8 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
   const currentTool = useEditorStore((s) => s.currentTool)
   const setHovered = useEditorStore((s) => s.setHovered)
 
-  // Get fill color
-  const fill = element.fills[0] as SolidFill | undefined
-  const fillColor = fill ? fill.color : 'transparent'
-  const fillOpacity = fill ? fill.opacity : 1
+  // Get fill props
+  const fillProps = applyFillToKonva(element)
 
   // Get stroke
   const stroke = element.strokes[0]
@@ -76,8 +75,7 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
       width={element.width}
       height={element.height}
       rotation={element.rotation}
-      fill={fillColor}
-      opacity={element.opacity * fillOpacity}
+      {...fillProps}
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}
       cornerRadius={cornerRadius}

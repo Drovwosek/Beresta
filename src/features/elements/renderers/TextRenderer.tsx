@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Text } from 'react-konva'
 import { useEditorStore } from '@/stores'
+import { applyFillToKonva } from '@/lib/gradients'
 import type { TextElement } from '../types'
 
 interface TextRendererProps {
@@ -40,7 +41,7 @@ export function TextRenderer({ element, isSelected }: TextRendererProps) {
   if (!element.visible) return null
 
   const { textStyle } = element
-  const fill = element.fills[0]
+  const fillProps = applyFillToKonva(element)
 
   return (
     <>
@@ -67,8 +68,7 @@ export function TextRenderer({ element, isSelected }: TextRendererProps) {
         textDecoration={textStyle.textDecoration}
 
         // Appearance
-        fill={fill?.type === 'solid' ? fill.color : '#000000'}
-        opacity={element.opacity * (fill?.opacity || 1)}
+        {...fillProps}
 
         // Interaction
         onClick={handleClick}

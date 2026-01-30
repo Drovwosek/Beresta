@@ -1,6 +1,7 @@
 import { Ellipse } from 'react-konva'
-import type { EllipseElement, SolidFill } from '../types'
+import type { EllipseElement } from '../types'
 import { useEditorStore } from '@/stores'
+import { applyFillToKonva } from '@/lib/gradients'
 
 interface EllipseRendererProps {
   element: EllipseElement
@@ -14,10 +15,8 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
   const currentTool = useEditorStore((s) => s.currentTool)
   const setHovered = useEditorStore((s) => s.setHovered)
 
-  // Get fill color
-  const fill = element.fills[0] as SolidFill | undefined
-  const fillColor = fill ? fill.color : 'transparent'
-  const fillOpacity = fill ? fill.opacity : 1
+  // Get fill props
+  const fillProps = applyFillToKonva(element)
 
   // Get stroke
   const stroke = element.strokes[0]
@@ -50,8 +49,7 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
       radiusX={element.width / 2}
       radiusY={element.height / 2}
       rotation={element.rotation}
-      fill={fillColor}
-      opacity={element.opacity * fillOpacity}
+      {...fillProps}
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}
       draggable={currentTool === 'select' && !element.locked}

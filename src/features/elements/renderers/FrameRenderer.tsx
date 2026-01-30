@@ -1,6 +1,7 @@
 import { Rect, Group, Text } from 'react-konva'
-import type { FrameElement, SolidFill } from '../types'
+import type { FrameElement } from '../types'
 import { useEditorStore } from '@/stores'
+import { applyFillToKonva } from '@/lib/gradients'
 
 interface FrameRendererProps {
   element: FrameElement
@@ -14,10 +15,8 @@ export function FrameRenderer({ element, isSelected: _isSelected }: FrameRendere
   const currentTool = useEditorStore((s) => s.currentTool)
   const setHovered = useEditorStore((s) => s.setHovered)
 
-  // Get fill color
-  const fill = element.fills[0] as SolidFill | undefined
-  const fillColor = fill ? fill.color : '#FFFFFF'
-  const fillOpacity = fill ? fill.opacity : 1
+  // Get fill props
+  const fillProps = applyFillToKonva(element)
 
   // Get stroke
   const stroke = element.strokes[0]
@@ -83,8 +82,7 @@ export function FrameRenderer({ element, isSelected: _isSelected }: FrameRendere
       <Rect
         width={element.width}
         height={element.height}
-        fill={fillColor}
-        opacity={element.opacity * fillOpacity}
+        {...fillProps}
         stroke={stroke?.color || '#CCCCCC'}
         strokeWidth={stroke?.width || 1}
         cornerRadius={cornerRadius}
