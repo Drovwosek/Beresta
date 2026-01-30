@@ -69,6 +69,32 @@ export function RightPanel() {
         </div>
       </Section>
 
+      {/* Polygon Settings */}
+      {element.type === 'polygon' && (
+        <Section title="Полигон">
+          <div className="space-y-2">
+            <label className="text-xs text-neutral-500">Количество сторон</label>
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min="3"
+                max="12"
+                value={element.sides}
+                onChange={(e) =>
+                  updateElement(element.id, {
+                    sides: parseInt(e.target.value),
+                  })
+                }
+                className="flex-1"
+              />
+              <span className="text-sm text-neutral-600 w-8 text-right">
+                {element.sides}
+              </span>
+            </div>
+          </div>
+        </Section>
+      )}
+
       {/* Fill */}
       <Section title="Заливка">
         <FillEditor

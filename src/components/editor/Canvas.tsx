@@ -100,18 +100,18 @@ export function Canvas() {
       }
 
       // Drawing tools
-      if (['rectangle', 'ellipse', 'frame', 'line'].includes(currentTool)) {
+      if (['rectangle', 'ellipse', 'frame', 'line', 'polygon'].includes(currentTool)) {
         startDrawing(point)
 
         // Create element immediately
         const elementType = currentTool === 'frame' ? 'frame' : currentTool
         const newId = addElement({
-          type: elementType as 'rectangle' | 'ellipse' | 'frame' | 'line',
+          type: elementType as 'rectangle' | 'ellipse' | 'frame' | 'line' | 'polygon',
           name: `${elementType.charAt(0).toUpperCase() + elementType.slice(1)} ${rootElementIds.length + 1}`,
           x: point.x,
           y: point.y,
-          width: elementType === 'line' ? 0 : 0,
-          height: elementType === 'line' ? 0 : 0,
+          width: 0,
+          height: 0,
           rotation: 0,
           parentId: null,
           visible: true,
@@ -125,6 +125,7 @@ export function Canvas() {
             : {}),
           ...(elementType === 'frame' ? { clipContent: true } : {}),
           ...(elementType === 'line' ? { points: [{ x: 0, y: 0 }, { x: 0, y: 0 }] } : {}),
+          ...(elementType === 'polygon' ? { points: [], closed: true, sides: 6 } : {}),
         })
 
         setDrawingElementId(newId)
@@ -162,7 +163,7 @@ export function Canvas() {
             points: [{ x: 0, y: 0 }, { x: point.x - drawStartPoint.x, y: point.y - drawStartPoint.y }],
           })
         } else {
-          // For rectangle/ellipse/frame: update dimensions
+          // For rectangle/ellipse/frame/polygon: update dimensions
           const width = point.x - drawStartPoint.x
           const height = point.y - drawStartPoint.y
 

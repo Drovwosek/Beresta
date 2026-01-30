@@ -4,6 +4,7 @@ import { RectangleRenderer } from './RectangleRenderer'
 import { EllipseRenderer } from './EllipseRenderer'
 import { FrameRenderer } from './FrameRenderer'
 import { LineRenderer } from './LineRenderer'
+import { PolygonRenderer } from './PolygonRenderer'
 
 export interface ElementRendererProps {
   element: Element
@@ -16,6 +17,7 @@ const rendererMap: Record<string, React.FC<any>> = {
   ellipse: EllipseRenderer,
   frame: FrameRenderer,
   line: LineRenderer,
+  polygon: PolygonRenderer,
 }
 
 export const ElementRenderer = memo(function ElementRenderer({

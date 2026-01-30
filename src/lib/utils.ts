@@ -9,3 +9,35 @@ export function cn(...inputs: ClassValue[]) {
 export function generateId(): string {
   return nanoid(12)
 }
+
+export interface Point {
+  x: number
+  y: number
+}
+
+/**
+ * Generate points for a regular polygon
+ * @param width - Width of the bounding box
+ * @param height - Height of the bounding box
+ * @param sides - Number of sides (3-12)
+ * @returns Array of points centered at (0, 0)
+ */
+export function generatePolygonPoints(width: number, height: number, sides: number): Point[] {
+  const points: Point[] = []
+  const centerX = width / 2
+  const centerY = height / 2
+  const radiusX = width / 2
+  const radiusY = height / 2
+
+  // Start from top (angle = -90 degrees)
+  const startAngle = -Math.PI / 2
+
+  for (let i = 0; i < sides; i++) {
+    const angle = startAngle + (i * 2 * Math.PI) / sides
+    const x = centerX + radiusX * Math.cos(angle)
+    const y = centerY + radiusY * Math.sin(angle)
+    points.push({ x, y })
+  }
+
+  return points
+}

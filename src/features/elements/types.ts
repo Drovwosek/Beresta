@@ -185,6 +185,7 @@ export interface PolygonElement extends BaseElement {
   type: 'polygon'
   points: Point[]
   closed: boolean
+  sides: number
 }
 
 export interface TextElement extends BaseElement {
