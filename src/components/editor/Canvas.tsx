@@ -237,6 +237,75 @@ export function Canvas() {
     [zoom, panX, panY, setZoom, setPan, panBy]
   )
 
+  // Drag & Drop handlers
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+  }, [])
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+
+      const files = Array.from(e.dataTransfer.files)
+      const imageFiles = files.filter((file) =>
+        file.type.match(/^image\/(png|jpeg|jpg|gif|webp)/)
+      )
+
+      if (imageFiles.length === 0) return
+
+      // Get drop position relative to canvas
+      const containerRect = containerRef.current?.getBoundingClientRect()
+      if (!containerRect) return
+
+      const dropX = e.clientX - containerRect.left
+      const dropY = e.clientY - containerRect.top
+
+      // Convert to canvas coordinates
+      const canvasX = (dropX - panX) / zoom
+      const canvasY = (dropY - panY) / zoom
+
+      // Process each image file
+      imageFiles.forEach((file, index) => {
+        const reader = new FileReader()
+        reader.onload = (event) => {
+          const dataURL = event.target?.result as string
+          if (!dataURL) return
+
+          // Create a temporary image to get dimensions
+          const img = new window.Image()
+          img.onload = () => {
+            // Create ImageElement
+            addElement({
+              type: 'image',
+              name: file.name,
+              x: canvasX + index * 20,
+              y: canvasY + index * 20,
+              width: img.width,
+              height: img.height,
+              rotation: 0,
+              parentId: null,
+              visible: true,
+              locked: false,
+              opacity: 1,
+              blendMode: 'normal',
+              fills: [],
+              strokes: [],
+              effects: [],
+              src: dataURL,
+              originalWidth: img.width,
+              originalHeight: img.height,
+            } as any)
+          }
+          img.src = dataURL
+        }
+        reader.readAsDataURL(file)
+      })
+    },
+    [addElement, panX, panY, zoom]
+  )
+
   // Grid lines
   const gridLines = []
   if (showGrid && zoom > 0.3) {
@@ -281,6 +350,8 @@ export function Canvas() {
               ? 'crosshair'
               : 'default',
       }}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
     >
       <Stage
         ref={stageRef}
