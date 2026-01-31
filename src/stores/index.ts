@@ -88,6 +88,14 @@ interface EditorActions {
   canUndo: () => boolean
   canRedo: () => boolean
 
+  // Alignment
+  alignLeft: () => void
+  alignRight: () => void
+  alignCenter: () => void
+  alignTop: () => void
+  alignBottom: () => void
+  alignMiddle: () => void
+
   // Helpers
   getElementById: (id: string) => Element | undefined
   getSelectedElements: () => Element[]
@@ -433,6 +441,142 @@ export const useEditorStore = create<EditorStore>()(
 
       canUndo: () => get().past.length > 0,
       canRedo: () => get().future.length > 0,
+
+      // Alignment
+      alignLeft: () => {
+        const { selectedIds, elements } = get()
+        if (selectedIds.length < 2) return
+
+        // Find minimum X
+        const minX = Math.min(...selectedIds.map((id) => elements[id].x))
+
+        // Update all selected elements
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          selectedIds.forEach((id) => {
+            if (state.elements[id]) {
+              state.elements[id].x = minX
+            }
+          })
+        })
+      },
+
+      alignRight: () => {
+        const { selectedIds, elements } = get()
+        if (selectedIds.length < 2) return
+
+        // Find maximum right edge (x + width)
+        const maxRight = Math.max(...selectedIds.map((id) => elements[id].x + elements[id].width))
+
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          selectedIds.forEach((id) => {
+            if (state.elements[id]) {
+              state.elements[id].x = maxRight - state.elements[id].width
+            }
+          })
+        })
+      },
+
+      alignCenter: () => {
+        const { selectedIds, elements } = get()
+        if (selectedIds.length < 2) return
+
+        // Find center of all elements (average of centers)
+        const centers = selectedIds.map((id) => elements[id].x + elements[id].width / 2)
+        const avgCenter = centers.reduce((a, b) => a + b, 0) / centers.length
+
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          selectedIds.forEach((id) => {
+            if (state.elements[id]) {
+              state.elements[id].x = avgCenter - state.elements[id].width / 2
+            }
+          })
+        })
+      },
+
+      alignTop: () => {
+        const { selectedIds, elements } = get()
+        if (selectedIds.length < 2) return
+
+        // Find minimum Y
+        const minY = Math.min(...selectedIds.map((id) => elements[id].y))
+
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          selectedIds.forEach((id) => {
+            if (state.elements[id]) {
+              state.elements[id].y = minY
+            }
+          })
+        })
+      },
+
+      alignBottom: () => {
+        const { selectedIds, elements } = get()
+        if (selectedIds.length < 2) return
+
+        // Find maximum bottom edge (y + height)
+        const maxBottom = Math.max(...selectedIds.map((id) => elements[id].y + elements[id].height))
+
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          selectedIds.forEach((id) => {
+            if (state.elements[id]) {
+              state.elements[id].y = maxBottom - state.elements[id].height
+            }
+          })
+        })
+      },
+
+      alignMiddle: () => {
+        const { selectedIds, elements } = get()
+        if (selectedIds.length < 2) return
+
+        // Find center of all elements (average of centers)
+        const centers = selectedIds.map((id) => elements[id].y + elements[id].height / 2)
+        const avgCenter = centers.reduce((a, b) => a + b, 0) / centers.length
+
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          selectedIds.forEach((id) => {
+            if (state.elements[id]) {
+              state.elements[id].y = avgCenter - state.elements[id].height / 2
+            }
+          })
+        })
+      },
 
       // Helpers
       getElementById: (id) => get().elements[id],

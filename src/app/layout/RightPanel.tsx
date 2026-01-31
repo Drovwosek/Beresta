@@ -2,6 +2,7 @@ import { useEditorStore } from '@/stores'
 import type { Element } from '@/features/elements/types'
 import { GradientEditor } from '@/components/editor/GradientEditor'
 import { EffectsEditor } from '@/components/editor/EffectsEditor'
+import { AlignmentToolbar } from '@/components/editor/AlignmentToolbar'
 
 export function RightPanel() {
   const selectedIds = useEditorStore((s) => s.selectedIds)
@@ -36,6 +37,13 @@ export function RightPanel() {
         </h3>
         <p className="text-xs text-neutral-500 capitalize">{element.type}</p>
       </div>
+
+      {/* Alignment Tools - показывать только для множественного выбора */}
+      {multipleSelected && (
+        <Section title="Выравнивание">
+          <AlignmentToolbar />
+        </Section>
+      )}
 
       {/* Position & Size */}
       <Section title="Позиция">
