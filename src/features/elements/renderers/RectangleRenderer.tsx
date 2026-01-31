@@ -21,6 +21,17 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
   // Get effects
   const effectsProps = applyEffectsToKonva(element.effects || [])
 
+  // Blend mode
+  const blendModeMap: Record<string, GlobalCompositeOperation> = {
+    normal: 'source-over',
+    multiply: 'multiply',
+    screen: 'screen',
+    overlay: 'overlay',
+    darken: 'darken',
+    lighten: 'lighten',
+  }
+  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+
   // Multiple fills support
   const hasMultipleFills = element.fills.length > 1
 
@@ -84,6 +95,7 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
         onTransformEnd={handleTransformEnd}
         onMouseEnter={() => setHovered(element.id)}
         onMouseLeave={() => setHovered(null)}
+        globalCompositeOperation={globalCompositeOperation}
       >
         {element.fills.map((fill, index) => {
           const tempElement: Element = { ...element, fills: [fill] }
@@ -131,6 +143,7 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
       onTransformEnd={handleTransformEnd}
       onMouseEnter={() => setHovered(element.id)}
       onMouseLeave={() => setHovered(null)}
+      globalCompositeOperation={globalCompositeOperation}
     />
   )
 }

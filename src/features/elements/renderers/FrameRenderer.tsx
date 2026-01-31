@@ -24,6 +24,17 @@ export function FrameRenderer({ element, isSelected: _isSelected }: FrameRendere
   // Get effects
   const effectsProps = applyEffectsToKonva(element.effects || [])
 
+  // Blend mode
+  const blendModeMap: Record<string, GlobalCompositeOperation> = {
+    normal: 'source-over',
+    multiply: 'multiply',
+    screen: 'screen',
+    overlay: 'overlay',
+    darken: 'darken',
+    lighten: 'lighten',
+  }
+  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+
   // Corner radius
   const cornerRadius = element.cornerRadius?.uniform
     ? element.cornerRadius.topLeft
@@ -91,6 +102,7 @@ export function FrameRenderer({ element, isSelected: _isSelected }: FrameRendere
         dash={stroke?.dash}
         {...effectsProps}
         cornerRadius={cornerRadius}
+        globalCompositeOperation={globalCompositeOperation}
       />
     </Group>
   )

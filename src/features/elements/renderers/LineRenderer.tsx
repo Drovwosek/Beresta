@@ -38,6 +38,17 @@ export function LineRenderer({ element, isSelected }: LineRendererProps) {
   // Convert points to flat array for Konva
   const points = element.points.flatMap((p) => [p.x, p.y])
 
+  // Blend mode
+  const blendModeMap: Record<string, GlobalCompositeOperation> = {
+    normal: 'source-over',
+    multiply: 'multiply',
+    screen: 'screen',
+    overlay: 'overlay',
+    darken: 'darken',
+    lighten: 'lighten',
+  }
+  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+
   return (
     <Line
       // Transform
@@ -53,6 +64,7 @@ export function LineRenderer({ element, isSelected }: LineRendererProps) {
       dash={stroke?.dash}
       lineCap={stroke?.cap || 'round'}
       lineJoin={stroke?.join || 'round'}
+      globalCompositeOperation={globalCompositeOperation}
 
       // Interaction
       onClick={handleClick}

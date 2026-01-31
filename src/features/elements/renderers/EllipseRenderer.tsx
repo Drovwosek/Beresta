@@ -24,6 +24,17 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
   // Get effects
   const effectsProps = applyEffectsToKonva(element.effects || [])
 
+  // Blend mode
+  const blendModeMap: Record<string, GlobalCompositeOperation> = {
+    normal: 'source-over',
+    multiply: 'multiply',
+    screen: 'screen',
+    overlay: 'overlay',
+    darken: 'darken',
+    lighten: 'lighten',
+  }
+  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+
   const handleClick = (e: any) => {
     if (element.locked) return
     e.cancelBubble = true
@@ -63,6 +74,7 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
       onDragEnd={handleDragEnd}
       onMouseEnter={() => setHovered(element.id)}
       onMouseLeave={() => setHovered(null)}
+      globalCompositeOperation={globalCompositeOperation}
     />
   )
 }

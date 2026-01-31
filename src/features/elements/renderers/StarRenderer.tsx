@@ -53,6 +53,17 @@ export function StarRenderer({ element, isSelected }: StarRendererProps) {
   const fillProps = applyFillToKonva(element)
   const stroke = element.strokes[0]
 
+  // Blend mode
+  const blendModeMap: Record<string, GlobalCompositeOperation> = {
+    normal: 'source-over',
+    multiply: 'multiply',
+    screen: 'screen',
+    overlay: 'overlay',
+    darken: 'darken',
+    lighten: 'lighten',
+  }
+  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+
   return (
     <Line
       // Transform
@@ -71,6 +82,7 @@ export function StarRenderer({ element, isSelected }: StarRendererProps) {
       dash={stroke?.dash}
       lineCap={stroke?.cap || 'round'}
       lineJoin={stroke?.join || 'round'}
+      globalCompositeOperation={globalCompositeOperation}
 
       // Interaction
       onClick={handleClick}

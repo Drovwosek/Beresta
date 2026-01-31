@@ -43,6 +43,17 @@ export function TextRenderer({ element, isSelected }: TextRendererProps) {
   const { textStyle } = element
   const fillProps = applyFillToKonva(element)
 
+  // Blend mode
+  const blendModeMap: Record<string, GlobalCompositeOperation> = {
+    normal: 'source-over',
+    multiply: 'multiply',
+    screen: 'screen',
+    overlay: 'overlay',
+    darken: 'darken',
+    lighten: 'lighten',
+  }
+  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+
   return (
     <>
       <Text
@@ -69,6 +80,7 @@ export function TextRenderer({ element, isSelected }: TextRendererProps) {
 
         // Appearance
         {...fillProps}
+        globalCompositeOperation={globalCompositeOperation}
 
         // Interaction
         onClick={handleClick}

@@ -304,6 +304,26 @@ export function RightPanel() {
         />
       </Section>
 
+      {/* Blend Mode */}
+      <Section title="Режим наложения">
+        <select
+          value={element.blendMode}
+          onChange={(e) =>
+            updateElement(element.id, {
+              blendMode: e.target.value as any,
+            })
+          }
+          className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+        >
+          <option value="normal">Обычный</option>
+          <option value="multiply">Умножение</option>
+          <option value="screen">Экран</option>
+          <option value="overlay">Перекрытие</option>
+          <option value="darken">Затемнение</option>
+          <option value="lighten">Осветление</option>
+        </select>
+      </Section>
+
       {/* Opacity */}
       <Section title="Прозрачность">
         <div className="flex items-center gap-2">
