@@ -15,6 +15,8 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
   const activePathId = useEditorStore((s) => s.activePathId)
   const selectedAnchorIndex = useEditorStore((s) => s.selectedAnchorIndex)
   const zoom = useEditorStore((s) => s.zoom)
+  const panX = useEditorStore((s) => s.panX)
+  const panY = useEditorStore((s) => s.panY)
   const updateElement = useEditorStore((s) => s.updateElement)
   const select = useEditorStore((s) => s.select)
   const toggleSelection = useEditorStore((s) => s.toggleSelection)
@@ -23,11 +25,14 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
   const updateControlPoint = useEditorStore((s) => s.updateControlPoint)
   const addAnchorPoint = useEditorStore((s) => s.addAnchorPoint)
   const convertAnchorPoint = useEditorStore((s) => s.convertAnchorPoint)
+  const bendSegment = useEditorStore((s) => s.bendSegment)
 
   const [hoveredSegmentIndex, setHoveredSegmentIndex] = useState<number | null>(null)
+  const [bendingSegmentIndex, setBendingSegmentIndex] = useState<number | null>(null)
 
   const isDrawing = activePathId === element.id
   const isEditable = isSelected && currentTool === 'select' && !isDrawing
+  const isBendMode = isSelected && currentTool === 'bend' && !isDrawing
 
   // Generate SVG path data
   const pathData = useMemo(() => {
@@ -124,8 +129,8 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
         listening={!element.locked && !isDrawing}
       />
 
-      {/* Segment lines for adding anchor points (when editable) */}
-      {isEditable &&
+      {/* Segment lines for adding anchor points or bending (when editable or bend mode) */}
+      {(isEditable || isBendMode) &&
         element.points.map((point, index) => {
           const nextIndex = index + 1
           if (nextIndex >= element.points.length && !element.closed) return null
@@ -154,6 +159,8 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
               onMouseEnter={() => setHoveredSegmentIndex(segmentIndex)}
               onMouseLeave={() => setHoveredSegmentIndex(null)}
               onClick={(e) => {
+                if (isBendMode) return // Bend mode uses drag, not click
+
                 e.cancelBubble = true
                 const stage = e.target.getStage()
                 if (!stage) return
@@ -170,13 +177,42 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
                 addAnchorPoint(element.id, segmentIndex, canvasPos)
                 setHoveredSegmentIndex(null)
               }}
+              onDragStart={(e) => {
+                if (!isBendMode) return
+                e.cancelBubble = true
+                setBendingSegmentIndex(segmentIndex)
+              }}
+              onDragMove={(e) => {
+                if (!isBendMode || bendingSegmentIndex !== segmentIndex) return
+                e.cancelBubble = true
+              }}
+              onDragEnd={(e) => {
+                if (!isBendMode || bendingSegmentIndex !== segmentIndex) return
+                e.cancelBubble = true
+
+                const stage = e.target.getStage()
+                if (!stage) return
+
+                const pos = stage.getPointerPosition()
+                if (!pos) return
+
+                const canvasPos = {
+                  x: (pos.x - panX) / zoom,
+                  y: (pos.y - panY) / zoom,
+                }
+
+                bendSegment(element.id, segmentIndex, canvasPos)
+                setBendingSegmentIndex(null)
+                setHoveredSegmentIndex(null)
+              }}
+              draggable={isBendMode && !element.locked}
               listening={!element.locked}
             />
           )
         })}
 
       {/* Hover preview on segments */}
-      {isEditable && hoveredSegmentIndex !== null && (() => {
+      {(isEditable || isBendMode) && hoveredSegmentIndex !== null && (() => {
         const segmentIndex = hoveredSegmentIndex
         const point1 = element.points[segmentIndex]
         const point2 = element.closed && segmentIndex + 1 >= element.points.length
@@ -192,12 +228,12 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
           <Circle
             x={element.x + midX}
             y={element.y + midY}
-            radius={4 / zoom}
-            fill="#FFFFFF"
-            stroke="#0066FF"
+            radius={isBendMode ? 6 / zoom : 4 / zoom}
+            fill={isBendMode ? '#0066FF' : '#FFFFFF'}
+            stroke={isBendMode ? '#FFFFFF' : '#0066FF'}
             strokeWidth={2 / zoom}
             listening={false}
-            opacity={0.7}
+            opacity={isBendMode ? 0.8 : 0.7}
           />
         )
       })()}
