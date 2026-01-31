@@ -100,6 +100,10 @@ interface EditorActions {
   distributeHorizontal: () => void
   distributeVertical: () => void
 
+  // Grouping
+  groupSelected: () => void
+  ungroupSelected: () => void
+
   // Helpers
   getElementById: (id: string) => Element | undefined
   getSelectedElements: () => Element[]
@@ -658,6 +662,120 @@ export const useEditorStore = create<EditorStore>()(
               currentY += state.elements[id].height + spacing
             }
           })
+        })
+      },
+
+      // Grouping
+      groupSelected: () => {
+        const { selectedIds, elements } = get()
+        if (selectedIds.length < 2) return
+
+        // Calculate bounds of selected elements
+        const bounds = selectedIds.reduce(
+          (acc, id) => {
+            const el = elements[id]
+            return {
+              minX: Math.min(acc.minX, el.x),
+              minY: Math.min(acc.minY, el.y),
+              maxX: Math.max(acc.maxX, el.x + el.width),
+              maxY: Math.max(acc.maxY, el.y + el.height),
+            }
+          },
+          { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }
+        )
+
+        const groupWidth = bounds.maxX - bounds.minX
+        const groupHeight = bounds.maxY - bounds.minY
+
+        // Create group element
+        const groupId = generateId()
+        const now = Date.now()
+
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          // Determine group order (use max order of selected elements)
+          const maxOrder = Math.max(...selectedIds.map((id) => state.elements[id].order))
+
+          // Create group
+          state.elements[groupId] = {
+            id: groupId,
+            type: 'group',
+            name: 'Group',
+            x: bounds.minX,
+            y: bounds.minY,
+            width: groupWidth,
+            height: groupHeight,
+            rotation: 0,
+            parentId: null,
+            order: maxOrder,
+            visible: true,
+            locked: false,
+            opacity: 1,
+            blendMode: 'normal',
+            fills: [],
+            strokes: [],
+            effects: [],
+            createdAt: now,
+            updatedAt: now,
+          }
+
+          // Update children
+          selectedIds.forEach((id) => {
+            const el = state.elements[id]
+            // Convert to relative coordinates
+            el.x = el.x - bounds.minX
+            el.y = el.y - bounds.minY
+            el.parentId = groupId
+            // Remove from rootElementIds if it was there
+            state.rootElementIds = state.rootElementIds.filter((rid) => rid !== id)
+          })
+
+          // Add group to root
+          state.rootElementIds.push(groupId)
+
+          // Select the group
+          state.selectedIds = [groupId]
+        })
+      },
+
+      ungroupSelected: () => {
+        const { selectedIds, elements } = get()
+        if (selectedIds.length !== 1) return
+
+        const groupId = selectedIds[0]
+        const group = elements[groupId]
+        if (!group || group.type !== 'group') return
+
+        // Get all children
+        const children = Object.values(elements).filter((el) => el.parentId === groupId)
+
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          // Move children out of group (convert to absolute coordinates)
+          children.forEach((child) => {
+            const el = state.elements[child.id]
+            el.x = el.x + group.x
+            el.y = el.y + group.y
+            el.parentId = null
+            state.rootElementIds.push(el.id)
+          })
+
+          // Delete group
+          delete state.elements[groupId]
+          state.rootElementIds = state.rootElementIds.filter((rid) => rid !== groupId)
+
+          // Select ungrouped children
+          state.selectedIds = children.map((c) => c.id)
         })
       },
 

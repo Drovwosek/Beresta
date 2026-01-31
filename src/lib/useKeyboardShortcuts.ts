@@ -23,6 +23,8 @@ export function useKeyboardShortcuts() {
   const selectAll = useEditorStore((s) => s.selectAll)
   const clearSelection = useEditorStore((s) => s.clearSelection)
   const duplicateElement = useEditorStore((s) => s.duplicateElement)
+  const groupSelected = useEditorStore((s) => s.groupSelected)
+  const ungroupSelected = useEditorStore((s) => s.ungroupSelected)
   const selectedIds = useEditorStore((s) => s.selectedIds)
   const select = useEditorStore((s) => s.select)
 
@@ -72,6 +74,20 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Group: Ctrl+G
+      if (isCtrl && key === 'g' && !e.shiftKey) {
+        e.preventDefault()
+        groupSelected()
+        return
+      }
+
+      // Ungroup: Ctrl+Shift+G
+      if (isCtrl && key === 'g' && e.shiftKey) {
+        e.preventDefault()
+        ungroupSelected()
+        return
+      }
+
       // Delete: Delete or Backspace
       if (key === 'delete' || key === 'backspace') {
         e.preventDefault()
@@ -105,6 +121,8 @@ export function useKeyboardShortcuts() {
     selectAll,
     clearSelection,
     duplicateElement,
+    groupSelected,
+    ungroupSelected,
     selectedIds,
     select,
   ])

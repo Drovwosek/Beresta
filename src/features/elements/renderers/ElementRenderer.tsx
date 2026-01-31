@@ -8,6 +8,7 @@ import { PolygonRenderer } from './PolygonRenderer'
 import { StarRenderer } from './StarRenderer'
 import { TextRenderer } from './TextRenderer'
 import { ImageRenderer } from './ImageRenderer'
+import { GroupRenderer } from './GroupRenderer'
 
 export interface ElementRendererProps {
   element: Element
@@ -24,6 +25,7 @@ const rendererMap: Record<string, React.FC<any>> = {
   star: StarRenderer,
   text: TextRenderer,
   image: ImageRenderer,
+  group: GroupRenderer,
 }
 
 export const ElementRenderer = memo(function ElementRenderer({
