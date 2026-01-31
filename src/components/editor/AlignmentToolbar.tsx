@@ -5,6 +5,8 @@ import {
   AlignVerticalJustifyStart,
   AlignVerticalJustifyCenter,
   AlignVerticalJustifyEnd,
+  AlignHorizontalSpaceBetween,
+  AlignVerticalSpaceBetween,
 } from 'lucide-react'
 import { useEditorStore } from '@/stores'
 
@@ -15,6 +17,8 @@ export function AlignmentToolbar() {
   const alignTop = useEditorStore((s) => s.alignTop)
   const alignMiddle = useEditorStore((s) => s.alignMiddle)
   const alignBottom = useEditorStore((s) => s.alignBottom)
+  const distributeHorizontal = useEditorStore((s) => s.distributeHorizontal)
+  const distributeVertical = useEditorStore((s) => s.distributeVertical)
 
   return (
     <div className="space-y-2">
@@ -67,6 +71,26 @@ export function AlignmentToolbar() {
           title="Выровнять по нижнему краю"
         >
           <AlignVerticalJustifyEnd className="w-4 h-4 mx-auto" />
+        </button>
+      </div>
+
+      <div className="text-xs text-neutral-500 mb-1 mt-3">Распределение</div>
+
+      {/* Distribution */}
+      <div className="flex gap-1">
+        <button
+          onClick={distributeHorizontal}
+          className="flex-1 px-2 py-1.5 bg-neutral-100 text-neutral-600 rounded hover:bg-neutral-200 transition-colors"
+          title="Равномерно распределить по горизонтали"
+        >
+          <AlignHorizontalSpaceBetween className="w-4 h-4 mx-auto" />
+        </button>
+        <button
+          onClick={distributeVertical}
+          className="flex-1 px-2 py-1.5 bg-neutral-100 text-neutral-600 rounded hover:bg-neutral-200 transition-colors"
+          title="Равномерно распределить по вертикали"
+        >
+          <AlignVerticalSpaceBetween className="w-4 h-4 mx-auto" />
         </button>
       </div>
     </div>

@@ -96,6 +96,10 @@ interface EditorActions {
   alignBottom: () => void
   alignMiddle: () => void
 
+  // Distribution
+  distributeHorizontal: () => void
+  distributeVertical: () => void
+
   // Helpers
   getElementById: (id: string) => Element | undefined
   getSelectedElements: () => Element[]
@@ -573,6 +577,85 @@ export const useEditorStore = create<EditorStore>()(
           selectedIds.forEach((id) => {
             if (state.elements[id]) {
               state.elements[id].y = avgCenter - state.elements[id].height / 2
+            }
+          })
+        })
+      },
+
+      // Distribution
+      distributeHorizontal: () => {
+        const { selectedIds, elements } = get()
+        if (selectedIds.length < 3) return
+
+        // Sort elements by X position (left edge)
+        const sorted = [...selectedIds].sort((a, b) => elements[a].x - elements[b].x)
+
+        // Get leftmost and rightmost positions
+        const leftmost = elements[sorted[0]].x
+        const rightmost = elements[sorted[sorted.length - 1]].x + elements[sorted[sorted.length - 1]].width
+
+        // Calculate total width of all elements
+        const totalWidth = sorted.reduce((sum, id) => sum + elements[id].width, 0)
+
+        // Calculate equal spacing
+        const availableSpace = rightmost - leftmost - totalWidth
+        const spacing = availableSpace / (sorted.length - 1)
+
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          // Position elements with equal spacing
+          let currentX = leftmost
+          sorted.forEach((id, index) => {
+            if (index === 0 || index === sorted.length - 1) {
+              // Keep first and last elements in place
+              currentX += state.elements[id].width + spacing
+            } else {
+              state.elements[id].x = currentX
+              currentX += state.elements[id].width + spacing
+            }
+          })
+        })
+      },
+
+      distributeVertical: () => {
+        const { selectedIds, elements } = get()
+        if (selectedIds.length < 3) return
+
+        // Sort elements by Y position (top edge)
+        const sorted = [...selectedIds].sort((a, b) => elements[a].y - elements[b].y)
+
+        // Get topmost and bottommost positions
+        const topmost = elements[sorted[0]].y
+        const bottommost = elements[sorted[sorted.length - 1]].y + elements[sorted[sorted.length - 1]].height
+
+        // Calculate total height of all elements
+        const totalHeight = sorted.reduce((sum, id) => sum + elements[id].height, 0)
+
+        // Calculate equal spacing
+        const availableSpace = bottommost - topmost - totalHeight
+        const spacing = availableSpace / (sorted.length - 1)
+
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          // Position elements with equal spacing
+          let currentY = topmost
+          sorted.forEach((id, index) => {
+            if (index === 0 || index === sorted.length - 1) {
+              // Keep first and last elements in place
+              currentY += state.elements[id].height + spacing
+            } else {
+              state.elements[id].y = currentY
+              currentY += state.elements[id].height + spacing
             }
           })
         })
