@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useEditorStore } from '@/stores'
 import { cn } from '@/lib/utils'
 import {
@@ -11,8 +12,11 @@ import {
   Frame,
   Image,
   Minus,
+  Layers,
+  LayoutGrid,
 } from 'lucide-react'
 import type { ElementType } from '@/features/elements/types'
+import { FramePresetsPanel } from '@/components/editor/FramePresetsPanel'
 
 const elementIcons: Record<ElementType, React.ReactNode> = {
   rectangle: <Square size={14} />,
@@ -26,6 +30,7 @@ const elementIcons: Record<ElementType, React.ReactNode> = {
 }
 
 export function LeftPanel() {
+  const [activeTab, setActiveTab] = useState<'layers' | 'presets'>('layers')
   const documentName = useEditorStore((s) => s.documentName)
   const setDocumentName = useEditorStore((s) => s.setDocumentName)
   const elements = useEditorStore((s) => s.elements)
@@ -61,38 +66,63 @@ export function LeftPanel() {
         />
       </div>
 
-      {/* Layers header */}
-      <div className="px-3 py-2 border-b border-neutral-100">
-        <span className="text-xs font-medium text-neutral-500 uppercase tracking-wide">
-          Слои
-        </span>
+      {/* Tabs */}
+      <div className="flex border-b border-neutral-200">
+        <button
+          onClick={() => setActiveTab('layers')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm transition-colors',
+            activeTab === 'layers'
+              ? 'bg-white text-blue-600 border-b-2 border-blue-600'
+              : 'bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
+          )}
+        >
+          <Layers className="w-4 h-4" />
+          <span>Слои</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('presets')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm transition-colors',
+            activeTab === 'presets'
+              ? 'bg-white text-blue-600 border-b-2 border-blue-600'
+              : 'bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
+          )}
+        >
+          <LayoutGrid className="w-4 h-4" />
+          <span>Пресеты</span>
+        </button>
       </div>
 
-      {/* Layers list */}
-      <div className="flex-1 overflow-y-auto">
-        {rootElements.length === 0 ? (
-          <div className="p-4 text-center text-sm text-neutral-400">
-            Нет элементов
-          </div>
-        ) : (
-          <div className="py-1">
-            {rootElements.map((element) => (
-              <LayerItem
-                key={element.id}
-                element={element}
-                isSelected={selectedIds.includes(element.id)}
-                onSelect={handleSelect}
-                onToggleVisibility={() =>
-                  updateElement(element.id, { visible: !element.visible })
-                }
-                onToggleLock={() =>
-                  updateElement(element.id, { locked: !element.locked })
-                }
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      {/* Content */}
+      {activeTab === 'layers' ? (
+        <div className="flex-1 overflow-y-auto">
+          {rootElements.length === 0 ? (
+            <div className="p-4 text-center text-sm text-neutral-400">
+              Нет элементов
+            </div>
+          ) : (
+            <div className="py-1">
+              {rootElements.map((element) => (
+                <LayerItem
+                  key={element.id}
+                  element={element}
+                  isSelected={selectedIds.includes(element.id)}
+                  onSelect={handleSelect}
+                  onToggleVisibility={() =>
+                    updateElement(element.id, { visible: !element.visible })
+                  }
+                  onToggleLock={() =>
+                    updateElement(element.id, { locked: !element.locked })
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <FramePresetsPanel />
+      )}
     </div>
   )
 }
