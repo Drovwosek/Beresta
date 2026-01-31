@@ -9,6 +9,8 @@ export type ToolType =
   | 'text'
   | 'frame'
   | 'comment'
+  | 'pen'
+  | 'bend'
 
 export interface DrawingState {
   isDrawing: boolean

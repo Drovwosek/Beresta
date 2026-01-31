@@ -9,6 +9,7 @@ import { StarRenderer } from './StarRenderer'
 import { TextRenderer } from './TextRenderer'
 import { ImageRenderer } from './ImageRenderer'
 import { GroupRenderer } from './GroupRenderer'
+import { PathRenderer } from './PathRenderer'
 
 export interface ElementRendererProps {
   element: Element
@@ -26,6 +27,7 @@ const rendererMap: Record<string, React.FC<any>> = {
   text: TextRenderer,
   image: ImageRenderer,
   group: GroupRenderer,
+  path: PathRenderer,
 }
 
 export const ElementRenderer = memo(function ElementRenderer({

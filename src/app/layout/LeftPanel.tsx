@@ -14,6 +14,7 @@ import {
   Minus,
   Layers,
   LayoutGrid,
+  Pen,
 } from 'lucide-react'
 import type { ElementType } from '@/features/elements/types'
 import { FramePresetsPanel } from '@/components/editor/FramePresetsPanel'
@@ -27,6 +28,7 @@ const elementIcons: Record<ElementType, React.ReactNode> = {
   frame: <Frame size={14} />,
   image: <Image size={14} />,
   group: <Frame size={14} />,
+  path: <Pen size={14} />,
 }
 
 export function LeftPanel() {

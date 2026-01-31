@@ -12,6 +12,7 @@ export type ElementType =
   | 'frame'
   | 'image'
   | 'group'
+  | 'path'
 
 export type BlendMode =
   | 'normal'
@@ -254,6 +255,19 @@ export interface GroupElement extends BaseElement {
   type: 'group'
 }
 
+export interface PathElement extends BaseElement {
+  type: 'path'
+  points: Point[]  // Anchor points
+  closed: boolean
+  controlPoints: {
+    [anchorIndex: number]: {
+      cp1?: Point  // Control point before anchor
+      cp2?: Point  // Control point after anchor
+      type: 'corner' | 'smooth'  // Point type
+    }
+  }
+}
+
 // Union type
 export type Element =
   | RectangleElement
@@ -265,6 +279,7 @@ export type Element =
   | FrameElement
   | ImageElement
   | GroupElement
+  | PathElement
 
 // ============================================
 // DEFAULTS
