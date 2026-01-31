@@ -29,6 +29,8 @@ export function Canvas({ stageRef }: CanvasProps) {
   const gridSize = useEditorStore((s) => s.gridSize)
   const isDrawing = useEditorStore((s) => s.isDrawing)
   const drawStartPoint = useEditorStore((s) => s.drawStartPoint)
+  const activePathId = useEditorStore((s) => s.activePathId)
+  const pathPreviewPoint = useEditorStore((s) => s.pathPreviewPoint)
 
   const setZoom = useEditorStore((s) => s.setZoom)
   const setPan = useEditorStore((s) => s.setPan)
@@ -39,6 +41,10 @@ export function Canvas({ stageRef }: CanvasProps) {
   const startDrawing = useEditorStore((s) => s.startDrawing)
   const finishDrawing = useEditorStore((s) => s.finishDrawing)
   const updateElement = useEditorStore((s) => s.updateElement)
+  const startPath = useEditorStore((s) => s.startPath)
+  const addPointToPath = useEditorStore((s) => s.addPointToPath)
+  const closePath = useEditorStore((s) => s.closePath)
+  const setPathPreviewPoint = useEditorStore((s) => s.setPathPreviewPoint)
 
   // Track drawing element
   const [drawingElementId, setDrawingElementId] = useState<string | null>(null)
@@ -102,6 +108,38 @@ export function Canvas({ stageRef }: CanvasProps) {
         return
       }
 
+      // Pen tool
+      if (currentTool === 'pen') {
+        if (!activePathId) {
+          // Start new path
+          const newPathId = startPath(point)
+          select(newPathId)
+        } else {
+          // Add point to existing path
+          const pathElement = elements[activePathId]
+          if (pathElement && pathElement.type === 'path' && pathElement.points.length > 0) {
+            // Check if clicking on first point to close path
+            const firstPoint = pathElement.points[0]
+            const firstPointAbsolute = {
+              x: pathElement.x + firstPoint.x,
+              y: pathElement.y + firstPoint.y,
+            }
+            const distance = Math.sqrt(
+              Math.pow(point.x - firstPointAbsolute.x, 2) + Math.pow(point.y - firstPointAbsolute.y, 2)
+            )
+
+            if (distance < 10 / zoom) {
+              // Close path
+              closePath()
+            } else {
+              // Add new point
+              addPointToPath(point)
+            }
+          }
+        }
+        return
+      }
+
       // Drawing tools
       if (['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'star', 'text'].includes(currentTool)) {
         startDrawing(point)
@@ -162,6 +200,13 @@ export function Canvas({ stageRef }: CanvasProps) {
       // Panning with hand tool or middle mouse
       if (currentTool === 'hand' && e.evt.buttons === 1) {
         panBy(e.evt.movementX, e.evt.movementY)
+        return
+      }
+
+      // Pen tool preview
+      if (currentTool === 'pen' && activePathId) {
+        const point = getCanvasPoint(e)
+        setPathPreviewPoint(point)
         return
       }
 
@@ -349,7 +394,7 @@ export function Canvas({ stageRef }: CanvasProps) {
         cursor:
           currentTool === 'hand'
             ? 'grab'
-            : ['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'text', 'star'].includes(currentTool)
+            : ['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'text', 'star', 'pen'].includes(currentTool)
               ? 'crosshair'
               : 'default',
       }}
@@ -398,6 +443,35 @@ export function Canvas({ stageRef }: CanvasProps) {
               isSelected={selectedIds.includes(element.id)}
             />
           ))}
+
+          {/* Pen tool preview line */}
+          {currentTool === 'pen' && activePathId && pathPreviewPoint && (() => {
+            const pathElement = elements[activePathId]
+            if (!pathElement || pathElement.type !== 'path' || pathElement.points.length === 0) {
+              return null
+            }
+
+            const lastPoint = pathElement.points[pathElement.points.length - 1]
+            const lastPointAbsolute = {
+              x: pathElement.x + lastPoint.x,
+              y: pathElement.y + lastPoint.y,
+            }
+
+            return (
+              <Line
+                points={[
+                  lastPointAbsolute.x,
+                  lastPointAbsolute.y,
+                  pathPreviewPoint.x,
+                  pathPreviewPoint.y,
+                ]}
+                stroke="#0066FF"
+                strokeWidth={1}
+                dash={[4, 4]}
+                listening={false}
+              />
+            )
+          })()}
         </Layer>
 
         {/* Selection layer */}

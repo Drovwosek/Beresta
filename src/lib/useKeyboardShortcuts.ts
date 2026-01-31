@@ -9,6 +9,7 @@ const toolShortcuts: Record<string, ToolType> = {
   o: 'ellipse',
   l: 'line',
   p: 'polygon',
+  n: 'pen',
   s: 'star',
   t: 'text',
   f: 'frame',
@@ -27,6 +28,9 @@ export function useKeyboardShortcuts() {
   const ungroupSelected = useEditorStore((s) => s.ungroupSelected)
   const selectedIds = useEditorStore((s) => s.selectedIds)
   const select = useEditorStore((s) => s.select)
+  const activePathId = useEditorStore((s) => s.activePathId)
+  const cancelPath = useEditorStore((s) => s.cancelPath)
+  const finishPath = useEditorStore((s) => s.finishPath)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -95,9 +99,23 @@ export function useKeyboardShortcuts() {
         return
       }
 
-      // Escape: Clear selection
+      // Escape: Cancel path (if pen tool active) or clear selection
       if (key === 'escape') {
-        clearSelection()
+        if (activePathId) {
+          e.preventDefault()
+          cancelPath()
+        } else {
+          clearSelection()
+        }
+        return
+      }
+
+      // Enter: Finish path (if pen tool active)
+      if (key === 'enter') {
+        if (activePathId) {
+          e.preventDefault()
+          finishPath()
+        }
         return
       }
 
@@ -125,5 +143,8 @@ export function useKeyboardShortcuts() {
     ungroupSelected,
     selectedIds,
     select,
+    activePathId,
+    cancelPath,
+    finishPath,
   ])
 }
