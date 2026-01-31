@@ -93,6 +93,7 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
               {...fillProps}
               stroke={index === element.fills.length - 1 ? stroke?.color : undefined}
               strokeWidth={index === element.fills.length - 1 ? stroke?.width || 0 : 0}
+              dash={index === element.fills.length - 1 ? stroke?.dash : undefined}
               cornerRadius={cornerRadius}
               listening={false}
             />
@@ -116,6 +117,7 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
       {...fillProps}
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}
+      dash={stroke?.dash}
       cornerRadius={cornerRadius}
       draggable={currentTool === 'select' && !element.locked}
       onClick={handleClick}

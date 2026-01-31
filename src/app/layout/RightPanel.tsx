@@ -396,6 +396,31 @@ function StrokeEditor({ strokes, onChange }: StrokeEditorProps) {
     }
   }
 
+  const handleDashChange = (enabled: boolean) => {
+    if (stroke) {
+      if (enabled) {
+        onChange([{ ...stroke, dash: [10, 5] }])
+      } else {
+        const { dash, ...rest } = stroke
+        onChange([rest as any])
+      }
+    }
+  }
+
+  const handleDashLengthChange = (value: number) => {
+    if (stroke) {
+      const gap = stroke.dash?.[1] || 5
+      onChange([{ ...stroke, dash: [value, gap] }])
+    }
+  }
+
+  const handleDashGapChange = (value: number) => {
+    if (stroke) {
+      const length = stroke.dash?.[0] || 10
+      onChange([{ ...stroke, dash: [length, value] }])
+    }
+  }
+
   if (!stroke) {
     return (
       <button
@@ -439,6 +464,32 @@ function StrokeEditor({ strokes, onChange }: StrokeEditorProps) {
         value={stroke.width}
         onChange={handleWidthChange}
       />
+
+      {/* Dashed stroke */}
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={!!stroke.dash}
+          onChange={(e) => handleDashChange(e.target.checked)}
+          className="w-4 h-4"
+        />
+        <label className="text-xs text-neutral-500">Пунктир</label>
+      </div>
+
+      {stroke.dash && (
+        <div className="grid grid-cols-2 gap-2 pl-6">
+          <PropertyInput
+            label="Длина"
+            value={stroke.dash[0]}
+            onChange={handleDashLengthChange}
+          />
+          <PropertyInput
+            label="Пробел"
+            value={stroke.dash[1] || 5}
+            onChange={handleDashGapChange}
+          />
+        </div>
+      )}
     </div>
   )
 }

@@ -62,6 +62,7 @@ export function PolygonRenderer({ element, isSelected }: PolygonRendererProps) {
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}
       strokeEnabled={!!stroke}
+      dash={stroke?.dash}
       lineCap={stroke?.cap || 'round'}
       lineJoin={stroke?.join || 'round'}
 

@@ -52,6 +52,7 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
       {...fillProps}
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}
+      dash={stroke?.dash}
       draggable={currentTool === 'select' && !element.locked}
       onClick={handleClick}
       onTap={handleClick}

@@ -93,6 +93,7 @@ export interface Stroke {
   align: StrokeAlign
   cap: StrokeCap
   join: StrokeJoin
+  dash?: number[]
 }
 
 // ============================================

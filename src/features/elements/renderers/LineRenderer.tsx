@@ -50,6 +50,7 @@ export function LineRenderer({ element, isSelected }: LineRendererProps) {
       stroke={stroke?.color || '#000000'}
       strokeWidth={stroke?.width || 1}
       opacity={element.opacity * (stroke?.opacity || 1)}
+      dash={stroke?.dash}
       lineCap={stroke?.cap || 'round'}
       lineJoin={stroke?.join || 'round'}
 

@@ -85,6 +85,7 @@ export function FrameRenderer({ element, isSelected: _isSelected }: FrameRendere
         {...fillProps}
         stroke={stroke?.color || '#CCCCCC'}
         strokeWidth={stroke?.width || 1}
+        dash={stroke?.dash}
         cornerRadius={cornerRadius}
       />
     </Group>
