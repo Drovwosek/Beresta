@@ -97,6 +97,37 @@ export interface Stroke {
 }
 
 // ============================================
+// EFFECT TYPES
+// ============================================
+
+export type EffectType = 'drop-shadow' | 'inner-shadow' | 'layer-blur'
+
+export interface DropShadowEffect {
+  type: 'drop-shadow'
+  offsetX: number
+  offsetY: number
+  blur: number
+  color: string
+  opacity: number
+}
+
+export interface InnerShadowEffect {
+  type: 'inner-shadow'
+  offsetX: number
+  offsetY: number
+  blur: number
+  color: string
+  opacity: number
+}
+
+export interface LayerBlurEffect {
+  type: 'layer-blur'
+  blur: number
+}
+
+export type Effect = DropShadowEffect | InnerShadowEffect | LayerBlurEffect
+
+// ============================================
 // TEXT TYPES
 // ============================================
 
@@ -159,6 +190,7 @@ export interface BaseElement {
   // Appearance
   fills: Fill[]
   strokes: Stroke[]
+  effects: Effect[]
 
   // Meta
   createdAt: number

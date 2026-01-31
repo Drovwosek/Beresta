@@ -1,7 +1,7 @@
 import { Ellipse } from 'react-konva'
 import type { EllipseElement } from '../types'
 import { useEditorStore } from '@/stores'
-import { applyFillToKonva } from '@/lib/gradients'
+import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
 
 interface EllipseRendererProps {
   element: EllipseElement
@@ -20,6 +20,9 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
 
   // Get stroke
   const stroke = element.strokes[0]
+
+  // Get effects
+  const effectsProps = applyEffectsToKonva(element.effects || [])
 
   const handleClick = (e: any) => {
     if (element.locked) return
@@ -53,6 +56,7 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}
       dash={stroke?.dash}
+      {...effectsProps}
       draggable={currentTool === 'select' && !element.locked}
       onClick={handleClick}
       onTap={handleClick}

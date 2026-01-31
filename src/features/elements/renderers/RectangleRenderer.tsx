@@ -1,7 +1,7 @@
 import { Rect, Group } from 'react-konva'
 import type { RectangleElement, Element } from '../types'
 import { useEditorStore } from '@/stores'
-import { applyFillToKonva } from '@/lib/gradients'
+import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
 
 interface RectangleRendererProps {
   element: RectangleElement
@@ -17,6 +17,9 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
 
   // Get stroke
   const stroke = element.strokes[0]
+
+  // Get effects
+  const effectsProps = applyEffectsToKonva(element.effects || [])
 
   // Multiple fills support
   const hasMultipleFills = element.fills.length > 1
@@ -94,6 +97,7 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
               stroke={index === element.fills.length - 1 ? stroke?.color : undefined}
               strokeWidth={index === element.fills.length - 1 ? stroke?.width || 0 : 0}
               dash={index === element.fills.length - 1 ? stroke?.dash : undefined}
+              {...(index === element.fills.length - 1 ? effectsProps : {})}
               cornerRadius={cornerRadius}
               listening={false}
             />
@@ -118,6 +122,7 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}
       dash={stroke?.dash}
+      {...effectsProps}
       cornerRadius={cornerRadius}
       draggable={currentTool === 'select' && !element.locked}
       onClick={handleClick}

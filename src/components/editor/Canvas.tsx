@@ -120,6 +120,7 @@ export function Canvas() {
           blendMode: 'normal',
           fills: elementType === 'line' ? [] : elementType === 'text' ? [{ type: 'solid', color: '#000000', opacity: 1 }] : [{ ...DEFAULT_FILL }],
           strokes: elementType === 'line' ? [{ color: '#000000', width: 2, opacity: 1, align: 'center', cap: 'round', join: 'round' }] : [],
+          effects: [],
           ...(elementType === 'rectangle' || elementType === 'frame'
             ? { cornerRadius: { ...DEFAULT_CORNER_RADIUS } }
             : {}),

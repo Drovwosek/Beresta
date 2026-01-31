@@ -1,6 +1,7 @@
 import { useEditorStore } from '@/stores'
 import type { Element } from '@/features/elements/types'
 import { GradientEditor } from '@/components/editor/GradientEditor'
+import { EffectsEditor } from '@/components/editor/EffectsEditor'
 
 export function RightPanel() {
   const selectedIds = useEditorStore((s) => s.selectedIds)
@@ -292,6 +293,14 @@ export function RightPanel() {
         <StrokeEditor
           strokes={element.strokes}
           onChange={(strokes) => updateElement(element.id, { strokes })}
+        />
+      </Section>
+
+      {/* Effects */}
+      <Section title="Эффекты">
+        <EffectsEditor
+          effects={element.effects || []}
+          onChange={(effects) => updateElement(element.id, { effects })}
         />
       </Section>
 

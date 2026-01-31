@@ -1,4 +1,4 @@
-import type { Element, Fill, LinearGradientFill, RadialGradientFill } from '@/features/elements/types'
+import type { Element, Fill, LinearGradientFill, RadialGradientFill, Effect } from '@/features/elements/types'
 
 /**
  * Apply fill to Konva shape
@@ -130,4 +130,28 @@ export function createDefaultGradientStops() {
     { offset: 0, color: '#000000', opacity: 1 },
     { offset: 1, color: '#FFFFFF', opacity: 1 },
   ]
+}
+
+/**
+ * Apply effects to Konva shape
+ * Extracts drop-shadow effects and converts to Konva shadow props
+ */
+export function applyEffectsToKonva(effects: Effect[]): Record<string, any> {
+  // Find first drop-shadow effect (Konva only supports one shadow)
+  const dropShadow = effects.find((e) => e.type === 'drop-shadow')
+
+  if (!dropShadow || dropShadow.type !== 'drop-shadow') {
+    return {
+      shadowEnabled: false,
+    }
+  }
+
+  return {
+    shadowEnabled: true,
+    shadowOffsetX: dropShadow.offsetX,
+    shadowOffsetY: dropShadow.offsetY,
+    shadowBlur: dropShadow.blur,
+    shadowColor: dropShadow.color,
+    shadowOpacity: dropShadow.opacity,
+  }
 }

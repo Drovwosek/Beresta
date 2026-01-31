@@ -1,7 +1,7 @@
 import { Rect, Group, Text } from 'react-konva'
 import type { FrameElement } from '../types'
 import { useEditorStore } from '@/stores'
-import { applyFillToKonva } from '@/lib/gradients'
+import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
 
 interface FrameRendererProps {
   element: FrameElement
@@ -20,6 +20,9 @@ export function FrameRenderer({ element, isSelected: _isSelected }: FrameRendere
 
   // Get stroke
   const stroke = element.strokes[0]
+
+  // Get effects
+  const effectsProps = applyEffectsToKonva(element.effects || [])
 
   // Corner radius
   const cornerRadius = element.cornerRadius?.uniform
@@ -86,6 +89,7 @@ export function FrameRenderer({ element, isSelected: _isSelected }: FrameRendere
         stroke={stroke?.color || '#CCCCCC'}
         strokeWidth={stroke?.width || 1}
         dash={stroke?.dash}
+        {...effectsProps}
         cornerRadius={cornerRadius}
       />
     </Group>
