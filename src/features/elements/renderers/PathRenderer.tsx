@@ -22,6 +22,7 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
   const moveAnchorPoint = useEditorStore((s) => s.moveAnchorPoint)
   const updateControlPoint = useEditorStore((s) => s.updateControlPoint)
   const addAnchorPoint = useEditorStore((s) => s.addAnchorPoint)
+  const convertAnchorPoint = useEditorStore((s) => s.convertAnchorPoint)
 
   const [hoveredSegmentIndex, setHoveredSegmentIndex] = useState<number | null>(null)
 
@@ -205,6 +206,9 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
       {(isDrawing || isEditable) &&
         element.points.map((point, index) => {
           const isSelectedAnchor = selectedAnchorIndex === index
+          const cp = element.controlPoints[index]
+          const currentType = cp?.type || 'corner'
+
           return (
             <Circle
               key={`anchor-${index}`}
@@ -218,6 +222,14 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
                 e.cancelBubble = true
                 if (!isDrawing) {
                   selectAnchorPoint(index)
+                }
+              }}
+              onDblClick={(e) => {
+                e.cancelBubble = true
+                if (!isDrawing && !element.locked) {
+                  // Toggle between corner and smooth
+                  const newType = currentType === 'corner' ? 'smooth' : 'corner'
+                  convertAnchorPoint(element.id, index, newType)
                 }
               }}
               draggable={!isDrawing && !element.locked}
