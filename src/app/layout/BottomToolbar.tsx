@@ -1,6 +1,7 @@
 import { useEditorStore } from '@/stores'
 import { cn } from '@/lib/utils'
 import type { ToolType } from '@/features/tools/types'
+import { ExportMenu } from '@/components/editor/ExportMenu'
 import {
   MousePointer2,
   Hand,
@@ -110,6 +111,11 @@ export function BottomToolbar() {
           onClick={zoomIn}
         />
       </div>
+
+      <div className="w-px h-8 bg-neutral-200" />
+
+      {/* Export */}
+      <ExportMenu />
     </div>
   )
 }

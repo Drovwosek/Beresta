@@ -6,9 +6,12 @@ import { ElementRenderer } from '@/features/elements/renderers/ElementRenderer'
 import { SelectionBox } from './SelectionBox'
 import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
 
-export function Canvas() {
+interface CanvasProps {
+  stageRef: React.RefObject<Konva.Stage>
+}
+
+export function Canvas({ stageRef }: CanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const stageRef = useRef<Konva.Stage>(null)
   const [stageSize, setStageSize] = useState({ width: 800, height: 600 })
 
   // Store
