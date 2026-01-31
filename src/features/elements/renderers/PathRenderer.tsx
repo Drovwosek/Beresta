@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Path, Circle, Line, Group } from 'react-konva'
 import { useEditorStore } from '@/stores'
 import { applyFillToKonva } from '@/lib/gradients'
@@ -21,6 +21,9 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
   const selectAnchorPoint = useEditorStore((s) => s.selectAnchorPoint)
   const moveAnchorPoint = useEditorStore((s) => s.moveAnchorPoint)
   const updateControlPoint = useEditorStore((s) => s.updateControlPoint)
+  const addAnchorPoint = useEditorStore((s) => s.addAnchorPoint)
+
+  const [hoveredSegmentIndex, setHoveredSegmentIndex] = useState<number | null>(null)
 
   const isDrawing = activePathId === element.id
   const isEditable = isSelected && currentTool === 'select' && !isDrawing
@@ -119,6 +122,84 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
         onDragEnd={handleDragEnd}
         listening={!element.locked && !isDrawing}
       />
+
+      {/* Segment lines for adding anchor points (when editable) */}
+      {isEditable &&
+        element.points.map((point, index) => {
+          const nextIndex = index + 1
+          if (nextIndex >= element.points.length && !element.closed) return null
+
+          const nextPoint = element.closed && nextIndex >= element.points.length
+            ? element.points[0]
+            : element.points[nextIndex]
+
+          if (!nextPoint) return null
+
+          const segmentIndex = index
+          const isHovered = hoveredSegmentIndex === segmentIndex
+
+          return (
+            <Line
+              key={`segment-${index}`}
+              points={[
+                element.x + point.x,
+                element.y + point.y,
+                element.x + nextPoint.x,
+                element.y + nextPoint.y,
+              ]}
+              stroke="transparent"
+              strokeWidth={10 / zoom}
+              hitStrokeWidth={10 / zoom}
+              onMouseEnter={() => setHoveredSegmentIndex(segmentIndex)}
+              onMouseLeave={() => setHoveredSegmentIndex(null)}
+              onClick={(e) => {
+                e.cancelBubble = true
+                const stage = e.target.getStage()
+                if (!stage) return
+
+                const pos = stage.getPointerPosition()
+                if (!pos) return
+
+                // Convert to canvas coordinates
+                const canvasPos = {
+                  x: (pos.x - element.x * zoom) / zoom,
+                  y: (pos.y - element.y * zoom) / zoom,
+                }
+
+                addAnchorPoint(element.id, segmentIndex, canvasPos)
+                setHoveredSegmentIndex(null)
+              }}
+              listening={!element.locked}
+            />
+          )
+        })}
+
+      {/* Hover preview on segments */}
+      {isEditable && hoveredSegmentIndex !== null && (() => {
+        const segmentIndex = hoveredSegmentIndex
+        const point1 = element.points[segmentIndex]
+        const point2 = element.closed && segmentIndex + 1 >= element.points.length
+          ? element.points[0]
+          : element.points[segmentIndex + 1]
+
+        if (!point1 || !point2) return null
+
+        const midX = (point1.x + point2.x) / 2
+        const midY = (point1.y + point2.y) / 2
+
+        return (
+          <Circle
+            x={element.x + midX}
+            y={element.y + midY}
+            radius={4 / zoom}
+            fill="#FFFFFF"
+            stroke="#0066FF"
+            strokeWidth={2 / zoom}
+            listening={false}
+            opacity={0.7}
+          />
+        )
+      })()}
 
       {/* Anchor points (when drawing or selected) */}
       {(isDrawing || isEditable) &&

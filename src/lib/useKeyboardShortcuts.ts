@@ -31,6 +31,8 @@ export function useKeyboardShortcuts() {
   const activePathId = useEditorStore((s) => s.activePathId)
   const cancelPath = useEditorStore((s) => s.cancelPath)
   const finishPath = useEditorStore((s) => s.finishPath)
+  const selectedAnchorIndex = useEditorStore((s) => s.selectedAnchorIndex)
+  const deleteAnchorPoint = useEditorStore((s) => s.deleteAnchorPoint)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -92,10 +94,15 @@ export function useKeyboardShortcuts() {
         return
       }
 
-      // Delete: Delete or Backspace
+      // Delete: Delete anchor point or selected elements
       if (key === 'delete' || key === 'backspace') {
         e.preventDefault()
-        deleteSelectedElements()
+        // If anchor point is selected, delete it
+        if (selectedIds.length === 1 && selectedAnchorIndex !== null) {
+          deleteAnchorPoint(selectedIds[0], selectedAnchorIndex)
+        } else {
+          deleteSelectedElements()
+        }
         return
       }
 
@@ -146,5 +153,7 @@ export function useKeyboardShortcuts() {
     activePathId,
     cancelPath,
     finishPath,
+    selectedAnchorIndex,
+    deleteAnchorPoint,
   ])
 }
