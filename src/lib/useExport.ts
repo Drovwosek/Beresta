@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import type Konva from 'konva'
 import { useEditorStore } from '@/stores'
 
-export function useExport(stageRef: React.RefObject<Konva.Stage>) {
+export function useExport(stageRef: React.RefObject<Konva.Stage | null>) {
   const selectedIds = useEditorStore((s) => s.selectedIds)
   const elements = useEditorStore((s) => s.elements)
 

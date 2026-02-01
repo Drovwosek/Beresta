@@ -1,5 +1,5 @@
 import type { Point, PathElement } from '@/features/elements/types'
-import Bezier from 'bezier-js'
+import { Bezier } from 'bezier-js'
 
 /**
  * Генерация SVG path data из PathElement

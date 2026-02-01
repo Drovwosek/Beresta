@@ -10,7 +10,7 @@ interface PolygonRendererProps {
   isSelected: boolean
 }
 
-export function PolygonRenderer({ element, isSelected }: PolygonRendererProps) {
+export function PolygonRenderer({ element, isSelected: _isSelected }: PolygonRendererProps) {
   const currentTool = useEditorStore((s) => s.currentTool)
   const updateElement = useEditorStore((s) => s.updateElement)
   const select = useEditorStore((s) => s.select)

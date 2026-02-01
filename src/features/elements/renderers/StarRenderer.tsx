@@ -10,7 +10,7 @@ interface StarRendererProps {
   isSelected: boolean
 }
 
-export function StarRenderer({ element, isSelected }: StarRendererProps) {
+export function StarRenderer({ element, isSelected: _isSelected }: StarRendererProps) {
   const currentTool = useEditorStore((s) => s.currentTool)
   const updateElement = useEditorStore((s) => s.updateElement)
   const select = useEditorStore((s) => s.select)

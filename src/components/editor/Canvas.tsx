@@ -7,7 +7,7 @@ import { SelectionBox } from './SelectionBox'
 import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
 
 interface CanvasProps {
-  stageRef: React.RefObject<Konva.Stage>
+  stageRef: React.RefObject<Konva.Stage | null>
 }
 
 export function Canvas({ stageRef }: CanvasProps) {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Fill, GradientStop } from '@/features/elements/types'
 import { createDefaultGradientStops } from '@/lib/gradients'
-import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 
 interface GradientEditorProps {
   fills: Fill[]

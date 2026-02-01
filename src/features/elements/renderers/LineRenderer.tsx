@@ -8,7 +8,7 @@ interface LineRendererProps {
   isSelected: boolean
 }
 
-export function LineRenderer({ element, isSelected }: LineRendererProps) {
+export function LineRenderer({ element, isSelected: _isSelected }: LineRendererProps) {
   const currentTool = useEditorStore((s) => s.currentTool)
   const updateElement = useEditorStore((s) => s.updateElement)
   const select = useEditorStore((s) => s.select)

@@ -142,7 +142,6 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
           if (!nextPoint) return null
 
           const segmentIndex = index
-          const isHovered = hoveredSegmentIndex === segmentIndex
 
           return (
             <Line

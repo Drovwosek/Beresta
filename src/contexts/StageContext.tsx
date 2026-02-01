@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 import type Konva from 'konva'
 
 interface StageContextValue {
-  stageRef: React.RefObject<Konva.Stage> | null
+  stageRef: React.RefObject<Konva.Stage | null> | null
 }
 
 const StageContext = createContext<StageContextValue>({ stageRef: null })
@@ -12,7 +12,7 @@ export function StageProvider({
   stageRef,
 }: {
   children: React.ReactNode
-  stageRef: React.RefObject<Konva.Stage>
+  stageRef: React.RefObject<Konva.Stage | null>
 }) {
   return <StageContext.Provider value={{ stageRef }}>{children}</StageContext.Provider>
 }

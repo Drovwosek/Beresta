@@ -1,4 +1,4 @@
-import type { Element, Fill, LinearGradientFill, RadialGradientFill, Effect } from '@/features/elements/types'
+import type { Element, LinearGradientFill, RadialGradientFill, Effect } from '@/features/elements/types'
 
 /**
  * Apply fill to Konva shape
@@ -56,8 +56,8 @@ function applyLinearGradient(element: Element, fill: LinearGradientFill): Record
   const endX = centerX + diagonalLength * Math.cos(angleRad)
   const endY = centerY + diagonalLength * Math.sin(angleRad)
 
-  // Build color stops array
-  const colorStops: number[] = []
+  // Build color stops array (alternating offset and color)
+  const colorStops: (number | string)[] = []
   fill.stops.forEach((stop) => {
     colorStops.push(stop.offset)
     colorStops.push(
@@ -86,8 +86,8 @@ function applyRadialGradient(element: Element, fill: RadialGradientFill): Record
   const centerY = height * fill.centerY
   const radius = Math.max(width, height) * fill.radius
 
-  // Build color stops array
-  const colorStops: number[] = []
+  // Build color stops array (alternating offset and color)
+  const colorStops: (number | string)[] = []
   fill.stops.forEach((stop) => {
     colorStops.push(stop.offset)
     colorStops.push(

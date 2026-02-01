@@ -44,8 +44,8 @@ export function EffectsEditor({ effects, onChange }: EffectsEditorProps) {
     setExpandedIndex(null)
   }
 
-  const updateEffect = (index: number, updates: Partial<Effect>) => {
-    onChange(effects.map((effect, i) => (i === index ? { ...effect, ...updates } : effect)))
+  const updateEffect = <T extends Effect>(index: number, updates: Partial<T>) => {
+    onChange(effects.map((effect, i) => (i === index ? { ...effect, ...updates } as Effect : effect)))
   }
 
   return (
