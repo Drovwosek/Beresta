@@ -1,0 +1,256 @@
+# Beresta: Прогресс разработки
+
+**Последнее обновление:** 2026-02-01 (Inner Shadow UI завершён)
+**Текущая фаза:** PHASE 0-1 (Векторная мощь)
+
+---
+
+## Текущий статус
+
+### Шаг: 26 - Arc Tool
+**Статус:** НЕ НАЧАТ
+
+---
+
+## Чеклист Phase 0-1
+
+### Месяцы 0-4: MVP - Базовый редактор
+- [x] Rectangle Tool
+- [x] Ellipse Tool
+- [x] Line Tool
+- [x] Polygon Tool
+- [x] Star Tool
+- [x] Text Tool
+- [x] Frame Tool + Presets
+- [x] Group Elements
+- [x] Layers Panel
+- [x] Solid Fill
+- [x] Linear Gradient
+- [x] Radial Gradient
+- [x] Multiple Fills
+- [x] Dashed Stroke
+- [x] Drop Shadow
+- [x] Layer Blur
+- [x] Blend Modes (Normal, Multiply, Screen, Overlay, Darken, Lighten)
+- [x] Alignment Tools
+- [x] Distribute Spacing
+- [x] Import Images (PNG/JPG)
+- [x] Export to PNG/JPG
+
+### Месяцы 4-8: Векторная мощь
+- [x] Pen Tool (Bezier curves)
+- [x] Add/Delete Anchor Points
+- [x] Convert Point (corner ↔ smooth)
+- [x] Bend Tool
+- [x] Mirror Handles
+- [x] **Inner Shadow UI** ✓
+- [ ] **Arc Tool** ← СЛЕДУЮЩИЙ ШАГ
+- [ ] Boolean Union
+- [ ] Boolean Subtract
+- [ ] Boolean Intersect
+- [ ] Boolean Exclude
+- [ ] Flatten Selection
+- [ ] Masks - Use as Mask
+- [ ] Masks - Show/Hide/Edit
+- [ ] Image Fill
+- [ ] SVG Import
+- [ ] SVG Export
+
+---
+
+## План реализации (оставшиеся шаги)
+
+### Шаг 25: Inner Shadow UI Fix (~30 мин)
+**Статус:** ✅ ЗАВЕРШЁН
+**Файлы:**
+- `src/components/editor/EffectsEditor.tsx`
+
+**Что сделано:**
+1. ✅ Добавлен InnerShadowEditor компонент (X/Y offset, blur, color, opacity)
+2. ✅ Добавлен case для 'inner-shadow' в рендеринге
+3. ✅ Добавлен AddEffectDropdown для выбора типа эффекта
+
+---
+
+### Шаг 26: Arc Tool (~2 часа)
+**Статус:** НЕ НАЧАТ
+**Файлы:**
+- `src/features/tools/types.ts`
+- `src/features/elements/types.ts`
+- `src/features/elements/renderers/ArcRenderer.tsx` (НОВЫЙ)
+- `src/components/editor/Canvas.tsx`
+- `src/app/layout/BottomToolbar.tsx`
+- `src/app/layout/RightPanel.tsx`
+
+**Что делать:**
+1. Добавить 'arc' в ToolType
+2. Создать ArcElement type (startAngle, endAngle, innerRadius)
+3. Создать ArcRenderer с Konva Arc
+4. Добавить case 'arc' в Canvas
+5. Добавить кнопку в BottomToolbar
+6. Добавить редактор свойств в RightPanel
+
+---
+
+### Шаг 27: Boolean Union (~4 часа)
+**Статус:** НЕ НАЧАТ
+**Библиотека:** `npm install @flatten-js/boolean-op`
+**Файлы:**
+- `src/lib/booleanOperations.ts` (НОВЫЙ)
+- `src/stores/index.ts`
+- `src/features/elements/types.ts`
+- `src/features/elements/renderers/BooleanGroupRenderer.tsx` (НОВЫЙ)
+- `src/app/layout/BottomToolbar.tsx`
+
+**Что делать:**
+1. Установить @flatten-js/boolean-op
+2. Создать booleanOperations.ts с функцией union
+3. Создать BooleanGroupElement type
+4. Добавить метод booleanUnion в store
+5. Создать BooleanGroupRenderer
+6. Добавить UI в BottomToolbar
+
+---
+
+### Шаг 28: Boolean Subtract/Intersect/Exclude (~2 часа)
+**Статус:** НЕ НАЧАТ
+**Файлы:**
+- `src/lib/booleanOperations.ts`
+- `src/stores/index.ts`
+
+**Что делать:**
+1. Добавить функции subtract, intersect, exclude
+2. Добавить методы в store
+
+---
+
+### Шаг 29: Flatten Selection (~1 час)
+**Статус:** НЕ НАЧАТ
+**Файлы:**
+- `src/stores/index.ts`
+
+**Что делать:**
+1. Добавить метод flattenSelection
+2. Конвертировать BooleanGroupElement в PathElement
+
+---
+
+### Шаг 30: Masks - Use as Mask (~3 часа)
+**Статус:** НЕ НАЧАТ
+**Файлы:**
+- `src/features/elements/types.ts`
+- `src/stores/index.ts`
+- `src/features/elements/renderers/MaskedGroup.tsx` (НОВЫЙ)
+- `src/components/editor/Canvas.tsx`
+
+**Что делать:**
+1. Добавить maskId в BaseElement
+2. Добавить методы useAsMask, removeMask
+3. Создать MaskedGroup с clipFunc
+4. Интегрировать в Canvas рендеринг
+
+---
+
+### Шаг 31: Masks - Show/Hide/Edit (~1 час)
+**Статус:** НЕ НАЧАТ
+**Файлы:**
+- `src/stores/index.ts`
+- `src/app/layout/RightPanel.tsx`
+
+**Что делать:**
+1. Добавить toggleMaskVisibility
+2. Добавить UI для управления маской
+
+---
+
+### Шаг 32: Image Fill (~3 часа)
+**Статус:** НЕ НАЧАТ
+**Файлы:**
+- `src/features/elements/types.ts`
+- `src/lib/gradients.ts`
+- `src/components/editor/GradientEditor.tsx`
+- Все рендереры
+
+**Что делать:**
+1. Добавить ImageFill type
+2. Обработка в gradients.ts
+3. UI в GradientEditor (выбор файла, fit mode)
+4. fillPatternImage в рендерерах
+
+---
+
+### Шаг 33: SVG Import (~4 часа)
+**Статус:** НЕ НАЧАТ
+**Библиотека:** `npm install svg-parser`
+**Файлы:**
+- `src/lib/svgImporter.ts` (НОВЫЙ)
+- `src/stores/index.ts`
+- `src/components/editor/Canvas.tsx`
+
+**Что делать:**
+1. Установить svg-parser
+2. Создать svgImporter.ts
+3. Добавить метод importSVG в store
+4. Добавить drop handler для .svg файлов
+
+---
+
+### Шаг 34: SVG Export (~3 часа)
+**Статус:** НЕ НАЧАТ
+**Файлы:**
+- `src/lib/svgExporter.ts` (НОВЫЙ)
+- `src/lib/useExport.ts`
+- `src/components/editor/ExportMenu.tsx`
+
+**Что делать:**
+1. Создать svgExporter.ts
+2. Добавить exportToSVG в useExport
+3. Добавить кнопку в ExportMenu
+
+---
+
+## История коммитов Phase 0-1
+
+### Месяцы 4-8: Векторная мощь
+1. `0d23937` - Добавить инфраструктуру Pen Tool с поддержкой кривых Безье
+2. `2fd3c9e` - Добавить Canvas интеграцию и UI для Pen Tool
+3. `f6f5f3b` - Добавить Add/Delete Anchor Points для Pen Tool
+4. `6f7d24f` - Добавить Convert Point (corner ↔ smooth) через double-click
+5. `6f15e0d` - Добавить Bend Tool для преобразования прямых segments в кривые
+6. `2dc227f` - Исправить TypeScript ошибки и обновить типизацию
+
+---
+
+## Оценка времени
+
+**Оставшиеся задачи:** 10 шагов
+**Оценка времени:** ~23-25 часов
+
+| Шаг | Задача | Время |
+|-----|--------|-------|
+| 25 | Inner Shadow UI | 30 мин |
+| 26 | Arc Tool | 2 часа |
+| 27 | Boolean Union | 4 часа |
+| 28 | Boolean Subtract/Intersect/Exclude | 2 часа |
+| 29 | Flatten Selection | 1 час |
+| 30 | Masks - Use as Mask | 3 часа |
+| 31 | Masks - Show/Hide/Edit | 1 час |
+| 32 | Image Fill | 3 часа |
+| 33 | SVG Import | 4 часа |
+| 34 | SVG Export | 3 часа |
+
+---
+
+## Библиотеки для установки
+
+```bash
+npm install @flatten-js/boolean-op  # Boolean operations
+npm install svg-parser               # SVG parsing
+```
+
+---
+
+## Заметки
+
+- Vector Networks (сложная фича) - ОПЦИОНАЛЬНО, можно отложить на Phase 6
+- Pattern Fill - ОПЦИОНАЛЬНО, можно отложить

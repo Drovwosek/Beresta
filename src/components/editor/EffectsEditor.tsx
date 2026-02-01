@@ -85,21 +85,58 @@ export function EffectsEditor({ effects, onChange }: EffectsEditorProps) {
                   onChange={(updates) => updateEffect(index, updates)}
                 />
               )}
+              {effect.type === 'inner-shadow' && (
+                <InnerShadowEditor
+                  effect={effect}
+                  onChange={(updates) => updateEffect(index, updates)}
+                />
+              )}
             </div>
           )}
         </div>
       ))}
 
-      {/* Add Effect Button */}
-      <div className="relative">
-        <button
-          onClick={() => addEffect('drop-shadow')}
-          className="w-full px-2 py-1.5 text-xs bg-neutral-100 text-neutral-600 rounded hover:bg-neutral-200 transition-colors flex items-center justify-center gap-1"
-        >
-          <Plus className="w-3 h-3" />
-          <span>Добавить эффект</span>
-        </button>
-      </div>
+      {/* Add Effect Button with dropdown */}
+      <AddEffectDropdown onAdd={addEffect} />
+    </div>
+  )
+}
+
+function AddEffectDropdown({ onAdd }: { onAdd: (type: Effect['type']) => void }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  const effectTypes: { type: Effect['type']; label: string }[] = [
+    { type: 'drop-shadow', label: 'Drop Shadow' },
+    { type: 'inner-shadow', label: 'Inner Shadow' },
+    { type: 'layer-blur', label: 'Layer Blur' },
+  ]
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full px-2 py-1.5 text-xs bg-neutral-100 text-neutral-600 rounded hover:bg-neutral-200 transition-colors flex items-center justify-center gap-1"
+      >
+        <Plus className="w-3 h-3" />
+        <span>Добавить эффект</span>
+      </button>
+
+      {isOpen && (
+        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-neutral-200 rounded shadow-lg z-10">
+          {effectTypes.map(({ type, label }) => (
+            <button
+              key={type}
+              onClick={() => {
+                onAdd(type)
+                setIsOpen(false)
+              }}
+              className="w-full px-3 py-2 text-xs text-left text-neutral-700 hover:bg-neutral-100 transition-colors"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -199,6 +236,82 @@ function LayerBlurEditor({ effect, onChange }: LayerBlurEditorProps) {
           className="w-full"
         />
         <div className="text-xs text-neutral-600 text-right">{effect.blur}px</div>
+      </div>
+    </div>
+  )
+}
+
+interface InnerShadowEditorProps {
+  effect: Extract<Effect, { type: 'inner-shadow' }>
+  onChange: (updates: Partial<Effect>) => void
+}
+
+function InnerShadowEditor({ effect, onChange }: InnerShadowEditorProps) {
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="text-xs text-neutral-500">X</label>
+          <input
+            type="number"
+            value={effect.offsetX}
+            onChange={(e) => onChange({ offsetX: parseFloat(e.target.value) || 0 })}
+            className="w-full px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+          />
+        </div>
+        <div>
+          <label className="text-xs text-neutral-500">Y</label>
+          <input
+            type="number"
+            value={effect.offsetY}
+            onChange={(e) => onChange({ offsetY: parseFloat(e.target.value) || 0 })}
+            className="w-full px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="text-xs text-neutral-500">Размытие</label>
+        <input
+          type="range"
+          min="0"
+          max="50"
+          value={effect.blur}
+          onChange={(e) => onChange({ blur: parseFloat(e.target.value) })}
+          className="w-full"
+        />
+        <div className="text-xs text-neutral-600 text-right">{effect.blur}px</div>
+      </div>
+
+      <div>
+        <label className="text-xs text-neutral-500 mb-1 block">Цвет</label>
+        <div className="flex gap-2">
+          <input
+            type="color"
+            value={effect.color}
+            onChange={(e) => onChange({ color: e.target.value })}
+            className="w-8 h-8 rounded border border-neutral-200 cursor-pointer"
+          />
+          <input
+            type="text"
+            value={effect.color.toUpperCase()}
+            onChange={(e) => onChange({ color: e.target.value })}
+            className="flex-1 px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="text-xs text-neutral-500">Прозрачность</label>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={effect.opacity * 100}
+          onChange={(e) => onChange({ opacity: parseFloat(e.target.value) / 100 })}
+          className="w-full"
+        />
+        <div className="text-xs text-neutral-600 text-right">{Math.round(effect.opacity * 100)}%</div>
       </div>
     </div>
   )
