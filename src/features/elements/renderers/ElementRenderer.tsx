@@ -6,6 +6,7 @@ import { FrameRenderer } from './FrameRenderer'
 import { LineRenderer } from './LineRenderer'
 import { PolygonRenderer } from './PolygonRenderer'
 import { StarRenderer } from './StarRenderer'
+import { ArcRenderer } from './ArcRenderer'
 import { TextRenderer } from './TextRenderer'
 import { ImageRenderer } from './ImageRenderer'
 import { GroupRenderer } from './GroupRenderer'
@@ -24,6 +25,7 @@ const rendererMap: Record<string, React.FC<any>> = {
   line: LineRenderer,
   polygon: PolygonRenderer,
   star: StarRenderer,
+  arc: ArcRenderer,
   text: TextRenderer,
   image: ImageRenderer,
   group: GroupRenderer,

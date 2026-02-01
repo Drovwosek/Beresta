@@ -154,6 +154,75 @@ export function RightPanel() {
         </Section>
       )}
 
+      {/* Arc Settings */}
+      {element.type === 'arc' && (
+        <Section title="Дуга">
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs text-neutral-500">Начальный угол</label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="range"
+                  min="0"
+                  max="360"
+                  value={element.startAngle}
+                  onChange={(e) =>
+                    updateElement(element.id, {
+                      startAngle: parseInt(e.target.value),
+                    })
+                  }
+                  className="flex-1"
+                />
+                <span className="text-sm text-neutral-600 w-12 text-right">
+                  {element.startAngle}°
+                </span>
+              </div>
+            </div>
+            <div>
+              <label className="text-xs text-neutral-500">Конечный угол</label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="range"
+                  min="0"
+                  max="360"
+                  value={element.endAngle}
+                  onChange={(e) =>
+                    updateElement(element.id, {
+                      endAngle: parseInt(e.target.value),
+                    })
+                  }
+                  className="flex-1"
+                />
+                <span className="text-sm text-neutral-600 w-12 text-right">
+                  {element.endAngle}°
+                </span>
+              </div>
+            </div>
+            <div>
+              <label className="text-xs text-neutral-500">Внутренний радиус (donut)</label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={element.innerRadius * 100}
+                  onChange={(e) =>
+                    updateElement(element.id, {
+                      innerRadius: parseInt(e.target.value) / 100,
+                    })
+                  }
+                  className="flex-1"
+                />
+                <span className="text-sm text-neutral-600 w-12 text-right">
+                  {Math.round(element.innerRadius * 100)}%
+                </span>
+              </div>
+            </div>
+          </div>
+        </Section>
+      )}
+
       {/* Text Settings */}
       {element.type === 'text' && (
         <Section title="Текст">

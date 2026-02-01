@@ -10,6 +10,7 @@ import {
   Minus,
   Pentagon,
   Star,
+  PieChart,
   Type,
   Frame,
   MessageSquare,
@@ -39,6 +40,7 @@ const tools: ToolButton[] = [
   { tool: 'pen', icon: <Pen size={20} />, label: 'Перо', shortcut: 'N' },
   { tool: 'bend', icon: <Spline size={20} />, label: 'Изгиб', shortcut: 'B' },
   { tool: 'star', icon: <Star size={20} />, label: 'Звезда', shortcut: 'S' },
+  { tool: 'arc', icon: <PieChart size={20} />, label: 'Дуга', shortcut: 'A' },
   { tool: 'text', icon: <Type size={20} />, label: 'Текст', shortcut: 'T' },
   { tool: 'comment', icon: <MessageSquare size={20} />, label: 'Комментарий', shortcut: 'C' },
 ]

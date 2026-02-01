@@ -12,6 +12,7 @@ const toolShortcuts: Record<string, ToolType> = {
   n: 'pen',
   b: 'bend',
   s: 'star',
+  a: 'arc',
   t: 'text',
   f: 'frame',
   c: 'comment',

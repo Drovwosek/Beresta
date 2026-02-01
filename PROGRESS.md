@@ -1,13 +1,13 @@
 # Beresta: Прогресс разработки
 
-**Последнее обновление:** 2026-02-01 (Inner Shadow UI завершён)
+**Последнее обновление:** 2026-02-01 (Arc Tool завершён)
 **Текущая фаза:** PHASE 0-1 (Векторная мощь)
 
 ---
 
 ## Текущий статус
 
-### Шаг: 26 - Arc Tool
+### Шаг: 27 - Boolean Union
 **Статус:** НЕ НАЧАТ
 
 ---
@@ -44,7 +44,8 @@
 - [x] Bend Tool
 - [x] Mirror Handles
 - [x] **Inner Shadow UI** ✓
-- [ ] **Arc Tool** ← СЛЕДУЮЩИЙ ШАГ
+- [x] **Arc Tool** ✓
+- [ ] **Boolean Union** ← СЛЕДУЮЩИЙ ШАГ
 - [ ] Boolean Union
 - [ ] Boolean Subtract
 - [ ] Boolean Intersect
@@ -73,22 +74,28 @@
 ---
 
 ### Шаг 26: Arc Tool (~2 часа)
-**Статус:** НЕ НАЧАТ
+**Статус:** ✅ ЗАВЕРШЁН
 **Файлы:**
 - `src/features/tools/types.ts`
 - `src/features/elements/types.ts`
 - `src/features/elements/renderers/ArcRenderer.tsx` (НОВЫЙ)
+- `src/features/elements/renderers/ElementRenderer.tsx`
 - `src/components/editor/Canvas.tsx`
 - `src/app/layout/BottomToolbar.tsx`
+- `src/app/layout/LeftPanel.tsx`
 - `src/app/layout/RightPanel.tsx`
+- `src/lib/useKeyboardShortcuts.ts`
 
-**Что делать:**
-1. Добавить 'arc' в ToolType
-2. Создать ArcElement type (startAngle, endAngle, innerRadius)
-3. Создать ArcRenderer с Konva Arc
-4. Добавить case 'arc' в Canvas
-5. Добавить кнопку в BottomToolbar
-6. Добавить редактор свойств в RightPanel
+**Что сделано:**
+1. ✅ Добавлен 'arc' в ToolType и ElementType
+2. ✅ Создан ArcElement type (startAngle, endAngle, innerRadius)
+3. ✅ Создан ArcRenderer с Konva Arc
+4. ✅ Зарегистрирован ArcRenderer в ElementRenderer
+5. ✅ Добавлен case 'arc' в Canvas с начальными значениями
+6. ✅ Добавлена кнопка в BottomToolbar (PieChart icon, shortcut 'A')
+7. ✅ Добавлена иконка в LeftPanel (elementIcons)
+8. ✅ Добавлен редактор свойств в RightPanel (startAngle, endAngle, innerRadius sliders)
+9. ✅ Добавлен keyboard shortcut 'a' для arc
 
 ---
 

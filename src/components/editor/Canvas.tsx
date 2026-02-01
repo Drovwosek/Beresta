@@ -141,13 +141,13 @@ export function Canvas({ stageRef }: CanvasProps) {
       }
 
       // Drawing tools
-      if (['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'star', 'text'].includes(currentTool)) {
+      if (['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'star', 'arc', 'text'].includes(currentTool)) {
         startDrawing(point)
 
         // Create element immediately
         const elementType = currentTool === 'frame' ? 'frame' : currentTool
         const newId = addElement({
-          type: elementType as 'rectangle' | 'ellipse' | 'frame' | 'line' | 'polygon' | 'star' | 'text',
+          type: elementType as 'rectangle' | 'ellipse' | 'frame' | 'line' | 'polygon' | 'star' | 'arc' | 'text',
           name: `${elementType.charAt(0).toUpperCase() + elementType.slice(1)} ${rootElementIds.length + 1}`,
           x: point.x,
           y: point.y,
@@ -169,6 +169,7 @@ export function Canvas({ stageRef }: CanvasProps) {
           ...(elementType === 'line' ? { points: [{ x: 0, y: 0 }, { x: 0, y: 0 }] } : {}),
           ...(elementType === 'polygon' ? { points: [], closed: true, sides: 6 } : {}),
           ...(elementType === 'star' ? { points: [], numPoints: 5, innerRadius: 0.5 } : {}),
+          ...(elementType === 'arc' ? { startAngle: 0, endAngle: 270, innerRadius: 0 } : {}),
           ...(elementType === 'text' ? { text: 'Text', textStyle: { ...DEFAULT_TEXT_STYLE }, autoWidth: true, autoHeight: true } : {}),
         })
 
@@ -394,7 +395,7 @@ export function Canvas({ stageRef }: CanvasProps) {
         cursor:
           currentTool === 'hand'
             ? 'grab'
-            : ['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'text', 'star', 'pen'].includes(currentTool)
+            : ['rectangle', 'ellipse', 'frame', 'line', 'polygon', 'text', 'star', 'arc', 'pen'].includes(currentTool)
               ? 'crosshair'
               : 'default',
       }}

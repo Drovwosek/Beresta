@@ -16,6 +16,7 @@ import {
   LayoutGrid,
   Pen,
   Star,
+  PieChart,
 } from 'lucide-react'
 import type { ElementType } from '@/features/elements/types'
 import { FramePresetsPanel } from '@/components/editor/FramePresetsPanel'
@@ -26,6 +27,7 @@ const elementIcons: Record<ElementType, React.ReactNode> = {
   line: <Minus size={14} />,
   polygon: <Square size={14} />,
   star: <Star size={14} />,
+  arc: <PieChart size={14} />,
   text: <Type size={14} />,
   frame: <Frame size={14} />,
   image: <Image size={14} />,

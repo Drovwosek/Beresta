@@ -6,6 +6,7 @@ export type ToolType =
   | 'line'
   | 'polygon'
   | 'star'
+  | 'arc'
   | 'text'
   | 'frame'
   | 'comment'

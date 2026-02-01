@@ -8,6 +8,7 @@ export type ElementType =
   | 'line'
   | 'polygon'
   | 'star'
+  | 'arc'
   | 'text'
   | 'frame'
   | 'image'
@@ -251,6 +252,13 @@ export interface StarElement extends BaseElement {
   innerRadius: number
 }
 
+export interface ArcElement extends BaseElement {
+  type: 'arc'
+  startAngle: number  // в градусах (0-360)
+  endAngle: number    // в градусах (0-360)
+  innerRadius: number // 0-1 (0 = pie, >0 = donut)
+}
+
 export interface GroupElement extends BaseElement {
   type: 'group'
 }
@@ -275,6 +283,7 @@ export type Element =
   | LineElement
   | PolygonElement
   | StarElement
+  | ArcElement
   | TextElement
   | FrameElement
   | ImageElement
