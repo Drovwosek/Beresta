@@ -6,7 +6,7 @@ import { useStageRef } from '@/contexts/StageContext'
 export function ExportMenu() {
   const [isOpen, setIsOpen] = useState(false)
   const stageRef = useStageRef()
-  const { exportToPNG, exportToJPG } = useExport(stageRef)
+  const { exportToPNG, exportToJPG, exportToSVG } = useExport(stageRef)
 
   return (
     <div className="relative">
@@ -67,6 +67,25 @@ export function ExportMenu() {
                 className="w-full px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-100 rounded transition-colors"
               >
                 Экспорт Selection в JPG
+              </button>
+              <div className="my-1 border-t border-neutral-200" />
+              <button
+                onClick={() => {
+                  exportToSVG(false)
+                  setIsOpen(false)
+                }}
+                className="w-full px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-100 rounded transition-colors"
+              >
+                Экспорт Canvas в SVG
+              </button>
+              <button
+                onClick={() => {
+                  exportToSVG(true)
+                  setIsOpen(false)
+                }}
+                className="w-full px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-100 rounded transition-colors"
+              >
+                Экспорт Selection в SVG
               </button>
             </div>
           </div>

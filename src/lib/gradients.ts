@@ -1,4 +1,4 @@
-import type { Element, LinearGradientFill, RadialGradientFill, Effect } from '@/features/elements/types'
+import type { Element, LinearGradientFill, RadialGradientFill, ImageFill, Effect } from '@/features/elements/types'
 
 /**
  * Apply fill to Konva shape
@@ -32,7 +32,23 @@ export function applyFillToKonva(element: Element): Record<string, any> {
     return applyRadialGradient(element, fill)
   }
 
+  // Image fill - handled separately in renderers due to async image loading
+  if (fill.type === 'image') {
+    return {
+      fillEnabled: false,  // Image fills handled by ImageFillRenderer wrapper
+      _imageFill: fill,    // Pass the fill data for renderer to use
+    }
+  }
+
   return { fillEnabled: false }
+}
+
+/**
+ * Get image fill from element if present
+ */
+export function getImageFill(element: Element): ImageFill | null {
+  const fill = element.fills.find((f) => f.type === 'image')
+  return fill as ImageFill | null
 }
 
 /**

@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import type Konva from 'konva'
 import { useEditorStore } from '@/stores'
+import { downloadSVG } from './svgExporter'
 
 export function useExport(stageRef: React.RefObject<Konva.Stage | null>) {
   const selectedIds = useEditorStore((s) => s.selectedIds)
@@ -111,8 +112,24 @@ export function useExport(stageRef: React.RefObject<Konva.Stage | null>) {
     [stageRef, selectedIds, elements, downloadURI]
   )
 
+  const exportToSVG = useCallback(
+    (exportSelection = false) => {
+      if (exportSelection && selectedIds.length > 0) {
+        // Export selected elements
+        const selectedElements = selectedIds.map((id) => elements[id]).filter(Boolean)
+        downloadSVG(selectedElements, 'selection.svg')
+      } else {
+        // Export all visible elements
+        const allElements = Object.values(elements).filter((el) => el.visible)
+        downloadSVG(allElements, 'canvas.svg')
+      }
+    },
+    [selectedIds, elements]
+  )
+
   return {
     exportToPNG,
     exportToJPG,
+    exportToSVG,
   }
 }

@@ -1,14 +1,64 @@
 # Beresta: Прогресс разработки
 
-**Последнее обновление:** 2026-02-01 (Arc Tool завершён)
-**Текущая фаза:** PHASE 0-1 (Векторная мощь)
+**Последнее обновление:** 2026-02-02
+**Текущая фаза:** PHASE 2-3 (Компоненты и стили) - ✅ ЗАВЕРШЕНА
+
+---
+
+## Завершённые фазы
+
+### ✅ PHASE 0-1 (Векторная мощь) - ЗАВЕРШЕНА
+- Pen Tool, Add/Delete Anchor Points, Convert Point, Bend Tool
+- Boolean Operations (Union, Subtract, Intersect, Exclude, Flatten)
+- Masks (Use as Mask, Show/Hide/Edit)
+- Image Fill, SVG Import/Export
+- Arc Tool, Inner Shadow UI
+
+### ✅ PHASE 2-3 (Компоненты и стили) - ЗАВЕРШЕНА
+- Components: Create, Instance, Detach, Reset, Swap
+- Styles: Color, Text, Effect styles с панелью управления
+- Copy/Paste Styles (Ctrl+Alt+C/V)
+- Keyboard shortcuts: Ctrl+Alt+K, Ctrl+Shift+K
 
 ---
 
 ## Текущий статус
 
-### Шаг: 27 - Boolean Union
-**Статус:** НЕ НАЧАТ
+### Phase 2-3: Компоненты и стили
+**Статус:** ✅ ЗАВЕРШЕНА
+
+#### Компоненты (Components)
+- [x] **Create Component** - создание компонента из выбранных элементов (Ctrl+Alt+K)
+- [x] **Main Component** - главный компонент с фиолетовой рамкой
+- [x] **Instance** - экземпляр компонента с возможностью overrides
+- [x] **Detach Instance** - отвязка экземпляра от компонента (Ctrl+Shift+K)
+- [x] **Reset Instance** - сброс переопределений к дефолтам
+- [x] **Instance Swapping** - замена экземпляров на другой компонент (dropdown в панели свойств)
+
+#### Стили (Styles)
+- [x] **Copy/Paste Styles** - копирование стилей между объектами (Ctrl+Alt+C/V)
+- [x] **Text Styles API** - сохранённые текстовые стили (store готов)
+- [x] **Color Styles API** - сохранённые цветовые стили (store готов)
+- [x] **Effect Styles API** - сохранённые стили эффектов (store готов)
+- [x] **Styles Panel UI** - интерфейс для управления стилями (вкладка "Стили" в LeftPanel)
+
+---
+
+### Файлы Phase 2-3
+
+**Новые файлы:**
+- `src/features/elements/renderers/ComponentRenderer.tsx` - рендерер главного компонента
+- `src/features/elements/renderers/InstanceRenderer.tsx` - рендерер экземпляра
+- `src/types/svg-parser.d.ts` - типы для svg-parser
+- `src/components/editor/StylesPanel.tsx` - панель управления стилями (цвета, текст, эффекты)
+
+**Изменённые файлы:**
+- `src/features/elements/types.ts` - ComponentElement, InstanceElement, SavedTextStyle, SavedColorStyle, SavedEffectStyle
+- `src/stores/index.ts` - методы компонентов и стилей
+- `src/features/elements/renderers/ElementRenderer.tsx` - регистрация component/instance
+- `src/app/layout/RightPanel.tsx` - UI для компонентов
+- `src/app/layout/LeftPanel.tsx` - иконки компонентов
+- `src/lib/useKeyboardShortcuts.ts` - горячие клавиши компонентов
 
 ---
 
@@ -45,17 +95,16 @@
 - [x] Mirror Handles
 - [x] **Inner Shadow UI** ✓
 - [x] **Arc Tool** ✓
-- [ ] **Boolean Union** ← СЛЕДУЮЩИЙ ШАГ
-- [ ] Boolean Union
-- [ ] Boolean Subtract
-- [ ] Boolean Intersect
-- [ ] Boolean Exclude
-- [ ] Flatten Selection
-- [ ] Masks - Use as Mask
-- [ ] Masks - Show/Hide/Edit
-- [ ] Image Fill
-- [ ] SVG Import
-- [ ] SVG Export
+- [x] **Boolean Union** ✓
+- [x] **Boolean Subtract** ✓
+- [x] **Boolean Intersect** ✓
+- [x] **Boolean Exclude** ✓
+- [x] **Flatten Selection** ✓
+- [x] **Masks - Use as Mask** ✓
+- [x] **Masks - Show/Hide/Edit** ✓
+- [x] **Image Fill** ✓
+- [x] **SVG Import** ✓
+- [x] **SVG Export** ✓
 
 ---
 

@@ -1,9 +1,11 @@
-import { useRef, useEffect, useCallback, useState } from 'react'
+import { useRef, useEffect, useCallback, useState, useMemo } from 'react'
 import { Stage, Layer, Rect, Line } from 'react-konva'
 import type Konva from 'konva'
 import { useEditorStore } from '@/stores'
 import { ElementRenderer } from '@/features/elements/renderers/ElementRenderer'
+import { MaskedElementRenderer } from '@/features/elements/renderers/MaskedElementRenderer'
 import { SelectionBox } from './SelectionBox'
+import { AllConnectionWires } from './ConnectionWires'
 import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
 
 interface CanvasProps {
@@ -45,6 +47,7 @@ export function Canvas({ stageRef }: CanvasProps) {
   const addPointToPath = useEditorStore((s) => s.addPointToPath)
   const closePath = useEditorStore((s) => s.closePath)
   const setPathPreviewPoint = useEditorStore((s) => s.setPathPreviewPoint)
+  const importSVG = useEditorStore((s) => s.importSVG)
 
   // Track drawing element
   const [drawingElementId, setDrawingElementId] = useState<string | null>(null)
@@ -80,6 +83,35 @@ export function Canvas({ stageRef }: CanvasProps) {
     .map((id) => elements[id])
     .filter(Boolean)
     .sort((a, b) => a.order - b.order)
+
+  // Separate masked and non-masked elements
+  const { regularElements, maskedElements, masks } = useMemo(() => {
+    const regular: typeof rootElements = []
+    const masked: typeof rootElements = []
+    const maskMap: Record<string, typeof rootElements[0]> = {}
+
+    // First pass: collect masks
+    for (const el of rootElements) {
+      if (el.isMask) {
+        maskMap[el.id] = el
+      }
+    }
+
+    // Second pass: separate regular and masked elements
+    for (const el of rootElements) {
+      if (el.isMask) {
+        // Skip masks from regular rendering (they're used for clipping)
+        continue
+      }
+      if (el.maskId && maskMap[el.maskId]) {
+        masked.push(el)
+      } else {
+        regular.push(el)
+      }
+    }
+
+    return { regularElements: regular, maskedElements: masked, masks: maskMap }
+  }, [rootElements])
 
   // Get canvas coordinates from stage event
   const getCanvasPoint = useCallback(
@@ -298,11 +330,6 @@ export function Canvas({ stageRef }: CanvasProps) {
       e.stopPropagation()
 
       const files = Array.from(e.dataTransfer.files)
-      const imageFiles = files.filter((file) =>
-        file.type.match(/^image\/(png|jpeg|jpg|gif|webp)/)
-      )
-
-      if (imageFiles.length === 0) return
 
       // Get drop position relative to canvas
       const containerRect = containerRef.current?.getBoundingClientRect()
@@ -314,6 +341,26 @@ export function Canvas({ stageRef }: CanvasProps) {
       // Convert to canvas coordinates
       const canvasX = (dropX - panX) / zoom
       const canvasY = (dropY - panY) / zoom
+
+      // Handle SVG files
+      const svgFiles = files.filter(
+        (file) => file.type === 'image/svg+xml' || file.name.endsWith('.svg')
+      )
+
+      svgFiles.forEach((file) => {
+        const reader = new FileReader()
+        reader.onload = (event) => {
+          const svgContent = event.target?.result as string
+          if (!svgContent) return
+          importSVG(svgContent, { x: canvasX, y: canvasY })
+        }
+        reader.readAsText(file)
+      })
+
+      // Handle image files (PNG, JPG, etc.)
+      const imageFiles = files.filter((file) =>
+        file.type.match(/^image\/(png|jpeg|jpg|gif|webp)/)
+      )
 
       // Process each image file
       imageFiles.forEach((file, index) => {
@@ -352,7 +399,7 @@ export function Canvas({ stageRef }: CanvasProps) {
         reader.readAsDataURL(file)
       })
     },
-    [addElement, panX, panY, zoom]
+    [addElement, importSVG, panX, panY, zoom]
   )
 
   // Grid lines
@@ -436,14 +483,31 @@ export function Canvas({ stageRef }: CanvasProps) {
             listening={false}
           />
 
-          {/* Elements */}
-          {rootElements.map((element) => (
+          {/* Regular Elements (no mask) */}
+          {regularElements.map((element) => (
             <ElementRenderer
               key={element.id}
               element={element}
               isSelected={selectedIds.includes(element.id)}
             />
           ))}
+
+          {/* Masked Elements */}
+          {maskedElements.map((element) => {
+            const maskElement = masks[element.maskId!]
+            if (!maskElement) return null
+            return (
+              <MaskedElementRenderer
+                key={element.id}
+                element={element}
+                maskElement={maskElement}
+                isSelected={selectedIds.includes(element.id)}
+              />
+            )
+          })}
+
+          {/* Prototype Connection Wires */}
+          <AllConnectionWires />
 
           {/* Pen tool preview line */}
           {currentTool === 'pen' && activePathId && pathPreviewPoint && (() => {
