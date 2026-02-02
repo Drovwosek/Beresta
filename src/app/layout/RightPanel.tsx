@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useEditorStore } from '@/stores'
-import type { Element, InstanceElement, ComponentElement, ComponentSetElement, FrameElement } from '@/features/elements/types'
+import type { Element, InstanceElement, ComponentElement, ComponentSetElement, FrameElement, LayoutConstraints, LayoutGrid as LayoutGridType_, LayoutGridType, UniformGrid, ColumnGrid, RowGrid } from '@/features/elements/types'
+import { DEFAULT_CONSTRAINTS } from '@/features/elements/types'
 import { GradientEditor } from '@/components/editor/GradientEditor'
 import { EffectsEditor } from '@/components/editor/EffectsEditor'
 import { AlignmentToolbar } from '@/components/editor/AlignmentToolbar'
 import { PrototypePanel } from '@/components/editor/PrototypePanel'
-import { Combine, Minus, Maximize2, X, Layers, Scan, EyeOff, Trash2, Component, Copy, Unlink, RotateCcw, Palette, Zap, Grid, Plus, LayoutGrid, AlignHorizontalJustifyStart, AlignVerticalJustifyStart, WrapText } from 'lucide-react'
+import { Combine, Minus, Maximize2, X, Layers, Scan, EyeOff, Eye, Trash2, Component, Copy, Unlink, RotateCcw, Palette, Zap, Grid, Plus, LayoutGrid, AlignHorizontalJustifyStart, AlignVerticalJustifyStart, WrapText, MoveHorizontal, MoveVertical, Columns, Rows } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type RightPanelTab = 'design' | 'prototype'
@@ -132,6 +133,16 @@ function DesignPanel({ selectedElements, updateElement }: DesignPanelProps) {
       {/* Auto Layout - показывать для фреймов */}
       {!multipleSelected && element.type === 'frame' && (
         <AutoLayoutControls element={element as FrameElement} />
+      )}
+
+      {/* Layout Grids - показывать для фреймов */}
+      {!multipleSelected && element.type === 'frame' && (
+        <LayoutGridsControls element={element as FrameElement} />
+      )}
+
+      {/* Constraints - показывать для элементов внутри фрейма */}
+      {!multipleSelected && element.parentId && (
+        <ConstraintsControls element={element} />
       )}
 
       {/* Use as Mask - показывать только для множественного выбора */}
@@ -1228,6 +1239,433 @@ function AutoLayoutControls({ element }: AutoLayoutControlsProps) {
         )}
       </div>
     </Section>
+  )
+}
+
+interface ConstraintsControlsProps {
+  element: Element
+}
+
+function ConstraintsControls({ element }: ConstraintsControlsProps) {
+  const updateConstraints = useEditorStore((s) => s.updateConstraints)
+
+  const constraints = element.constraints || DEFAULT_CONSTRAINTS
+
+  type HConstraint = LayoutConstraints['horizontal']
+  type VConstraint = LayoutConstraints['vertical']
+
+  const horizontalOptions: { value: HConstraint; label: string }[] = [
+    { value: 'left', label: 'Лево' },
+    { value: 'right', label: 'Право' },
+    { value: 'left-right', label: 'Лево и право' },
+    { value: 'center', label: 'Центр' },
+    { value: 'scale', label: 'Масштаб' },
+  ]
+
+  const verticalOptions: { value: VConstraint; label: string }[] = [
+    { value: 'top', label: 'Верх' },
+    { value: 'bottom', label: 'Низ' },
+    { value: 'top-bottom', label: 'Верх и низ' },
+    { value: 'center', label: 'Центр' },
+    { value: 'scale', label: 'Масштаб' },
+  ]
+
+  return (
+    <Section title="Constraints">
+      <div className="space-y-3">
+        {/* Visual constraint indicator */}
+        <div className="flex justify-center">
+          <ConstraintVisual constraints={constraints} />
+        </div>
+
+        {/* Horizontal constraint */}
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <MoveHorizontal size={12} className="text-neutral-500" />
+            <span className="text-xs text-neutral-500">Горизонталь</span>
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {horizontalOptions.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => updateConstraints(element.id, { horizontal: opt.value })}
+                className={cn(
+                  'px-1 py-1 text-[10px] rounded transition-colors truncate',
+                  constraints.horizontal === opt.value
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                )}
+                title={opt.label}
+              >
+                {opt.label.slice(0, 4)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Vertical constraint */}
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <MoveVertical size={12} className="text-neutral-500" />
+            <span className="text-xs text-neutral-500">Вертикаль</span>
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {verticalOptions.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => updateConstraints(element.id, { vertical: opt.value })}
+                className={cn(
+                  'px-1 py-1 text-[10px] rounded transition-colors truncate',
+                  constraints.vertical === opt.value
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                )}
+                title={opt.label}
+              >
+                {opt.label.slice(0, 4)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+// Visual constraint indicator (like in Figma)
+function ConstraintVisual({ constraints }: { constraints: LayoutConstraints }) {
+  const getHorizontalLines = () => {
+    switch (constraints.horizontal) {
+      case 'left':
+        return { left: true, right: false }
+      case 'right':
+        return { left: false, right: true }
+      case 'left-right':
+        return { left: true, right: true }
+      case 'center':
+        return { left: false, right: false, centerH: true }
+      case 'scale':
+        return { left: true, right: true, scale: true }
+      default:
+        return { left: true, right: false }
+    }
+  }
+
+  const getVerticalLines = () => {
+    switch (constraints.vertical) {
+      case 'top':
+        return { top: true, bottom: false }
+      case 'bottom':
+        return { top: false, bottom: true }
+      case 'top-bottom':
+        return { top: true, bottom: true }
+      case 'center':
+        return { top: false, bottom: false, centerV: true }
+      case 'scale':
+        return { top: true, bottom: true, scale: true }
+      default:
+        return { top: true, bottom: false }
+    }
+  }
+
+  const h = getHorizontalLines()
+  const v = getVerticalLines()
+
+  return (
+    <div className="w-16 h-16 border-2 border-neutral-300 rounded relative bg-neutral-50">
+      {/* Inner box representing the element */}
+      <div className="absolute inset-4 border-2 border-blue-500 rounded-sm bg-blue-100">
+        {/* Horizontal constraint lines */}
+        {h.left && (
+          <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full w-4 h-0.5 bg-blue-500" />
+        )}
+        {h.right && (
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full w-4 h-0.5 bg-blue-500" />
+        )}
+        {h.centerH && (
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-blue-500" />
+        )}
+
+        {/* Vertical constraint lines */}
+        {v.top && (
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full w-0.5 h-4 bg-blue-500" />
+        )}
+        {v.bottom && (
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full w-0.5 h-4 bg-blue-500" />
+        )}
+      </div>
+    </div>
+  )
+}
+
+interface LayoutGridsControlsProps {
+  element: FrameElement
+}
+
+function LayoutGridsControls({ element }: LayoutGridsControlsProps) {
+  const addLayoutGrid = useEditorStore((s) => s.addLayoutGrid)
+  const updateLayoutGrid = useEditorStore((s) => s.updateLayoutGrid)
+  const removeLayoutGrid = useEditorStore((s) => s.removeLayoutGrid)
+  const toggleLayoutGridVisibility = useEditorStore((s) => s.toggleLayoutGridVisibility)
+
+  const grids = element.layoutGrids || []
+
+  const handleAddGrid = (type: LayoutGridType) => {
+    addLayoutGrid(element.id, type)
+  }
+
+  return (
+    <Section title="Layout Grid">
+      <div className="space-y-3">
+        {/* Add grid buttons */}
+        <div className="flex gap-2">
+          <button
+            onClick={() => handleAddGrid('grid')}
+            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-xs bg-neutral-100 hover:bg-neutral-200 rounded transition-colors"
+            title="Добавить сетку"
+          >
+            <Grid size={14} />
+            <span>Сетка</span>
+          </button>
+          <button
+            onClick={() => handleAddGrid('columns')}
+            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-xs bg-neutral-100 hover:bg-neutral-200 rounded transition-colors"
+            title="Добавить колонки"
+          >
+            <Columns size={14} />
+            <span>Колонки</span>
+          </button>
+          <button
+            onClick={() => handleAddGrid('rows')}
+            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-xs bg-neutral-100 hover:bg-neutral-200 rounded transition-colors"
+            title="Добавить строки"
+          >
+            <Rows size={14} />
+            <span>Строки</span>
+          </button>
+        </div>
+
+        {/* Existing grids */}
+        {grids.length > 0 && (
+          <div className="space-y-2">
+            {grids.map((grid) => (
+              <LayoutGridItem
+                key={grid.id}
+                grid={grid}
+                onUpdate={(updates) => updateLayoutGrid(element.id, grid.id, updates)}
+                onRemove={() => removeLayoutGrid(element.id, grid.id)}
+                onToggleVisibility={() => toggleLayoutGridVisibility(element.id, grid.id)}
+              />
+            ))}
+          </div>
+        )}
+
+        {grids.length === 0 && (
+          <p className="text-xs text-neutral-400 text-center py-2">
+            Нет сеток. Добавьте сетку, колонки или строки.
+          </p>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+interface LayoutGridItemProps {
+  grid: LayoutGridType_
+  onUpdate: (updates: Partial<LayoutGridType_>) => void
+  onRemove: () => void
+  onToggleVisibility: () => void
+}
+
+function LayoutGridItem({ grid, onUpdate, onRemove, onToggleVisibility }: LayoutGridItemProps) {
+  const [isExpanded, setIsExpanded] = useState(false)
+
+  const getGridIcon = () => {
+    switch (grid.type) {
+      case 'grid':
+        return <Grid size={12} />
+      case 'columns':
+        return <Columns size={12} />
+      case 'rows':
+        return <Rows size={12} />
+    }
+  }
+
+  const getGridLabel = () => {
+    switch (grid.type) {
+      case 'grid':
+        return `Сетка ${(grid as UniformGrid).size}px`
+      case 'columns':
+        return `${(grid as ColumnGrid).count} колонок`
+      case 'rows':
+        return `${(grid as RowGrid).count} строк`
+    }
+  }
+
+  return (
+    <div className="border border-neutral-200 rounded overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center justify-between px-2 py-1.5 bg-neutral-50">
+        <button
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="flex items-center gap-2 text-xs font-medium"
+        >
+          {getGridIcon()}
+          <span>{getGridLabel()}</span>
+        </button>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={onToggleVisibility}
+            className={cn(
+              'p-1 rounded hover:bg-neutral-200 transition-colors',
+              !grid.visible && 'text-neutral-400'
+            )}
+            title={grid.visible ? 'Скрыть' : 'Показать'}
+          >
+            {grid.visible ? <Eye size={12} /> : <EyeOff size={12} />}
+          </button>
+          <button
+            onClick={onRemove}
+            className="p-1 rounded hover:bg-red-100 text-red-500 transition-colors"
+            title="Удалить"
+          >
+            <Trash2 size={12} />
+          </button>
+        </div>
+      </div>
+
+      {/* Expanded settings */}
+      {isExpanded && (
+        <div className="p-2 space-y-2 text-xs">
+          {/* Color */}
+          <div className="flex items-center justify-between">
+            <span className="text-neutral-500">Цвет</span>
+            <input
+              type="color"
+              value={grid.color}
+              onChange={(e) => onUpdate({ color: e.target.value })}
+              className="w-6 h-6 rounded cursor-pointer"
+            />
+          </div>
+
+          {/* Opacity */}
+          <div className="flex items-center justify-between">
+            <span className="text-neutral-500">Прозрачность</span>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={grid.opacity}
+              onChange={(e) => onUpdate({ opacity: parseFloat(e.target.value) })}
+              className="w-20"
+            />
+          </div>
+
+          {/* Grid-specific settings */}
+          {grid.type === 'grid' && (
+            <UniformGridSettings grid={grid as UniformGrid} onUpdate={onUpdate} />
+          )}
+          {grid.type === 'columns' && (
+            <ColumnGridSettings grid={grid as ColumnGrid} onUpdate={onUpdate} />
+          )}
+          {grid.type === 'rows' && (
+            <RowGridSettings grid={grid as RowGrid} onUpdate={onUpdate} />
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function UniformGridSettings({ grid, onUpdate }: { grid: UniformGrid; onUpdate: (updates: Partial<UniformGrid>) => void }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-neutral-500">Размер</span>
+      <input
+        type="number"
+        min="1"
+        value={grid.size}
+        onChange={(e) => onUpdate({ size: parseInt(e.target.value) || 10 })}
+        className="w-16 px-2 py-1 border border-neutral-200 rounded text-right"
+      />
+    </div>
+  )
+}
+
+function ColumnGridSettings({ grid, onUpdate }: { grid: ColumnGrid; onUpdate: (updates: Partial<ColumnGrid>) => void }) {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <span className="text-neutral-500">Кол-во</span>
+        <input
+          type="number"
+          min="1"
+          max="24"
+          value={grid.count}
+          onChange={(e) => onUpdate({ count: parseInt(e.target.value) || 12 })}
+          className="w-16 px-2 py-1 border border-neutral-200 rounded text-right"
+        />
+      </div>
+      <div className="flex items-center justify-between">
+        <span className="text-neutral-500">Gutter</span>
+        <input
+          type="number"
+          min="0"
+          value={grid.gutter}
+          onChange={(e) => onUpdate({ gutter: parseInt(e.target.value) || 0 })}
+          className="w-16 px-2 py-1 border border-neutral-200 rounded text-right"
+        />
+      </div>
+      <div className="flex items-center justify-between">
+        <span className="text-neutral-500">Margin</span>
+        <input
+          type="number"
+          min="0"
+          value={grid.margin}
+          onChange={(e) => onUpdate({ margin: parseInt(e.target.value) || 0 })}
+          className="w-16 px-2 py-1 border border-neutral-200 rounded text-right"
+        />
+      </div>
+    </div>
+  )
+}
+
+function RowGridSettings({ grid, onUpdate }: { grid: RowGrid; onUpdate: (updates: Partial<RowGrid>) => void }) {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <span className="text-neutral-500">Кол-во</span>
+        <input
+          type="number"
+          min="1"
+          max="24"
+          value={grid.count}
+          onChange={(e) => onUpdate({ count: parseInt(e.target.value) || 6 })}
+          className="w-16 px-2 py-1 border border-neutral-200 rounded text-right"
+        />
+      </div>
+      <div className="flex items-center justify-between">
+        <span className="text-neutral-500">Gutter</span>
+        <input
+          type="number"
+          min="0"
+          value={grid.gutter}
+          onChange={(e) => onUpdate({ gutter: parseInt(e.target.value) || 0 })}
+          className="w-16 px-2 py-1 border border-neutral-200 rounded text-right"
+        />
+      </div>
+      <div className="flex items-center justify-between">
+        <span className="text-neutral-500">Margin</span>
+        <input
+          type="number"
+          min="0"
+          value={grid.margin}
+          onChange={(e) => onUpdate({ margin: parseInt(e.target.value) || 0 })}
+          className="w-16 px-2 py-1 border border-neutral-200 rounded text-right"
+        />
+      </div>
+    </div>
   )
 }
 

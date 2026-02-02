@@ -1,7 +1,9 @@
+import { useMemo } from 'react'
 import { Ellipse } from 'react-konva'
 import type { EllipseElement } from '../types'
 import { useEditorStore } from '@/stores'
 import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
+import { useElementDrag } from '../hooks/useElementDrag'
 
 interface EllipseRendererProps {
   element: EllipseElement
@@ -11,9 +13,15 @@ interface EllipseRendererProps {
 export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRendererProps) {
   const select = useEditorStore((s) => s.select)
   const toggleSelection = useEditorStore((s) => s.toggleSelection)
-  const updateElement = useEditorStore((s) => s.updateElement)
   const currentTool = useEditorStore((s) => s.currentTool)
   const setHovered = useEditorStore((s) => s.setHovered)
+
+  // For ellipse, the drag position is at center, so we need offset
+  const centerOffset = useMemo(
+    () => ({ x: element.width / 2, y: element.height / 2 }),
+    [element.width, element.height]
+  )
+  const { handleDragEnd } = useElementDrag(element.id, { centerOffset })
 
   // Get fill props
   const fillProps = applyFillToKonva(element)
@@ -44,14 +52,6 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
     } else {
       select(element.id)
     }
-  }
-
-  const handleDragEnd = (e: any) => {
-    // Ellipse uses center point, need to adjust
-    updateElement(element.id, {
-      x: e.target.x() - element.width / 2,
-      y: e.target.y() - element.height / 2,
-    })
   }
 
   return (

@@ -25,8 +25,11 @@ import type {
   VariantConfig,
   AutoLayoutSettings,
   ChildLayoutProps,
+  LayoutConstraints,
+  LayoutGrid,
+  LayoutGridType,
 } from '@/features/elements/types'
-import { DEFAULT_VARIANT_GRID, DEFAULT_CORNER_RADIUS, DEFAULT_AUTO_LAYOUT_SETTINGS } from '@/features/elements/types'
+import { DEFAULT_VARIANT_GRID, DEFAULT_CORNER_RADIUS, DEFAULT_AUTO_LAYOUT_SETTINGS, DEFAULT_CONSTRAINTS, DEFAULT_UNIFORM_GRID, DEFAULT_COLUMN_GRID, DEFAULT_ROW_GRID } from '@/features/elements/types'
 import type { ToolType } from '@/features/tools/types'
 import { generateId } from '@/lib/utils'
 import { performBooleanOperation, type BooleanOperation } from '@/lib/booleanOperations'
@@ -156,6 +159,10 @@ interface EditorActions {
   groupSelected: () => void
   ungroupSelected: () => void
 
+  // Frame parenting
+  moveToFrame: (elementId: string, frameId: string | null) => void
+  findFrameAtPoint: (x: number, y: number, excludeId?: string) => string | null
+
   // Boolean Operations
   booleanUnion: () => void
   booleanSubtract: () => void
@@ -230,6 +237,16 @@ interface EditorActions {
   updateAutoLayoutSettings: (frameId: string, settings: Partial<AutoLayoutSettings>) => void
   setChildLayoutProps: (elementId: string, props: Partial<ChildLayoutProps>) => void
   toggleAbsolutePosition: (elementId: string) => void
+
+  // Constraints
+  updateConstraints: (elementId: string, constraints: Partial<LayoutConstraints>) => void
+  applyConstraintsOnResize: (frameId: string, newWidth: number, newHeight: number) => void
+
+  // Layout Grids
+  addLayoutGrid: (frameId: string, gridType: LayoutGridType) => string | null
+  updateLayoutGrid: (frameId: string, gridId: string, updates: Partial<LayoutGrid>) => void
+  removeLayoutGrid: (frameId: string, gridId: string) => void
+  toggleLayoutGridVisibility: (frameId: string, gridId: string) => void
 
   // Styles
   createTextStyle: (name: string, style: TextStyle) => string
@@ -968,6 +985,96 @@ export const useEditorStore = create<EditorStore>()(
           // Select ungrouped children
           state.selectedIds = children.map((c) => c.id)
         })
+      },
+
+      // Frame parenting
+      moveToFrame: (elementId, frameId) => {
+        const { elements } = get()
+        const element = elements[elementId]
+        if (!element) return
+
+        // Can't move to itself
+        if (elementId === frameId) return
+
+        // Check if target is a frame (or null to move to root)
+        if (frameId !== null) {
+          const frame = elements[frameId]
+          if (!frame || frame.type !== 'frame') return
+        }
+
+        // Get current parent info for coordinate conversion
+        const oldParentId = element.parentId
+        const oldParent = oldParentId ? elements[oldParentId] : null
+
+        // Calculate absolute position of element
+        let absX = element.x
+        let absY = element.y
+        if (oldParent) {
+          absX += oldParent.x
+          absY += oldParent.y
+        }
+
+        // Calculate new relative position
+        let newX = absX
+        let newY = absY
+        if (frameId !== null) {
+          const newParent = elements[frameId]
+          newX = absX - newParent.x
+          newY = absY - newParent.y
+        }
+
+        set((state) => {
+          state.past.push({
+            elements: JSON.parse(JSON.stringify(state.elements)),
+            rootElementIds: [...state.rootElementIds],
+          })
+          state.future = []
+
+          const el = state.elements[elementId]
+
+          // Remove from old parent's rootElementIds if was root
+          if (el.parentId === null) {
+            state.rootElementIds = state.rootElementIds.filter((id) => id !== elementId)
+          }
+
+          // Update element
+          el.parentId = frameId
+          el.x = newX
+          el.y = newY
+
+          // Determine new order
+          const siblings = frameId
+            ? Object.values(state.elements).filter((e) => e.parentId === frameId)
+            : state.rootElementIds.map((id) => state.elements[id])
+          el.order = siblings.length
+
+          // Add to rootElementIds if moving to root
+          if (frameId === null) {
+            state.rootElementIds.push(elementId)
+          }
+        })
+      },
+
+      findFrameAtPoint: (x, y, excludeId) => {
+        const { elements, rootElementIds } = get()
+
+        // Find frames that contain the point, sorted by order (top to bottom)
+        const frames = rootElementIds
+          .map((id) => elements[id])
+          .filter((el) => el.type === 'frame' && el.id !== excludeId)
+          .sort((a, b) => b.order - a.order) // Higher order = on top
+
+        for (const frame of frames) {
+          if (
+            x >= frame.x &&
+            x <= frame.x + frame.width &&
+            y >= frame.y &&
+            y <= frame.y + frame.height
+          ) {
+            return frame.id
+          }
+        }
+        return null
       },
 
       // Boolean Operations
@@ -2432,6 +2539,174 @@ export const useEditorStore = create<EditorStore>()(
             el.layoutProps.absolutePosition = !el.layoutProps.absolutePosition
           }
           el.updatedAt = Date.now()
+        })
+      },
+
+      // Constraints
+      updateConstraints: (elementId: string, constraints: Partial<LayoutConstraints>) => {
+        const element = get().elements[elementId]
+        if (!element) return
+
+        set((state) => {
+          const el = state.elements[elementId]
+          if (!el.constraints) {
+            el.constraints = { ...DEFAULT_CONSTRAINTS }
+          }
+          Object.assign(el.constraints, constraints)
+          el.updatedAt = Date.now()
+        })
+      },
+
+      applyConstraintsOnResize: (frameId: string, newWidth: number, newHeight: number) => {
+        const frame = get().elements[frameId]
+        if (!frame || (frame.type !== 'frame' && frame.type !== 'component')) return
+
+        const oldWidth = frame.width
+        const oldHeight = frame.height
+
+        // Skip if no size change
+        if (oldWidth === newWidth && oldHeight === newHeight) return
+
+        set((state) => {
+          // Get all direct children of the frame
+          const children = Object.values(state.elements).filter(
+            (el) => el.parentId === frameId
+          )
+
+          children.forEach((child) => {
+            const constraints = child.constraints || DEFAULT_CONSTRAINTS
+
+            // Horizontal constraint
+            switch (constraints.horizontal) {
+              case 'left':
+                // Position from left edge stays fixed (default behavior)
+                break
+              case 'right':
+                // Position from right edge stays fixed
+                child.x = child.x + (newWidth - oldWidth)
+                break
+              case 'left-right':
+                // Both edges pinned - element stretches
+                child.width = child.width + (newWidth - oldWidth)
+                break
+              case 'center':
+                // Centered horizontally
+                child.x = child.x + (newWidth - oldWidth) / 2
+                break
+              case 'scale':
+                // Proportionally scale position and size
+                const scaleX = newWidth / oldWidth
+                child.x = child.x * scaleX
+                child.width = child.width * scaleX
+                break
+            }
+
+            // Vertical constraint
+            switch (constraints.vertical) {
+              case 'top':
+                // Position from top edge stays fixed (default behavior)
+                break
+              case 'bottom':
+                // Position from bottom edge stays fixed
+                child.y = child.y + (newHeight - oldHeight)
+                break
+              case 'top-bottom':
+                // Both edges pinned - element stretches
+                child.height = child.height + (newHeight - oldHeight)
+                break
+              case 'center':
+                // Centered vertically
+                child.y = child.y + (newHeight - oldHeight) / 2
+                break
+              case 'scale':
+                // Proportionally scale position and size
+                const scaleY = newHeight / oldHeight
+                child.y = child.y * scaleY
+                child.height = child.height * scaleY
+                break
+            }
+
+            child.updatedAt = Date.now()
+          })
+        })
+      },
+
+      // Layout Grids
+      addLayoutGrid: (frameId: string, gridType: LayoutGridType) => {
+        const frame = get().elements[frameId] as FrameElement
+        if (!frame || frame.type !== 'frame') return null
+
+        const gridId = generateId()
+
+        let newGrid: LayoutGrid
+        switch (gridType) {
+          case 'grid':
+            newGrid = { ...DEFAULT_UNIFORM_GRID, id: gridId }
+            break
+          case 'columns':
+            newGrid = { ...DEFAULT_COLUMN_GRID, id: gridId }
+            break
+          case 'rows':
+            newGrid = { ...DEFAULT_ROW_GRID, id: gridId }
+            break
+          default:
+            return null
+        }
+
+        set((state) => {
+          const f = state.elements[frameId] as FrameElement
+          if (!f.layoutGrids) {
+            f.layoutGrids = []
+          }
+          f.layoutGrids.push(newGrid)
+          f.updatedAt = Date.now()
+        })
+
+        return gridId
+      },
+
+      updateLayoutGrid: (frameId: string, gridId: string, updates: Partial<LayoutGrid>) => {
+        const frame = get().elements[frameId] as FrameElement
+        if (!frame || frame.type !== 'frame' || !frame.layoutGrids) return
+
+        set((state) => {
+          const f = state.elements[frameId] as FrameElement
+          if (f.layoutGrids) {
+            const gridIndex = f.layoutGrids.findIndex((g) => g.id === gridId)
+            if (gridIndex !== -1) {
+              Object.assign(f.layoutGrids[gridIndex], updates)
+            }
+          }
+          f.updatedAt = Date.now()
+        })
+      },
+
+      removeLayoutGrid: (frameId: string, gridId: string) => {
+        const frame = get().elements[frameId] as FrameElement
+        if (!frame || frame.type !== 'frame' || !frame.layoutGrids) return
+
+        set((state) => {
+          const f = state.elements[frameId] as FrameElement
+          if (f.layoutGrids) {
+            f.layoutGrids = f.layoutGrids.filter((g) => g.id !== gridId)
+          }
+          f.updatedAt = Date.now()
+        })
+      },
+
+      toggleLayoutGridVisibility: (frameId: string, gridId: string) => {
+        const frame = get().elements[frameId] as FrameElement
+        if (!frame || frame.type !== 'frame' || !frame.layoutGrids) return
+
+        set((state) => {
+          const f = state.elements[frameId] as FrameElement
+          if (f.layoutGrids) {
+            const grid = f.layoutGrids.find((g) => g.id === gridId)
+            if (grid) {
+              grid.visible = !grid.visible
+            }
+          }
+          f.updatedAt = Date.now()
         })
       },
 

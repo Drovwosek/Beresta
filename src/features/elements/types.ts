@@ -218,6 +218,9 @@ export interface BaseElement {
   // Layout (for children in Auto Layout frames)
   layoutProps?: ChildLayoutProps
 
+  // Constraints (for children in frames - defines resize behavior)
+  constraints?: LayoutConstraints
+
   // Meta
   createdAt: number
   updatedAt: number
@@ -290,6 +293,46 @@ export interface LayoutConstraints {
   vertical: 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
 }
 
+// ============================================
+// LAYOUT GRIDS
+// ============================================
+
+export type LayoutGridType = 'grid' | 'columns' | 'rows'
+
+export interface BaseLayoutGrid {
+  id: string
+  visible: boolean
+  color: string
+  opacity: number
+}
+
+export interface UniformGrid extends BaseLayoutGrid {
+  type: 'grid'
+  size: number  // Size of each grid cell
+}
+
+export interface ColumnGrid extends BaseLayoutGrid {
+  type: 'columns'
+  count: number       // Number of columns
+  width: 'auto' | number  // 'auto' = stretch to fill, or fixed width
+  gutter: number      // Space between columns
+  margin: number      // Margin on left/right edges
+  offset: number      // Offset from left
+  alignment: 'left' | 'center' | 'right' | 'stretch'
+}
+
+export interface RowGrid extends BaseLayoutGrid {
+  type: 'rows'
+  count: number       // Number of rows
+  height: 'auto' | number  // 'auto' = stretch to fill, or fixed height
+  gutter: number      // Space between rows
+  margin: number      // Margin on top/bottom edges
+  offset: number      // Offset from top
+  alignment: 'top' | 'center' | 'bottom' | 'stretch'
+}
+
+export type LayoutGrid = UniformGrid | ColumnGrid | RowGrid
+
 export interface FrameElement extends BaseElement {
   type: 'frame'
   cornerRadius: CornerRadius
@@ -297,6 +340,8 @@ export interface FrameElement extends BaseElement {
   // Auto Layout
   autoLayout?: AutoLayoutSettings
   layoutConstraints?: LayoutConstraints
+  // Layout Grids
+  layoutGrids?: LayoutGrid[]
 }
 
 // Child element layout properties
@@ -586,6 +631,48 @@ export const DEFAULT_CHILD_LAYOUT_PROPS: ChildLayoutProps = {
   absolutePosition: false,
   resizeWidth: 'fixed',
   resizeHeight: 'fixed',
+}
+
+export const DEFAULT_CONSTRAINTS: LayoutConstraints = {
+  horizontal: 'left',
+  vertical: 'top',
+}
+
+export const DEFAULT_UNIFORM_GRID: UniformGrid = {
+  id: '',
+  type: 'grid',
+  visible: true,
+  color: '#FF0000',
+  opacity: 0.1,
+  size: 10,
+}
+
+export const DEFAULT_COLUMN_GRID: ColumnGrid = {
+  id: '',
+  type: 'columns',
+  visible: true,
+  color: '#FF0000',
+  opacity: 0.1,
+  count: 12,
+  width: 'auto',
+  gutter: 20,
+  margin: 20,
+  offset: 0,
+  alignment: 'stretch',
+}
+
+export const DEFAULT_ROW_GRID: RowGrid = {
+  id: '',
+  type: 'rows',
+  visible: true,
+  color: '#0000FF',
+  opacity: 0.1,
+  count: 6,
+  height: 'auto',
+  gutter: 20,
+  margin: 20,
+  offset: 0,
+  alignment: 'stretch',
 }
 
 // ============================================

@@ -4,6 +4,7 @@ import { useEditorStore } from '@/stores'
 import { generatePolygonPoints } from '@/lib/utils'
 import { applyFillToKonva } from '@/lib/gradients'
 import type { PolygonElement } from '../types'
+import { useElementDrag } from '../hooks/useElementDrag'
 
 interface PolygonRendererProps {
   element: PolygonElement
@@ -12,25 +13,14 @@ interface PolygonRendererProps {
 
 export function PolygonRenderer({ element, isSelected: _isSelected }: PolygonRendererProps) {
   const currentTool = useEditorStore((s) => s.currentTool)
-  const updateElement = useEditorStore((s) => s.updateElement)
   const select = useEditorStore((s) => s.select)
+  const { handleDragEnd } = useElementDrag(element.id)
 
   const handleClick = useCallback(() => {
     if (currentTool === 'select' && !element.locked) {
       select(element.id)
     }
   }, [currentTool, element.locked, element.id, select])
-
-  const handleDragEnd = useCallback(
-    (e: any) => {
-      const node = e.target
-      updateElement(element.id, {
-        x: node.x(),
-        y: node.y(),
-      })
-    },
-    [element.id, updateElement]
-  )
 
   if (!element.visible) return null
 

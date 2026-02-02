@@ -3,6 +3,7 @@ import useImage from 'use-image'
 import type { RectangleElement, Element, ImageFill } from '../types'
 import { useEditorStore } from '@/stores'
 import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
+import { useElementDrag } from '../hooks/useElementDrag'
 
 interface RectangleRendererProps {
   element: RectangleElement
@@ -15,6 +16,7 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
   const updateElement = useEditorStore((s) => s.updateElement)
   const currentTool = useEditorStore((s) => s.currentTool)
   const setHovered = useEditorStore((s) => s.setHovered)
+  const { handleDragEnd } = useElementDrag(element.id)
 
   // Get stroke
   const stroke = element.strokes[0]
@@ -119,13 +121,6 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
     } else {
       select(element.id)
     }
-  }
-
-  const handleDragEnd = (e: any) => {
-    updateElement(element.id, {
-      x: e.target.x(),
-      y: e.target.y(),
-    })
   }
 
   const handleTransformEnd = (e: any) => {

@@ -3,6 +3,7 @@ import { Image } from 'react-konva'
 import useImage from 'use-image'
 import { useEditorStore } from '@/stores'
 import type { ImageElement } from '../types'
+import { useElementDrag } from '../hooks/useElementDrag'
 
 interface ImageRendererProps {
   element: ImageElement
@@ -14,6 +15,7 @@ export function ImageRenderer({ element, isSelected: _isSelected }: ImageRendere
   const updateElement = useEditorStore((s) => s.updateElement)
   const select = useEditorStore((s) => s.select)
   const setHovered = useEditorStore((s) => s.setHovered)
+  const { handleDragEnd } = useElementDrag(element.id)
 
   // Load image using use-image hook
   const [image] = useImage(element.src)
@@ -30,16 +32,6 @@ export function ImageRenderer({ element, isSelected: _isSelected }: ImageRendere
       }
     },
     [element.locked, element.id, select]
-  )
-
-  const handleDragEnd = useCallback(
-    (e: any) => {
-      updateElement(element.id, {
-        x: e.target.x(),
-        y: e.target.y(),
-      })
-    },
-    [element.id, updateElement]
   )
 
   const handleTransformEnd = useCallback(

@@ -2,18 +2,27 @@ import { Rect, Group, Text } from 'react-konva'
 import type { FrameElement } from '../types'
 import { useEditorStore } from '@/stores'
 import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
+import { ElementRenderer } from './ElementRenderer'
 
 interface FrameRendererProps {
   element: FrameElement
   isSelected: boolean
 }
 
-export function FrameRenderer({ element, isSelected: _isSelected }: FrameRendererProps) {
+export function FrameRenderer({ element, isSelected }: FrameRendererProps) {
+  const elements = useEditorStore((s) => s.elements)
+  const selectedIds = useEditorStore((s) => s.selectedIds)
   const select = useEditorStore((s) => s.select)
   const toggleSelection = useEditorStore((s) => s.toggleSelection)
   const updateElement = useEditorStore((s) => s.updateElement)
   const currentTool = useEditorStore((s) => s.currentTool)
   const setHovered = useEditorStore((s) => s.setHovered)
+  const zoom = useEditorStore((s) => s.zoom)
+
+  // Get children elements
+  const children = Object.values(elements)
+    .filter((el) => el.parentId === element.id)
+    .sort((a, b) => a.order - b.order)
 
   // Get fill props
   const fillProps = applyFillToKonva(element)
@@ -104,6 +113,28 @@ export function FrameRenderer({ element, isSelected: _isSelected }: FrameRendere
         cornerRadius={cornerRadius}
         globalCompositeOperation={globalCompositeOperation}
       />
+
+      {/* Render children */}
+      {children.map((child) => (
+        <ElementRenderer
+          key={child.id}
+          element={child}
+          isSelected={selectedIds.includes(child.id)}
+        />
+      ))}
+
+      {/* Selection outline when frame is selected */}
+      {isSelected && (
+        <Rect
+          width={element.width}
+          height={element.height}
+          stroke="#0066FF"
+          strokeWidth={2 / zoom}
+          dash={[5, 5]}
+          listening={false}
+          cornerRadius={cornerRadius}
+        />
+      )}
     </Group>
   )
 }

@@ -4,6 +4,7 @@ import { useEditorStore } from '@/stores'
 import { applyFillToKonva } from '@/lib/gradients'
 import { generateSVGPath } from '@/lib/vectorMath'
 import type { PathElement } from '../types'
+import { useElementDrag } from '../hooks/useElementDrag'
 
 interface PathRendererProps {
   element: PathElement
@@ -17,7 +18,6 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
   const zoom = useEditorStore((s) => s.zoom)
   const panX = useEditorStore((s) => s.panX)
   const panY = useEditorStore((s) => s.panY)
-  const updateElement = useEditorStore((s) => s.updateElement)
   const select = useEditorStore((s) => s.select)
   const toggleSelection = useEditorStore((s) => s.toggleSelection)
   const selectAnchorPoint = useEditorStore((s) => s.selectAnchorPoint)
@@ -26,6 +26,7 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
   const addAnchorPoint = useEditorStore((s) => s.addAnchorPoint)
   const convertAnchorPoint = useEditorStore((s) => s.convertAnchorPoint)
   const bendSegment = useEditorStore((s) => s.bendSegment)
+  const { handleDragEnd } = useElementDrag(element.id)
 
   const [hoveredSegmentIndex, setHoveredSegmentIndex] = useState<number | null>(null)
   const [bendingSegmentIndex, setBendingSegmentIndex] = useState<number | null>(null)
@@ -66,17 +67,6 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
       }
     },
     [currentTool, element.locked, element.id, select, toggleSelection]
-  )
-
-  const handleDragEnd = useCallback(
-    (e: any) => {
-      if (element.locked) return
-      updateElement(element.id, {
-        x: e.target.x(),
-        y: e.target.y(),
-      })
-    },
-    [element.id, element.locked, updateElement]
   )
 
   const handleAnchorDragMove = useCallback(

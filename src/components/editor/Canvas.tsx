@@ -6,7 +6,9 @@ import { ElementRenderer } from '@/features/elements/renderers/ElementRenderer'
 import { MaskedElementRenderer } from '@/features/elements/renderers/MaskedElementRenderer'
 import { SelectionBox } from './SelectionBox'
 import { AllConnectionWires } from './ConnectionWires'
+import { LayoutGridOverlay } from './LayoutGridOverlay'
 import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
+import type { FrameElement } from '@/features/elements/types'
 
 interface CanvasProps {
   stageRef: React.RefObject<Konva.Stage | null>
@@ -505,6 +507,13 @@ export function Canvas({ stageRef }: CanvasProps) {
               />
             )
           })}
+
+          {/* Layout Grid Overlays for frames */}
+          {regularElements
+            .filter((el): el is FrameElement => el.type === 'frame' && !!(el as FrameElement).layoutGrids?.length)
+            .map((frame) => (
+              <LayoutGridOverlay key={`grid-${frame.id}`} frame={frame} />
+            ))}
 
           {/* Prototype Connection Wires */}
           <AllConnectionWires />

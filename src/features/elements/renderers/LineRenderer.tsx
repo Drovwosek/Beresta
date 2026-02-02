@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { Line } from 'react-konva'
 import { useEditorStore } from '@/stores'
 import type { LineElement } from '../types'
+import { useElementDrag } from '../hooks/useElementDrag'
 
 interface LineRendererProps {
   element: LineElement
@@ -10,25 +11,14 @@ interface LineRendererProps {
 
 export function LineRenderer({ element, isSelected: _isSelected }: LineRendererProps) {
   const currentTool = useEditorStore((s) => s.currentTool)
-  const updateElement = useEditorStore((s) => s.updateElement)
   const select = useEditorStore((s) => s.select)
+  const { handleDragEnd } = useElementDrag(element.id)
 
   const handleClick = useCallback(() => {
     if (currentTool === 'select' && !element.locked) {
       select(element.id)
     }
   }, [currentTool, element.locked, element.id, select])
-
-  const handleDragEnd = useCallback(
-    (e: any) => {
-      const node = e.target
-      updateElement(element.id, {
-        x: node.x(),
-        y: node.y(),
-      })
-    },
-    [element.id, updateElement]
-  )
 
   if (!element.visible) return null
 

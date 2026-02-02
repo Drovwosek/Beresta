@@ -1,7 +1,7 @@
 # Beresta: Прогресс разработки
 
-**Последнее обновление:** 2026-02-02
-**Текущая фаза:** PHASE 2-3 (Компоненты и стили) - ✅ ЗАВЕРШЕНА
+**Последнее обновление:** 2026-02-03
+**Текущая фаза:** PHASE 2-3 (Адаптивность) - ✅ ЗАВЕРШЕНА
 
 ---
 
@@ -20,49 +20,56 @@
 - Copy/Paste Styles (Ctrl+Alt+C/V)
 - Keyboard shortcuts: Ctrl+Alt+K, Ctrl+Shift+K
 
+### ✅ PHASE 4-5 (Прототипирование и Варианты) - ЗАВЕРШЕНА
+- Prototype Mode с визуальными связями
+- Interactions: On Click, On Hover, On Press, Mouse Enter/Leave, After Delay
+- Actions: Navigate To, Back, Open Overlay, Close Overlay, Open Link, Scroll To
+- Transitions: Instant, Dissolve, Smart Animate, Move In/Out, Push, Slide
+- Present Mode для просмотра прототипов
+- Component Sets с вариантами
+- Variant Properties (State, Size, Type)
+- Auto Layout (direction, gap, padding, wrap, stacking order)
+- Component Properties (Boolean, Text, Instance Swap, Variant)
+
+### ✅ PHASE 2-3 (Адаптивность) - ЗАВЕРШЕНА
+- Constraints система (Left, Right, Left & Right, Center, Scale)
+- Constraints визуализация в UI
+- Layout Grids (Grid, Columns, Rows)
+- Multiple Grids поддержка
+- Grid UI редактор (цвет, прозрачность, настройки)
+
 ---
 
 ## Текущий статус
 
-### Phase 2-3: Компоненты и стили
+### Phase 2-3: Адаптивность
 **Статус:** ✅ ЗАВЕРШЕНА
 
-#### Компоненты (Components)
-- [x] **Create Component** - создание компонента из выбранных элементов (Ctrl+Alt+K)
-- [x] **Main Component** - главный компонент с фиолетовой рамкой
-- [x] **Instance** - экземпляр компонента с возможностью overrides
-- [x] **Detach Instance** - отвязка экземпляра от компонента (Ctrl+Shift+K)
-- [x] **Reset Instance** - сброс переопределений к дефолтам
-- [x] **Instance Swapping** - замена экземпляров на другой компонент (dropdown в панели свойств)
+#### Auto Layout ✅
+- [x] **Enable/Disable Auto Layout** - включение/отключение на фреймах
+- [x] **Direction** - horizontal/vertical
+- [x] **Gap** - расстояние между элементами
+- [x] **Padding** - внутренние отступы (top, right, bottom, left)
+- [x] **Primary Axis Alignment** - Packed, Space between, Space around
+- [x] **Counter Axis Alignment** - Start, Center, End, Stretch
+- [x] **Wrap** - автоматический перенос элементов
+- [x] **Stacking Order** - First on top / Last on top
 
-#### Стили (Styles)
-- [x] **Copy/Paste Styles** - копирование стилей между объектами (Ctrl+Alt+C/V)
-- [x] **Text Styles API** - сохранённые текстовые стили (store готов)
-- [x] **Color Styles API** - сохранённые цветовые стили (store готов)
-- [x] **Effect Styles API** - сохранённые стили эффектов (store готов)
-- [x] **Styles Panel UI** - интерфейс для управления стилями (вкладка "Стили" в LeftPanel)
+#### Constraints ✅
+- [x] **Horizontal Constraints** - Left, Right, Left & Right, Center, Scale
+- [x] **Vertical Constraints** - Top, Bottom, Top & Bottom, Center, Scale
+- [x] **Constraints Visualization** - визуальный индикатор в UI
 
----
-
-### Файлы Phase 2-3
-
-**Новые файлы:**
-- `src/features/elements/renderers/ComponentRenderer.tsx` - рендерер главного компонента
-- `src/features/elements/renderers/InstanceRenderer.tsx` - рендерер экземпляра
-- `src/types/svg-parser.d.ts` - типы для svg-parser
-- `src/components/editor/StylesPanel.tsx` - панель управления стилями (цвета, текст, эффекты)
-
-**Изменённые файлы:**
-- `src/features/elements/types.ts` - ComponentElement, InstanceElement, SavedTextStyle, SavedColorStyle, SavedEffectStyle
-- `src/stores/index.ts` - методы компонентов и стилей
-- `src/features/elements/renderers/ElementRenderer.tsx` - регистрация component/instance
-- `src/app/layout/RightPanel.tsx` - UI для компонентов
-- `src/app/layout/LeftPanel.tsx` - иконки компонентов
-- `src/lib/useKeyboardShortcuts.ts` - горячие клавиши компонентов
+#### Layout Grids ✅
+- [x] **Grid** - квадратная сетка с настраиваемым размером
+- [x] **Columns** - система колонок (count, gutter, margin)
+- [x] **Rows** - система строк (count, gutter, margin)
+- [x] **Multiple Grids** - несколько сеток одновременно
+- [x] **Grid UI** - редактор настроек (цвет, прозрачность, visibility toggle)
 
 ---
 
-## Чеклист Phase 0-1
+## Чеклист Phase 0-1 - ✅ ЗАВЕРШЁН
 
 ### Месяцы 0-4: MVP - Базовый редактор
 - [x] Rectangle Tool
@@ -93,220 +100,69 @@
 - [x] Convert Point (corner ↔ smooth)
 - [x] Bend Tool
 - [x] Mirror Handles
-- [x] **Inner Shadow UI** ✓
-- [x] **Arc Tool** ✓
-- [x] **Boolean Union** ✓
-- [x] **Boolean Subtract** ✓
-- [x] **Boolean Intersect** ✓
-- [x] **Boolean Exclude** ✓
-- [x] **Flatten Selection** ✓
-- [x] **Masks - Use as Mask** ✓
-- [x] **Masks - Show/Hide/Edit** ✓
-- [x] **Image Fill** ✓
-- [x] **SVG Import** ✓
-- [x] **SVG Export** ✓
+- [x] Inner Shadow UI
+- [x] Arc Tool
+- [x] Boolean Union
+- [x] Boolean Subtract
+- [x] Boolean Intersect
+- [x] Boolean Exclude
+- [x] Flatten Selection
+- [x] Masks - Use as Mask
+- [x] Masks - Show/Hide/Edit
+- [x] Image Fill
+- [x] SVG Import
+- [x] SVG Export
 
 ---
 
-## План реализации (оставшиеся шаги)
+## Файлы Phase 2-3 (Адаптивность)
 
-### Шаг 25: Inner Shadow UI Fix (~30 мин)
-**Статус:** ✅ ЗАВЕРШЁН
-**Файлы:**
-- `src/components/editor/EffectsEditor.tsx`
+### Новые файлы
+- `src/components/editor/LayoutGridOverlay.tsx` - рендеринг сеток на Canvas
+- `src/features/elements/hooks/useElementDrag.ts` - хук для drag элементов
 
-**Что сделано:**
-1. ✅ Добавлен InnerShadowEditor компонент (X/Y offset, blur, color, opacity)
-2. ✅ Добавлен case для 'inner-shadow' в рендеринге
-3. ✅ Добавлен AddEffectDropdown для выбора типа эффекта
-
----
-
-### Шаг 26: Arc Tool (~2 часа)
-**Статус:** ✅ ЗАВЕРШЁН
-**Файлы:**
-- `src/features/tools/types.ts`
-- `src/features/elements/types.ts`
-- `src/features/elements/renderers/ArcRenderer.tsx` (НОВЫЙ)
-- `src/features/elements/renderers/ElementRenderer.tsx`
-- `src/components/editor/Canvas.tsx`
-- `src/app/layout/BottomToolbar.tsx`
-- `src/app/layout/LeftPanel.tsx`
-- `src/app/layout/RightPanel.tsx`
-- `src/lib/useKeyboardShortcuts.ts`
-
-**Что сделано:**
-1. ✅ Добавлен 'arc' в ToolType и ElementType
-2. ✅ Создан ArcElement type (startAngle, endAngle, innerRadius)
-3. ✅ Создан ArcRenderer с Konva Arc
-4. ✅ Зарегистрирован ArcRenderer в ElementRenderer
-5. ✅ Добавлен case 'arc' в Canvas с начальными значениями
-6. ✅ Добавлена кнопка в BottomToolbar (PieChart icon, shortcut 'A')
-7. ✅ Добавлена иконка в LeftPanel (elementIcons)
-8. ✅ Добавлен редактор свойств в RightPanel (startAngle, endAngle, innerRadius sliders)
-9. ✅ Добавлен keyboard shortcut 'a' для arc
+### Изменённые файлы
+- `src/features/elements/types.ts` - LayoutGrid types, Constraints, defaults
+- `src/stores/index.ts` - методы для Constraints и Layout Grids
+- `src/app/layout/RightPanel.tsx` - UI для Constraints и Layout Grids
+- `src/components/editor/Canvas.tsx` - интеграция LayoutGridOverlay
 
 ---
 
-### Шаг 27: Boolean Union (~4 часа)
-**Статус:** НЕ НАЧАТ
-**Библиотека:** `npm install @flatten-js/boolean-op`
-**Файлы:**
-- `src/lib/booleanOperations.ts` (НОВЫЙ)
-- `src/stores/index.ts`
-- `src/features/elements/types.ts`
-- `src/features/elements/renderers/BooleanGroupRenderer.tsx` (НОВЫЙ)
-- `src/app/layout/BottomToolbar.tsx`
+## История коммитов
 
-**Что делать:**
-1. Установить @flatten-js/boolean-op
-2. Создать booleanOperations.ts с функцией union
-3. Создать BooleanGroupElement type
-4. Добавить метод booleanUnion в store
-5. Создать BooleanGroupRenderer
-6. Добавить UI в BottomToolbar
+### Phase 2-3: Адаптивность
+- (pending) - Добавить Constraints и Layout Grids
+
+### Phase 4-5: Прототипирование и Варианты
+- `74d7c01` - Добавить Phase 4-5: Прототипирование и Варианты
+- `0af814e` - Добавить Boolean Operations, Masks, SVG и улучшения
+
+### Phase 0-1: Векторная мощь
+- `4019ae0` - Добавить Arc Tool (инструмент дуги)
+- `e3ee9f8` - Добавить Inner Shadow UI редактор
+- `2dc227f` - Исправить TypeScript ошибки и обновить типизацию
+- `6f15e0d` - Добавить Bend Tool для преобразования прямых segments в кривые
+- `6f7d24f` - Добавить Convert Point (corner ↔ smooth) через double-click
 
 ---
 
-### Шаг 28: Boolean Subtract/Intersect/Exclude (~2 часа)
-**Статус:** НЕ НАЧАТ
-**Файлы:**
-- `src/lib/booleanOperations.ts`
-- `src/stores/index.ts`
+## Следующие шаги (Phase 6+)
 
-**Что делать:**
-1. Добавить функции subtract, intersect, exclude
-2. Добавить методы в store
-
----
-
-### Шаг 29: Flatten Selection (~1 час)
-**Статус:** НЕ НАЧАТ
-**Файлы:**
-- `src/stores/index.ts`
-
-**Что делать:**
-1. Добавить метод flattenSelection
-2. Конвертировать BooleanGroupElement в PathElement
-
----
-
-### Шаг 30: Masks - Use as Mask (~3 часа)
-**Статус:** НЕ НАЧАТ
-**Файлы:**
-- `src/features/elements/types.ts`
-- `src/stores/index.ts`
-- `src/features/elements/renderers/MaskedGroup.tsx` (НОВЫЙ)
-- `src/components/editor/Canvas.tsx`
-
-**Что делать:**
-1. Добавить maskId в BaseElement
-2. Добавить методы useAsMask, removeMask
-3. Создать MaskedGroup с clipFunc
-4. Интегрировать в Canvas рендеринг
-
----
-
-### Шаг 31: Masks - Show/Hide/Edit (~1 час)
-**Статус:** НЕ НАЧАТ
-**Файлы:**
-- `src/stores/index.ts`
-- `src/app/layout/RightPanel.tsx`
-
-**Что делать:**
-1. Добавить toggleMaskVisibility
-2. Добавить UI для управления маской
-
----
-
-### Шаг 32: Image Fill (~3 часа)
-**Статус:** НЕ НАЧАТ
-**Файлы:**
-- `src/features/elements/types.ts`
-- `src/lib/gradients.ts`
-- `src/components/editor/GradientEditor.tsx`
-- Все рендереры
-
-**Что делать:**
-1. Добавить ImageFill type
-2. Обработка в gradients.ts
-3. UI в GradientEditor (выбор файла, fit mode)
-4. fillPatternImage в рендерерах
-
----
-
-### Шаг 33: SVG Import (~4 часа)
-**Статус:** НЕ НАЧАТ
-**Библиотека:** `npm install svg-parser`
-**Файлы:**
-- `src/lib/svgImporter.ts` (НОВЫЙ)
-- `src/stores/index.ts`
-- `src/components/editor/Canvas.tsx`
-
-**Что делать:**
-1. Установить svg-parser
-2. Создать svgImporter.ts
-3. Добавить метод importSVG в store
-4. Добавить drop handler для .svg файлов
-
----
-
-### Шаг 34: SVG Export (~3 часа)
-**Статус:** НЕ НАЧАТ
-**Файлы:**
-- `src/lib/svgExporter.ts` (НОВЫЙ)
-- `src/lib/useExport.ts`
-- `src/components/editor/ExportMenu.tsx`
-
-**Что делать:**
-1. Создать svgExporter.ts
-2. Добавить exportToSVG в useExport
-3. Добавить кнопку в ExportMenu
-
----
-
-## История коммитов Phase 0-1
-
-### Месяцы 4-8: Векторная мощь
-1. `0d23937` - Добавить инфраструктуру Pen Tool с поддержкой кривых Безье
-2. `2fd3c9e` - Добавить Canvas интеграцию и UI для Pen Tool
-3. `f6f5f3b` - Добавить Add/Delete Anchor Points для Pen Tool
-4. `6f7d24f` - Добавить Convert Point (corner ↔ smooth) через double-click
-5. `6f15e0d` - Добавить Bend Tool для преобразования прямых segments в кривые
-6. `2dc227f` - Исправить TypeScript ошибки и обновить типизацию
-
----
-
-## Оценка времени
-
-**Оставшиеся задачи:** 10 шагов
-**Оценка времени:** ~23-25 часов
-
-| Шаг | Задача | Время |
-|-----|--------|-------|
-| 25 | Inner Shadow UI | 30 мин |
-| 26 | Arc Tool | 2 часа |
-| 27 | Boolean Union | 4 часа |
-| 28 | Boolean Subtract/Intersect/Exclude | 2 часа |
-| 29 | Flatten Selection | 1 час |
-| 30 | Masks - Use as Mask | 3 часа |
-| 31 | Masks - Show/Hide/Edit | 1 час |
-| 32 | Image Fill | 3 часа |
-| 33 | SVG Import | 4 часа |
-| 34 | SVG Export | 3 часа |
-
----
-
-## Библиотеки для установки
-
-```bash
-npm install @flatten-js/boolean-op  # Boolean operations
-npm install svg-parser               # SVG parsing
-```
+### Возможные улучшения
+- [ ] Vector Networks (сложная фича)
+- [ ] Pattern Fill
+- [ ] Advanced Text (списки, стили абзацев)
+- [ ] Комментарии и аннотации
+- [ ] Version History
+- [ ] Real-time Collaboration
 
 ---
 
 ## Заметки
 
-- Vector Networks (сложная фича) - ОПЦИОНАЛЬНО, можно отложить на Phase 6
-- Pattern Fill - ОПЦИОНАЛЬНО, можно отложить
+- Все основные фазы MVP завершены
+- Vector Networks отложено как сложная фича для Phase 6
+- Pattern Fill отложено
+- Constraints работают для дочерних элементов внутри фреймов
+- Layout Grids поддерживают множественные сетки на одном фрейме
