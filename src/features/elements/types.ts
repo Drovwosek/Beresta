@@ -14,6 +14,9 @@ export type ElementType =
   | 'image'
   | 'group'
   | 'path'
+  | 'component'
+  | 'instance'
+  | 'component-set'
 
 export type BlendMode =
   | 'normal'
@@ -48,7 +51,9 @@ export interface Bounds {
 // FILL TYPES
 // ============================================
 
-export type FillType = 'solid' | 'linear-gradient' | 'radial-gradient'
+export type FillType = 'solid' | 'linear-gradient' | 'radial-gradient' | 'image'
+
+export type ImageFillMode = 'fill' | 'fit' | 'crop' | 'tile'
 
 export interface SolidFill {
   type: 'solid'
@@ -78,7 +83,18 @@ export interface RadialGradientFill {
   opacity: number
 }
 
-export type Fill = SolidFill | LinearGradientFill | RadialGradientFill
+export interface ImageFill {
+  type: 'image'
+  src: string  // Data URL or image URL
+  mode: ImageFillMode
+  opacity: number
+  scaleX?: number
+  scaleY?: number
+  offsetX?: number
+  offsetY?: number
+}
+
+export type Fill = SolidFill | LinearGradientFill | RadialGradientFill | ImageFill
 
 // ============================================
 // STROKE TYPES
@@ -194,6 +210,14 @@ export interface BaseElement {
   strokes: Stroke[]
   effects: Effect[]
 
+  // Masking
+  maskId?: string  // ID of the element used as mask
+  isMask?: boolean // Whether this element is used as a mask
+  maskVisible?: boolean // Whether to show the mask outline
+
+  // Layout (for children in Auto Layout frames)
+  layoutProps?: ChildLayoutProps
+
   // Meta
   createdAt: number
   updatedAt: number
@@ -232,10 +256,61 @@ export interface TextElement extends BaseElement {
   autoHeight: boolean
 }
 
+// ============================================
+// AUTO LAYOUT TYPES
+// ============================================
+
+export type LayoutDirection = 'horizontal' | 'vertical'
+export type LayoutAlignment = 'start' | 'center' | 'end' | 'stretch'
+export type LayoutDistribution = 'packed' | 'space-between' | 'space-around'
+export type ResizeMode = 'fixed' | 'hug' | 'fill'
+export type StackingOrder = 'first-on-top' | 'last-on-top'
+
+export interface AutoLayoutPadding {
+  top: number
+  right: number
+  bottom: number
+  left: number
+  uniform: boolean
+}
+
+export interface AutoLayoutSettings {
+  enabled: boolean
+  direction: LayoutDirection
+  gap: number  // Space between items
+  padding: AutoLayoutPadding
+  primaryAxisAlignment: LayoutDistribution
+  counterAxisAlignment: LayoutAlignment
+  wrap: boolean  // Enable wrap to new rows/columns
+  stackingOrder: StackingOrder
+}
+
+export interface LayoutConstraints {
+  horizontal: 'left' | 'right' | 'left-right' | 'center' | 'scale'
+  vertical: 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
+}
+
 export interface FrameElement extends BaseElement {
   type: 'frame'
   cornerRadius: CornerRadius
   clipContent: boolean
+  // Auto Layout
+  autoLayout?: AutoLayoutSettings
+  layoutConstraints?: LayoutConstraints
+}
+
+// Child element layout properties
+export interface ChildLayoutProps {
+  // Absolute positioning - ignore auto layout
+  absolutePosition?: boolean
+  // Resize behavior within auto layout parent
+  resizeWidth?: ResizeMode
+  resizeHeight?: ResizeMode
+  // Min/Max constraints
+  minWidth?: number
+  maxWidth?: number
+  minHeight?: number
+  maxHeight?: number
 }
 
 export interface ImageElement extends BaseElement {
@@ -276,6 +351,157 @@ export interface PathElement extends BaseElement {
   }
 }
 
+// ============================================
+// COMPONENT TYPES
+// ============================================
+
+// Component Property Types
+export type ComponentPropertyType = 'boolean' | 'text' | 'instance-swap' | 'variant'
+
+export interface BooleanProperty {
+  type: 'boolean'
+  name: string
+  defaultValue: boolean
+  // Which layers this property controls (visibility)
+  affectedLayerIds: string[]
+}
+
+export interface TextProperty {
+  type: 'text'
+  name: string
+  defaultValue: string
+  // Which text layer this property controls
+  affectedLayerId: string
+  characterLimit?: number
+}
+
+export interface InstanceSwapProperty {
+  type: 'instance-swap'
+  name: string
+  defaultComponentId: string
+  // Which instance layer this property controls
+  affectedLayerId: string
+  // Preferred components to show in the swap menu
+  preferredValues: string[]
+  // Allowed component types (by name pattern)
+  allowedTypes?: string[]
+}
+
+export interface VariantProperty {
+  type: 'variant'
+  name: string  // e.g., "State", "Size", "Type"
+  values: string[]  // e.g., ["Default", "Hover", "Pressed"]
+  defaultValue: string
+}
+
+export type ComponentProperty =
+  | BooleanProperty
+  | TextProperty
+  | InstanceSwapProperty
+  | VariantProperty
+
+// Variant configuration for a specific component in a set
+export interface VariantConfig {
+  // The property values that identify this variant
+  // e.g., { "State": "Hover", "Size": "Large" }
+  propertyValues: Record<string, string>
+}
+
+export interface ComponentElement extends BaseElement {
+  type: 'component'
+  // Component is like a frame but can be instantiated
+  cornerRadius: CornerRadius
+  clipContent: boolean
+  // Component metadata
+  description?: string
+  // Child element IDs are stored via parentId on children
+
+  // Component Properties
+  properties: ComponentProperty[]
+
+  // If part of a ComponentSet, this stores the variant configuration
+  variantConfig?: VariantConfig
+
+  // ID of the ComponentSet this component belongs to (if any)
+  componentSetId?: string
+}
+
+export interface InstanceElement extends BaseElement {
+  type: 'instance'
+  // Reference to the main component
+  componentId: string
+  // Overrides: properties that differ from the main component
+  overrides: {
+    [elementId: string]: Partial<Element>
+  }
+  // Instance can have its own corner radius and clip settings
+  cornerRadius: CornerRadius
+  clipContent: boolean
+
+  // Property value overrides for this instance
+  propertyOverrides: Record<string, string | boolean>
+
+  // For variant-based components: current variant selection
+  selectedVariant?: Record<string, string>
+}
+
+// ============================================
+// COMPONENT SET (Variants Container)
+// ============================================
+
+export interface ComponentSetElement extends BaseElement {
+  type: 'component-set'
+  // ComponentSet is a container for variant components
+  cornerRadius: CornerRadius
+  clipContent: boolean
+
+  // Variant properties defined at the set level
+  variantProperties: VariantProperty[]
+
+  // IDs of component variants in this set
+  variantIds: string[]
+
+  // Description for the component set
+  description?: string
+
+  // Default variant to use when creating instances
+  defaultVariantId: string
+
+  // Grid layout for organizing variants in the editor
+  variantGrid: {
+    columns: number
+    spacing: number
+  }
+}
+
+// ============================================
+// STYLE TYPES (for reusable styles)
+// ============================================
+
+export interface SavedTextStyle {
+  id: string
+  name: string
+  style: TextStyle
+  createdAt: number
+  updatedAt: number
+}
+
+export interface SavedColorStyle {
+  id: string
+  name: string
+  fill: Fill
+  createdAt: number
+  updatedAt: number
+}
+
+export interface SavedEffectStyle {
+  id: string
+  name: string
+  effects: Effect[]
+  createdAt: number
+  updatedAt: number
+}
+
 // Union type
 export type Element =
   | RectangleElement
@@ -289,6 +515,9 @@ export type Element =
   | ImageElement
   | GroupElement
   | PathElement
+  | ComponentElement
+  | InstanceElement
+  | ComponentSetElement
 
 // ============================================
 // DEFAULTS
@@ -327,4 +556,224 @@ export const DEFAULT_CORNER_RADIUS: CornerRadius = {
   bottomRight: 0,
   bottomLeft: 0,
   uniform: true,
+}
+
+export const DEFAULT_VARIANT_GRID = {
+  columns: 4,
+  spacing: 20,
+}
+
+export const DEFAULT_AUTO_LAYOUT_PADDING: AutoLayoutPadding = {
+  top: 10,
+  right: 10,
+  bottom: 10,
+  left: 10,
+  uniform: true,
+}
+
+export const DEFAULT_AUTO_LAYOUT_SETTINGS: AutoLayoutSettings = {
+  enabled: false,
+  direction: 'horizontal',
+  gap: 10,
+  padding: DEFAULT_AUTO_LAYOUT_PADDING,
+  primaryAxisAlignment: 'packed',
+  counterAxisAlignment: 'start',
+  wrap: false,
+  stackingOrder: 'last-on-top',
+}
+
+export const DEFAULT_CHILD_LAYOUT_PROPS: ChildLayoutProps = {
+  absolutePosition: false,
+  resizeWidth: 'fixed',
+  resizeHeight: 'fixed',
+}
+
+// ============================================
+// PROTOTYPE TYPES
+// ============================================
+
+// Triggers - when the interaction starts
+export type TriggerType =
+  | 'on-click'
+  | 'on-hover'
+  | 'on-press'
+  | 'on-drag'
+  | 'mouse-enter'
+  | 'mouse-leave'
+  | 'mouse-down'
+  | 'mouse-up'
+  | 'after-delay'
+
+// Actions - what happens
+export type ActionType =
+  | 'navigate-to'
+  | 'back'
+  | 'open-link'
+  | 'scroll-to'
+  | 'open-overlay'
+  | 'close-overlay'
+
+// Transition types
+export type TransitionType =
+  | 'instant'
+  | 'dissolve'
+  | 'smart-animate'
+  | 'move-in'
+  | 'move-out'
+  | 'push'
+  | 'slide-in'
+  | 'slide-out'
+
+// Direction for move/push/slide transitions
+export type TransitionDirection = 'left' | 'right' | 'top' | 'bottom'
+
+// Easing types
+export type EasingType =
+  | 'linear'
+  | 'ease-in'
+  | 'ease-out'
+  | 'ease-in-out'
+  | 'custom-bezier'
+  | 'custom-spring'
+
+// Overlay positions
+export type OverlayPosition =
+  | 'manual'
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'center-left'
+  | 'center'
+  | 'center-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right'
+
+// Scroll position
+export type ScrollPosition = 'top' | 'center' | 'bottom'
+
+// Animation settings
+export interface AnimationSettings {
+  duration: number  // milliseconds (1-10000)
+  easing: EasingType
+  // For custom bezier
+  bezierPoints?: [number, number, number, number]  // [x1, y1, x2, y2]
+  // For custom spring
+  springSettings?: {
+    stiffness: number
+    damping: number
+    mass: number
+  }
+}
+
+// Overlay settings
+export interface OverlaySettings {
+  position: OverlayPosition
+  manualPosition?: Point  // If position is 'manual'
+  backgroundColor?: string  // Optional overlay background
+  backgroundOpacity?: number
+  closeOnClickOutside: boolean
+}
+
+// Navigate To action
+export interface NavigateToAction {
+  type: 'navigate-to'
+  destinationId: string  // Frame ID
+  transition: TransitionType
+  direction?: TransitionDirection  // For directional transitions
+  animation: AnimationSettings
+}
+
+// Back action
+export interface BackAction {
+  type: 'back'
+  transition: TransitionType
+  direction?: TransitionDirection
+  animation: AnimationSettings
+}
+
+// Open Link action
+export interface OpenLinkAction {
+  type: 'open-link'
+  url: string
+  openInNewTab: boolean
+}
+
+// Scroll To action
+export interface ScrollToAction {
+  type: 'scroll-to'
+  targetId: string  // Element ID to scroll to
+  scrollPosition: ScrollPosition
+  animation: AnimationSettings
+}
+
+// Open Overlay action
+export interface OpenOverlayAction {
+  type: 'open-overlay'
+  overlayId: string  // Frame ID to show as overlay
+  overlaySettings: OverlaySettings
+  transition: TransitionType
+  direction?: TransitionDirection
+  animation: AnimationSettings
+}
+
+// Close Overlay action
+export interface CloseOverlayAction {
+  type: 'close-overlay'
+  transition: TransitionType
+  direction?: TransitionDirection
+  animation: AnimationSettings
+}
+
+// Union type for all actions
+export type Action =
+  | NavigateToAction
+  | BackAction
+  | OpenLinkAction
+  | ScrollToAction
+  | OpenOverlayAction
+  | CloseOverlayAction
+
+// Trigger configuration
+export interface TriggerConfig {
+  type: TriggerType
+  delay?: number  // For 'after-delay' trigger, in milliseconds
+}
+
+// Interaction - combines trigger and action
+export interface Interaction {
+  id: string
+  trigger: TriggerConfig
+  action: Action
+}
+
+// Prototype connection between elements/frames
+export interface PrototypeConnection {
+  id: string
+  sourceId: string      // Element that triggers the interaction
+  sourceNodeId?: string // Specific node on the element (for connection wire rendering)
+  interactions: Interaction[]
+}
+
+// Present mode settings
+export interface PresentSettings {
+  startingFrameId: string
+  showDeviceFrame: boolean
+  deviceFrameType?: 'iphone' | 'android' | 'ipad' | 'desktop'
+  backgroundColor: string
+  showHotspotHints: boolean
+}
+
+// Default animation settings
+export const DEFAULT_ANIMATION_SETTINGS: AnimationSettings = {
+  duration: 300,
+  easing: 'ease-out',
+}
+
+// Default overlay settings
+export const DEFAULT_OVERLAY_SETTINGS: OverlaySettings = {
+  position: 'center',
+  backgroundColor: '#000000',
+  backgroundOpacity: 0.5,
+  closeOnClickOutside: true,
 }

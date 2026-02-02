@@ -1,10 +1,17 @@
+import { useState } from 'react'
 import { useEditorStore } from '@/stores'
-import type { Element } from '@/features/elements/types'
+import type { Element, InstanceElement, ComponentElement, ComponentSetElement, FrameElement } from '@/features/elements/types'
 import { GradientEditor } from '@/components/editor/GradientEditor'
 import { EffectsEditor } from '@/components/editor/EffectsEditor'
 import { AlignmentToolbar } from '@/components/editor/AlignmentToolbar'
+import { PrototypePanel } from '@/components/editor/PrototypePanel'
+import { Combine, Minus, Maximize2, X, Layers, Scan, EyeOff, Trash2, Component, Copy, Unlink, RotateCcw, Palette, Zap, Grid, Plus, LayoutGrid, AlignHorizontalJustifyStart, AlignVerticalJustifyStart, WrapText } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+type RightPanelTab = 'design' | 'prototype'
 
 export function RightPanel() {
+  const [activeTab, setActiveTab] = useState<RightPanelTab>('design')
   const selectedIds = useEditorStore((s) => s.selectedIds)
   const elements = useEditorStore((s) => s.elements)
   const updateElement = useEditorStore((s) => s.updateElement)
@@ -13,12 +20,63 @@ export function RightPanel() {
     .map((id) => elements[id])
     .filter(Boolean)
 
+  // Show tabs always
+  return (
+    <div className="w-[280px] bg-white border-l border-neutral-200 flex flex-col">
+      {/* Tabs */}
+      <div className="flex border-b border-neutral-200">
+        <button
+          onClick={() => setActiveTab('design')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-1 px-2 py-2 text-xs transition-colors',
+            activeTab === 'design'
+              ? 'bg-white text-blue-600 border-b-2 border-blue-600'
+              : 'bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
+          )}
+        >
+          <Palette size={14} />
+          <span>Дизайн</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('prototype')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-1 px-2 py-2 text-xs transition-colors',
+            activeTab === 'prototype'
+              ? 'bg-white text-blue-600 border-b-2 border-blue-600'
+              : 'bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
+          )}
+        >
+          <Zap size={14} />
+          <span>Прототип</span>
+        </button>
+      </div>
+
+      {/* Prototype Tab Content */}
+      {activeTab === 'prototype' && (
+        <PrototypePanel />
+      )}
+
+      {/* Design Tab Content */}
+      {activeTab === 'design' && (
+        <DesignPanel
+          selectedElements={selectedElements}
+          updateElement={updateElement}
+        />
+      )}
+    </div>
+  )
+}
+
+interface DesignPanelProps {
+  selectedElements: Element[]
+  updateElement: (id: string, updates: Partial<Element>) => void
+}
+
+function DesignPanel({ selectedElements, updateElement }: DesignPanelProps) {
   if (selectedElements.length === 0) {
     return (
-      <div className="w-[280px] bg-white border-l border-neutral-200 flex flex-col">
-        <div className="p-4 text-center text-sm text-neutral-400">
-          Выберите элемент
-        </div>
+      <div className="p-4 text-center text-sm text-neutral-400">
+        Выберите элемент
       </div>
     )
   }
@@ -27,7 +85,7 @@ export function RightPanel() {
   const multipleSelected = selectedElements.length > 1
 
   return (
-    <div className="w-[280px] bg-white border-l border-neutral-200 flex flex-col overflow-y-auto">
+    <div className="flex-1 overflow-y-auto">
       {/* Header */}
       <div className="px-4 py-3 border-b border-neutral-200">
         <h3 className="text-sm font-medium text-neutral-900">
@@ -43,6 +101,50 @@ export function RightPanel() {
         <Section title="Выравнивание">
           <AlignmentToolbar />
         </Section>
+      )}
+
+      {/* Boolean Operations - показывать только для множественного выбора */}
+      {multipleSelected && <BooleanToolbar />}
+
+      {/* Create Component - показывать для любого выбора */}
+      <ComponentToolbar />
+
+      {/* Component controls - показывать если выбран компонент */}
+      {!multipleSelected && element.type === 'component' && (
+        <ComponentControls element={element as ComponentElement} />
+      )}
+
+      {/* Instance controls - показывать если выбран экземпляр */}
+      {!multipleSelected && element.type === 'instance' && (
+        <InstanceControls element={element as InstanceElement} />
+      )}
+
+      {/* ComponentSet controls - показывать если выбран ComponentSet */}
+      {!multipleSelected && element.type === 'component-set' && (
+        <ComponentSetControls element={element as ComponentSetElement} />
+      )}
+
+      {/* Combine as Variants - показывать если выбрано несколько компонентов */}
+      {multipleSelected && selectedElements.every((el) => el.type === 'component') && (
+        <CombineAsVariantsToolbar componentIds={selectedElements.map((el) => el.id)} />
+      )}
+
+      {/* Auto Layout - показывать для фреймов */}
+      {!multipleSelected && element.type === 'frame' && (
+        <AutoLayoutControls element={element as FrameElement} />
+      )}
+
+      {/* Use as Mask - показывать только для множественного выбора */}
+      {multipleSelected && <MaskToolbar />}
+
+      {/* Mask controls - показывать если элемент имеет маску */}
+      {!multipleSelected && element.maskId && (
+        <MaskControls elementId={element.id} maskId={element.maskId} />
+      )}
+
+      {/* Flatten для одиночного выбора (не path) */}
+      {!multipleSelected && ['polygon', 'star', 'rectangle', 'ellipse', 'arc'].includes(element.type) && (
+        <FlattenButton />
       )}
 
       {/* Position & Size */}
@@ -597,5 +699,667 @@ function StrokeEditor({ strokes, onChange }: StrokeEditorProps) {
         </div>
       )}
     </div>
+  )
+}
+
+function BooleanToolbar() {
+  const booleanUnion = useEditorStore((s) => s.booleanUnion)
+  const booleanSubtract = useEditorStore((s) => s.booleanSubtract)
+  const booleanIntersect = useEditorStore((s) => s.booleanIntersect)
+  const booleanExclude = useEditorStore((s) => s.booleanExclude)
+  const flattenSelection = useEditorStore((s) => s.flattenSelection)
+
+  const operations = [
+    { action: booleanUnion, icon: <Combine size={16} />, label: 'Union', title: 'Объединить (Union)' },
+    { action: booleanSubtract, icon: <Minus size={16} />, label: 'Subtract', title: 'Вычесть (Subtract)' },
+    { action: booleanIntersect, icon: <Maximize2 size={16} />, label: 'Intersect', title: 'Пересечение (Intersect)' },
+    { action: booleanExclude, icon: <X size={16} />, label: 'Exclude', title: 'Исключить (Exclude)' },
+  ]
+
+  return (
+    <Section title="Boolean операции">
+      <div className="grid grid-cols-4 gap-1">
+        {operations.map((op) => (
+          <button
+            key={op.label}
+            onClick={op.action}
+            className="flex flex-col items-center justify-center p-2 rounded bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 transition-colors"
+            title={op.title}
+          >
+            {op.icon}
+            <span className="text-[10px] mt-1">{op.label}</span>
+          </button>
+        ))}
+      </div>
+      <button
+        onClick={flattenSelection}
+        className="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 transition-colors text-sm"
+        title="Объединить в один путь (Flatten)"
+      >
+        <Layers size={16} />
+        Flatten
+      </button>
+    </Section>
+  )
+}
+
+function FlattenButton() {
+  const flattenSelection = useEditorStore((s) => s.flattenSelection)
+
+  return (
+    <Section title="Преобразование">
+      <button
+        onClick={flattenSelection}
+        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 transition-colors text-sm"
+        title="Конвертировать в путь (Flatten)"
+      >
+        <Layers size={16} />
+        Flatten (в путь)
+      </button>
+    </Section>
+  )
+}
+
+function MaskToolbar() {
+  const useAsMask = useEditorStore((s) => s.useAsMask)
+
+  return (
+    <Section title="Маска">
+      <button
+        onClick={useAsMask}
+        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 transition-colors text-sm"
+        title="Использовать верхний элемент как маску"
+      >
+        <Scan size={16} />
+        Использовать как маску
+      </button>
+      <p className="text-xs text-neutral-400 mt-2">
+        Верхний элемент станет маской для остальных
+      </p>
+    </Section>
+  )
+}
+
+interface MaskControlsProps {
+  elementId: string
+  maskId: string
+}
+
+function MaskControls({ elementId, maskId }: MaskControlsProps) {
+  const elements = useEditorStore((s) => s.elements)
+  const removeMask = useEditorStore((s) => s.removeMask)
+  const toggleMaskVisibility = useEditorStore((s) => s.toggleMaskVisibility)
+
+  const maskElement = elements[maskId]
+  if (!maskElement) return null
+
+  return (
+    <Section title="Маска">
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-neutral-600">{maskElement.name}</span>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => toggleMaskVisibility(elementId)}
+            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 transition-colors text-sm"
+            title={maskElement.maskVisible ? 'Скрыть контур маски' : 'Показать контур маски'}
+          >
+            <EyeOff size={14} />
+            {maskElement.maskVisible ? 'Скрыть' : 'Показать'}
+          </button>
+          <button
+            onClick={() => removeMask(elementId)}
+            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 transition-colors text-sm"
+            title="Удалить маску"
+          >
+            <Trash2 size={14} />
+            Удалить
+          </button>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+function ComponentToolbar() {
+  const createComponent = useEditorStore((s) => s.createComponent)
+  const selectedIds = useEditorStore((s) => s.selectedIds)
+
+  if (selectedIds.length === 0) return null
+
+  return (
+    <Section title="Компонент">
+      <button
+        onClick={createComponent}
+        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-purple-50 hover:bg-purple-100 text-purple-600 hover:text-purple-700 transition-colors text-sm"
+        title="Создать компонент из выделенных элементов (Ctrl+Alt+K)"
+      >
+        <Component size={16} />
+        Создать компонент
+      </button>
+      <p className="text-xs text-neutral-400 mt-2">
+        Ctrl+Alt+K для быстрого создания
+      </p>
+    </Section>
+  )
+}
+
+interface ComponentControlsProps {
+  element: ComponentElement
+}
+
+function ComponentControls({ element }: ComponentControlsProps) {
+  const createInstance = useEditorStore((s) => s.createInstance)
+
+  return (
+    <Section title="Главный компонент">
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-sm text-purple-600">
+          <Component size={14} />
+          <span className="font-medium">{element.name}</span>
+        </div>
+        <button
+          onClick={() => createInstance(element.id)}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-purple-50 hover:bg-purple-100 text-purple-600 hover:text-purple-700 transition-colors text-sm"
+          title="Создать экземпляр компонента"
+        >
+          <Copy size={14} />
+          Создать экземпляр
+        </button>
+        <p className="text-xs text-neutral-400">
+          Изменения в компоненте отразятся на всех экземплярах
+        </p>
+      </div>
+    </Section>
+  )
+}
+
+interface InstanceControlsProps {
+  element: InstanceElement
+}
+
+function InstanceControls({ element }: InstanceControlsProps) {
+  const elements = useEditorStore((s) => s.elements)
+  const detachInstance = useEditorStore((s) => s.detachInstance)
+  const resetInstance = useEditorStore((s) => s.resetInstance)
+  const swapInstance = useEditorStore((s) => s.swapInstance)
+  const getAvailableComponents = useEditorStore((s) => s.getAvailableComponents)
+
+  const component = elements[element.componentId] as ComponentElement | undefined
+  const hasOverrides = Object.keys(element.overrides).length > 0
+  const availableComponents = getAvailableComponents()
+
+  const handleSwap = (newComponentId: string) => {
+    if (newComponentId !== element.componentId) {
+      swapInstance(element.id, newComponentId)
+    }
+  }
+
+  return (
+    <Section title="Экземпляр компонента">
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-sm text-purple-600">
+          <Component size={14} />
+          <span>
+            Экземпляр: <span className="font-medium">{component?.name || 'Unknown'}</span>
+          </span>
+        </div>
+
+        {/* Instance Swap dropdown */}
+        {availableComponents.length > 1 && (
+          <div>
+            <label className="text-xs text-neutral-500 mb-1 block">Заменить на</label>
+            <select
+              value={element.componentId}
+              onChange={(e) => handleSwap(e.target.value)}
+              className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-purple-500 focus:outline-none"
+            >
+              {availableComponents.map((comp) => (
+                <option key={comp.id} value={comp.id}>
+                  {comp.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {hasOverrides && (
+          <div className="text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded">
+            Есть локальные изменения
+          </div>
+        )}
+
+        <div className="flex gap-2">
+          <button
+            onClick={() => resetInstance(element.id)}
+            disabled={!hasOverrides}
+            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded text-sm transition-colors ${
+              hasOverrides
+                ? 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900'
+                : 'bg-neutral-50 text-neutral-300 cursor-not-allowed'
+            }`}
+            title="Сбросить все изменения к оригиналу"
+          >
+            <RotateCcw size={14} />
+            Сбросить
+          </button>
+          <button
+            onClick={() => detachInstance(element.id)}
+            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 transition-colors text-sm"
+            title="Отвязать от компонента"
+          >
+            <Unlink size={14} />
+            Отвязать
+          </button>
+        </div>
+
+        <p className="text-xs text-neutral-400">
+          Отвязка преобразует экземпляр в обычную группу
+        </p>
+      </div>
+    </Section>
+  )
+}
+
+interface CombineAsVariantsToolbarProps {
+  componentIds: string[]
+}
+
+function CombineAsVariantsToolbar({ componentIds }: CombineAsVariantsToolbarProps) {
+  const combineAsVariants = useEditorStore((s) => s.combineAsVariants)
+
+  const handleCombine = () => {
+    combineAsVariants(componentIds)
+  }
+
+  return (
+    <Section title="Варианты">
+      <button
+        onClick={handleCombine}
+        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-purple-50 hover:bg-purple-100 text-purple-600 hover:text-purple-700 transition-colors text-sm"
+        title="Объединить компоненты как варианты"
+      >
+        <Grid size={16} />
+        Объединить как варианты
+      </button>
+      <p className="text-xs text-neutral-400 mt-2">
+        Выбрано {componentIds.length} компонентов
+      </p>
+    </Section>
+  )
+}
+
+interface ComponentSetControlsProps {
+  element: ComponentSetElement
+}
+
+interface AutoLayoutControlsProps {
+  element: FrameElement
+}
+
+function AutoLayoutControls({ element }: AutoLayoutControlsProps) {
+  const enableAutoLayout = useEditorStore((s) => s.enableAutoLayout)
+  const disableAutoLayout = useEditorStore((s) => s.disableAutoLayout)
+  const updateAutoLayoutSettings = useEditorStore((s) => s.updateAutoLayoutSettings)
+
+  const autoLayout = element.autoLayout
+  const isEnabled = autoLayout?.enabled ?? false
+
+  const handleToggleAutoLayout = () => {
+    if (isEnabled) {
+      disableAutoLayout(element.id)
+    } else {
+      enableAutoLayout(element.id)
+    }
+  }
+
+  return (
+    <Section title="Auto Layout">
+      <div className="space-y-3">
+        {/* Toggle Auto Layout */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <LayoutGrid size={14} className="text-blue-600" />
+            <span className="text-sm">Auto Layout</span>
+          </div>
+          <button
+            onClick={handleToggleAutoLayout}
+            className={cn(
+              'px-2 py-1 text-xs rounded transition-colors',
+              isEnabled
+                ? 'bg-blue-500 text-white'
+                : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+            )}
+          >
+            {isEnabled ? 'Включен' : 'Выключен'}
+          </button>
+        </div>
+
+        {isEnabled && autoLayout && (
+          <>
+            {/* Direction */}
+            <div className="space-y-1">
+              <span className="text-xs text-neutral-500">Направление</span>
+              <div className="grid grid-cols-2 gap-1">
+                <button
+                  onClick={() => updateAutoLayoutSettings(element.id, { direction: 'horizontal' })}
+                  className={cn(
+                    'flex items-center justify-center gap-1 px-2 py-1 text-xs rounded',
+                    autoLayout.direction === 'horizontal'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  )}
+                >
+                  <AlignHorizontalJustifyStart size={12} />
+                  Гориз.
+                </button>
+                <button
+                  onClick={() => updateAutoLayoutSettings(element.id, { direction: 'vertical' })}
+                  className={cn(
+                    'flex items-center justify-center gap-1 px-2 py-1 text-xs rounded',
+                    autoLayout.direction === 'vertical'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  )}
+                >
+                  <AlignVerticalJustifyStart size={12} />
+                  Верт.
+                </button>
+              </div>
+            </div>
+
+            {/* Gap */}
+            <div className="space-y-1">
+              <span className="text-xs text-neutral-500">Отступ между элементами</span>
+              <input
+                type="number"
+                min="0"
+                value={autoLayout.gap}
+                onChange={(e) => updateAutoLayoutSettings(element.id, { gap: parseInt(e.target.value) || 0 })}
+                className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            {/* Padding */}
+            <div className="space-y-1">
+              <span className="text-xs text-neutral-500">Padding</span>
+              <div className="grid grid-cols-4 gap-1">
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="T"
+                  value={autoLayout.padding.top}
+                  onChange={(e) =>
+                    updateAutoLayoutSettings(element.id, {
+                      padding: { ...autoLayout.padding, top: parseInt(e.target.value) || 0 },
+                    })
+                  }
+                  className="w-full px-1 py-1 text-xs text-center bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+                  title="Top"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="R"
+                  value={autoLayout.padding.right}
+                  onChange={(e) =>
+                    updateAutoLayoutSettings(element.id, {
+                      padding: { ...autoLayout.padding, right: parseInt(e.target.value) || 0 },
+                    })
+                  }
+                  className="w-full px-1 py-1 text-xs text-center bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+                  title="Right"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="B"
+                  value={autoLayout.padding.bottom}
+                  onChange={(e) =>
+                    updateAutoLayoutSettings(element.id, {
+                      padding: { ...autoLayout.padding, bottom: parseInt(e.target.value) || 0 },
+                    })
+                  }
+                  className="w-full px-1 py-1 text-xs text-center bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+                  title="Bottom"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="L"
+                  value={autoLayout.padding.left}
+                  onChange={(e) =>
+                    updateAutoLayoutSettings(element.id, {
+                      padding: { ...autoLayout.padding, left: parseInt(e.target.value) || 0 },
+                    })
+                  }
+                  className="w-full px-1 py-1 text-xs text-center bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+                  title="Left"
+                />
+              </div>
+            </div>
+
+            {/* Primary Axis Alignment */}
+            <div className="space-y-1">
+              <span className="text-xs text-neutral-500">Распределение</span>
+              <select
+                value={autoLayout.primaryAxisAlignment}
+                onChange={(e) =>
+                  updateAutoLayoutSettings(element.id, {
+                    primaryAxisAlignment: e.target.value as 'packed' | 'space-between' | 'space-around',
+                  })
+                }
+                className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+              >
+                <option value="packed">В начале</option>
+                <option value="space-between">Между</option>
+                <option value="space-around">Вокруг</option>
+              </select>
+            </div>
+
+            {/* Counter Axis Alignment */}
+            <div className="space-y-1">
+              <span className="text-xs text-neutral-500">Выравнивание</span>
+              <select
+                value={autoLayout.counterAxisAlignment}
+                onChange={(e) =>
+                  updateAutoLayoutSettings(element.id, {
+                    counterAxisAlignment: e.target.value as 'start' | 'center' | 'end' | 'stretch',
+                  })
+                }
+                className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+              >
+                <option value="start">В начале</option>
+                <option value="center">По центру</option>
+                <option value="end">В конце</option>
+                <option value="stretch">Растянуть</option>
+              </select>
+            </div>
+
+            {/* Wrap */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <WrapText size={14} />
+                <span className="text-xs text-neutral-600">Перенос (Wrap)</span>
+              </div>
+              <button
+                onClick={() => updateAutoLayoutSettings(element.id, { wrap: !autoLayout.wrap })}
+                className={cn(
+                  'px-2 py-1 text-xs rounded transition-colors',
+                  autoLayout.wrap
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                )}
+              >
+                {autoLayout.wrap ? 'Вкл' : 'Выкл'}
+              </button>
+            </div>
+
+            {/* Stacking Order */}
+            <div className="space-y-1">
+              <span className="text-xs text-neutral-500">Порядок слоёв</span>
+              <div className="grid grid-cols-2 gap-1">
+                <button
+                  onClick={() => updateAutoLayoutSettings(element.id, { stackingOrder: 'first-on-top' })}
+                  className={cn(
+                    'px-2 py-1 text-xs rounded',
+                    autoLayout.stackingOrder === 'first-on-top'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  )}
+                >
+                  Первый сверху
+                </button>
+                <button
+                  onClick={() => updateAutoLayoutSettings(element.id, { stackingOrder: 'last-on-top' })}
+                  className={cn(
+                    'px-2 py-1 text-xs rounded',
+                    autoLayout.stackingOrder === 'last-on-top'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  )}
+                >
+                  Последний сверху
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+function ComponentSetControls({ element }: ComponentSetControlsProps) {
+  const addVariantToSet = useEditorStore((s) => s.addVariantToSet)
+  const getComponentSetVariants = useEditorStore((s) => s.getComponentSetVariants)
+  const addVariantProperty = useEditorStore((s) => s.addVariantProperty)
+  const updateVariantProperty = useEditorStore((s) => s.updateVariantProperty)
+  const removeVariantProperty = useEditorStore((s) => s.removeVariantProperty)
+
+  const variants = getComponentSetVariants(element.id)
+
+  const handleAddVariant = () => {
+    addVariantToSet(element.id)
+  }
+
+  const handleAddProperty = () => {
+    const name = `Property ${element.variantProperties.length + 1}`
+    addVariantProperty(element.id, {
+      type: 'variant',
+      name,
+      values: ['Value 1', 'Value 2'],
+      defaultValue: 'Value 1',
+    })
+  }
+
+  return (
+    <Section title="Component Set">
+      <div className="space-y-3">
+        {/* Component Set Info */}
+        <div className="flex items-center gap-2 text-sm text-purple-600">
+          <Grid size={14} />
+          <span className="font-medium">{element.name}</span>
+        </div>
+
+        {/* Variant count */}
+        <div className="text-xs text-neutral-500">
+          {variants.length} вариантов
+        </div>
+
+        {/* Variant Properties */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-neutral-500">Свойства вариантов</span>
+            <button
+              onClick={handleAddProperty}
+              className="text-xs text-purple-600 hover:text-purple-700"
+            >
+              <Plus size={12} />
+            </button>
+          </div>
+          {element.variantProperties.map((prop) => (
+            <div key={prop.name} className="flex items-center gap-2">
+              <input
+                type="text"
+                value={prop.name}
+                onChange={(e) =>
+                  updateVariantProperty(element.id, prop.name, { name: e.target.value })
+                }
+                className="flex-1 px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-purple-500 focus:outline-none"
+              />
+              <span className="text-xs text-neutral-400">
+                {prop.values.length} зн.
+              </span>
+              {element.variantProperties.length > 1 && (
+                <button
+                  onClick={() => removeVariantProperty(element.id, prop.name)}
+                  className="text-neutral-400 hover:text-red-500"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Variant Values Editor */}
+        {element.variantProperties.length > 0 && (
+          <div className="space-y-2">
+            <span className="text-xs font-medium text-neutral-500">Значения: {element.variantProperties[0].name}</span>
+            <div className="flex flex-wrap gap-1">
+              {element.variantProperties[0].values.map((value) => (
+                <span
+                  key={value}
+                  className="px-2 py-0.5 text-xs bg-purple-100 text-purple-700 rounded"
+                >
+                  {value}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Add Variant Button */}
+        <button
+          onClick={handleAddVariant}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-purple-50 hover:bg-purple-100 text-purple-600 hover:text-purple-700 transition-colors text-sm"
+          title="Добавить новый вариант"
+        >
+          <Plus size={14} />
+          Добавить вариант
+        </button>
+
+        {/* Grid Settings */}
+        <div className="space-y-2 pt-2 border-t border-neutral-100">
+          <span className="text-xs font-medium text-neutral-500">Сетка вариантов</span>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-xs text-neutral-400">Колонки</label>
+              <input
+                type="number"
+                min="1"
+                max="10"
+                value={element.variantGrid.columns}
+                readOnly
+                className="w-full px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-purple-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-neutral-400">Отступ</label>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                value={element.variantGrid.spacing}
+                readOnly
+                className="w-full px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-purple-500 focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Section>
   )
 }

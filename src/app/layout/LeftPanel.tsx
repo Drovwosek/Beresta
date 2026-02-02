@@ -17,9 +17,12 @@ import {
   Pen,
   Star,
   PieChart,
+  Component,
+  Palette,
 } from 'lucide-react'
 import type { ElementType } from '@/features/elements/types'
 import { FramePresetsPanel } from '@/components/editor/FramePresetsPanel'
+import { StylesPanel } from '@/components/editor/StylesPanel'
 
 const elementIcons: Record<ElementType, React.ReactNode> = {
   rectangle: <Square size={14} />,
@@ -33,10 +36,13 @@ const elementIcons: Record<ElementType, React.ReactNode> = {
   image: <Image size={14} />,
   group: <Frame size={14} />,
   path: <Pen size={14} />,
+  component: <Component size={14} className="text-purple-600" />,
+  instance: <Component size={14} className="text-purple-400" />,
+  'component-set': <LayoutGrid size={14} className="text-purple-600" />,
 }
 
 export function LeftPanel() {
-  const [activeTab, setActiveTab] = useState<'layers' | 'presets'>('layers')
+  const [activeTab, setActiveTab] = useState<'layers' | 'presets' | 'styles'>('layers')
   const documentName = useEditorStore((s) => s.documentName)
   const setDocumentName = useEditorStore((s) => s.setDocumentName)
   const elements = useEditorStore((s) => s.elements)
@@ -77,7 +83,7 @@ export function LeftPanel() {
         <button
           onClick={() => setActiveTab('layers')}
           className={cn(
-            'flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm transition-colors',
+            'flex-1 flex items-center justify-center gap-1 px-2 py-2 text-xs transition-colors',
             activeTab === 'layers'
               ? 'bg-white text-blue-600 border-b-2 border-blue-600'
               : 'bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
@@ -89,7 +95,7 @@ export function LeftPanel() {
         <button
           onClick={() => setActiveTab('presets')}
           className={cn(
-            'flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm transition-colors',
+            'flex-1 flex items-center justify-center gap-1 px-2 py-2 text-xs transition-colors',
             activeTab === 'presets'
               ? 'bg-white text-blue-600 border-b-2 border-blue-600'
               : 'bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
@@ -98,10 +104,22 @@ export function LeftPanel() {
           <LayoutGrid className="w-4 h-4" />
           <span>Пресеты</span>
         </button>
+        <button
+          onClick={() => setActiveTab('styles')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-1 px-2 py-2 text-xs transition-colors',
+            activeTab === 'styles'
+              ? 'bg-white text-blue-600 border-b-2 border-blue-600'
+              : 'bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
+          )}
+        >
+          <Palette className="w-4 h-4" />
+          <span>Стили</span>
+        </button>
       </div>
 
       {/* Content */}
-      {activeTab === 'layers' ? (
+      {activeTab === 'layers' && (
         <div className="flex-1 overflow-y-auto">
           {rootElements.length === 0 ? (
             <div className="p-4 text-center text-sm text-neutral-400">
@@ -126,9 +144,9 @@ export function LeftPanel() {
             </div>
           )}
         </div>
-      ) : (
-        <FramePresetsPanel />
       )}
+      {activeTab === 'presets' && <FramePresetsPanel />}
+      {activeTab === 'styles' && <StylesPanel />}
     </div>
   )
 }

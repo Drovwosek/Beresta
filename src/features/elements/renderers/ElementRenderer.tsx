@@ -11,6 +11,9 @@ import { TextRenderer } from './TextRenderer'
 import { ImageRenderer } from './ImageRenderer'
 import { GroupRenderer } from './GroupRenderer'
 import { PathRenderer } from './PathRenderer'
+import { ComponentRenderer } from './ComponentRenderer'
+import { InstanceRenderer } from './InstanceRenderer'
+import { ComponentSetRenderer } from './ComponentSetRenderer'
 
 export interface ElementRendererProps {
   element: Element
@@ -30,6 +33,9 @@ const rendererMap: Record<string, React.FC<any>> = {
   image: ImageRenderer,
   group: GroupRenderer,
   path: PathRenderer,
+  component: ComponentRenderer,
+  instance: InstanceRenderer,
+  'component-set': ComponentSetRenderer,
 }
 
 export const ElementRenderer = memo(function ElementRenderer({

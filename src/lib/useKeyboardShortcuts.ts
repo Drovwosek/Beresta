@@ -8,7 +8,7 @@ const toolShortcuts: Record<string, ToolType> = {
   r: 'rectangle',
   o: 'ellipse',
   l: 'line',
-  p: 'polygon',
+  y: 'polygon',  // Changed from 'p' to 'y' since 'p' is for Present
   n: 'pen',
   b: 'bend',
   s: 'star',
@@ -35,6 +35,14 @@ export function useKeyboardShortcuts() {
   const finishPath = useEditorStore((s) => s.finishPath)
   const selectedAnchorIndex = useEditorStore((s) => s.selectedAnchorIndex)
   const deleteAnchorPoint = useEditorStore((s) => s.deleteAnchorPoint)
+  const createComponent = useEditorStore((s) => s.createComponent)
+  const elements = useEditorStore((s) => s.elements)
+  const detachInstance = useEditorStore((s) => s.detachInstance)
+  const copyStyles = useEditorStore((s) => s.copyStyles)
+  const pasteStyles = useEditorStore((s) => s.pasteStyles)
+  const togglePrototypeMode = useEditorStore((s) => s.togglePrototypeMode)
+  const startPresentation = useEditorStore((s) => s.startPresentation)
+  const presentMode = useEditorStore((s) => s.presentMode)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -96,6 +104,43 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Create Component: Ctrl+Alt+K
+      if (isCtrl && e.altKey && key === 'k') {
+        e.preventDefault()
+        createComponent()
+        return
+      }
+
+      // Detach Instance: Ctrl+Shift+K
+      if (isCtrl && e.shiftKey && key === 'k') {
+        e.preventDefault()
+        if (selectedIds.length === 1) {
+          const element = elements[selectedIds[0]]
+          if (element && element.type === 'instance') {
+            detachInstance(selectedIds[0])
+          }
+        }
+        return
+      }
+
+      // Copy Styles: Ctrl+Alt+C
+      if (isCtrl && e.altKey && key === 'c') {
+        e.preventDefault()
+        if (selectedIds.length === 1) {
+          copyStyles(selectedIds[0])
+        }
+        return
+      }
+
+      // Paste Styles: Ctrl+Alt+V
+      if (isCtrl && e.altKey && key === 'v') {
+        e.preventDefault()
+        if (selectedIds.length > 0) {
+          pasteStyles(selectedIds)
+        }
+        return
+      }
+
       // Delete: Delete anchor point or selected elements
       if (key === 'delete' || key === 'backspace') {
         e.preventDefault()
@@ -128,6 +173,21 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Present: P (without modifiers, but not in present mode)
+      if (!isCtrl && !e.altKey && !e.shiftKey && key === 'p' && !presentMode) {
+        // Check if we have frames to present
+        e.preventDefault()
+        startPresentation()
+        return
+      }
+
+      // Toggle Prototype Mode: Shift+P
+      if (!isCtrl && !e.altKey && e.shiftKey && key === 'p') {
+        e.preventDefault()
+        togglePrototypeMode()
+        return
+      }
+
       // Tool shortcuts (only without modifiers)
       if (!isCtrl && !e.altKey && !e.shiftKey) {
         const tool = toolShortcuts[key]
@@ -157,5 +217,13 @@ export function useKeyboardShortcuts() {
     finishPath,
     selectedAnchorIndex,
     deleteAnchorPoint,
+    createComponent,
+    elements,
+    detachInstance,
+    copyStyles,
+    pasteStyles,
+    togglePrototypeMode,
+    startPresentation,
+    presentMode,
   ])
 }
