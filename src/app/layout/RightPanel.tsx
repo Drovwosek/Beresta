@@ -6,7 +6,7 @@ import { GradientEditor } from '@/components/editor/GradientEditor'
 import { EffectsEditor } from '@/components/editor/EffectsEditor'
 import { AlignmentToolbar } from '@/components/editor/AlignmentToolbar'
 import { PrototypePanel } from '@/components/editor/PrototypePanel'
-import { Combine, Minus, Maximize2, X, Layers, Scan, EyeOff, Eye, Trash2, Component, Copy, Unlink, RotateCcw, Palette, Zap, Grid, Plus, LayoutGrid, AlignHorizontalJustifyStart, AlignVerticalJustifyStart, WrapText, MoveHorizontal, MoveVertical, Columns, Rows } from 'lucide-react'
+import { Combine, Minus, Maximize2, X, Layers, Scan, EyeOff, Eye, Trash2, Component, Copy, Unlink, RotateCcw, Palette, Zap, Grid, Plus, LayoutGrid, AlignHorizontalJustifyStart, AlignVerticalJustifyStart, WrapText, MoveHorizontal, MoveVertical, Columns, Rows, Italic, Underline, Strikethrough, List, ListOrdered, Pilcrow } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type RightPanelTab = 'design' | 'prototype'
@@ -459,6 +459,197 @@ function DesignPanel({ selectedElements, updateElement }: DesignPanelProps) {
                       textStyle: {
                         ...element.textStyle,
                         letterSpacing: parseFloat(e.target.value) || 0,
+                      },
+                    })
+                  }
+                  className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Font Style & Decoration */}
+            <div>
+              <label className="text-xs text-neutral-500 mb-1 block">Стиль текста</label>
+              <div className="flex gap-1">
+                <button
+                  onClick={() =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        fontStyle: element.textStyle.fontStyle === 'italic' ? 'normal' : 'italic',
+                      },
+                    })
+                  }
+                  className={`p-1.5 rounded ${
+                    element.textStyle.fontStyle === 'italic'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  }`}
+                  title="Курсив"
+                >
+                  <Italic size={14} />
+                </button>
+                <button
+                  onClick={() =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        textDecoration: element.textStyle.textDecoration === 'underline' ? 'none' : 'underline',
+                      },
+                    })
+                  }
+                  className={`p-1.5 rounded ${
+                    element.textStyle.textDecoration === 'underline'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  }`}
+                  title="Подчёркивание"
+                >
+                  <Underline size={14} />
+                </button>
+                <button
+                  onClick={() =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        textDecoration: element.textStyle.textDecoration === 'line-through' ? 'none' : 'line-through',
+                      },
+                    })
+                  }
+                  className={`p-1.5 rounded ${
+                    element.textStyle.textDecoration === 'line-through'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  }`}
+                  title="Зачёркивание"
+                >
+                  <Strikethrough size={14} />
+                </button>
+              </div>
+            </div>
+
+            {/* Text Case */}
+            <div>
+              <label className="text-xs text-neutral-500 mb-1 block">Регистр</label>
+              <div className="flex gap-1">
+                {([
+                  { value: 'none', label: 'Aa', title: 'Обычный' },
+                  { value: 'uppercase', label: 'AA', title: 'Верхний' },
+                  { value: 'lowercase', label: 'aa', title: 'Нижний' },
+                  { value: 'capitalize', label: 'Aa', title: 'Каждое слово' },
+                ] as const).map((caseOption) => (
+                  <button
+                    key={caseOption.value}
+                    onClick={() =>
+                      updateElement(element.id, {
+                        textStyle: {
+                          ...element.textStyle,
+                          textCase: caseOption.value,
+                        },
+                      })
+                    }
+                    className={`px-2 py-1 text-xs rounded ${
+                      (element.textStyle.textCase || 'none') === caseOption.value
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                    }`}
+                    title={caseOption.title}
+                  >
+                    {caseOption.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* List Type */}
+            <div>
+              <label className="text-xs text-neutral-500 mb-1 block">Список</label>
+              <div className="flex gap-1">
+                <button
+                  onClick={() =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        listType: 'none',
+                      },
+                    })
+                  }
+                  className={`px-2 py-1 text-xs rounded ${
+                    (element.textStyle.listType || 'none') === 'none'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  }`}
+                  title="Без списка"
+                >
+                  <Pilcrow size={14} />
+                </button>
+                <button
+                  onClick={() =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        listType: 'bullet',
+                      },
+                    })
+                  }
+                  className={`px-2 py-1 text-xs rounded ${
+                    (element.textStyle.listType || 'none') === 'bullet'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  }`}
+                  title="Маркированный"
+                >
+                  <List size={14} />
+                </button>
+                <button
+                  onClick={() =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        listType: 'numbered',
+                      },
+                    })
+                  }
+                  className={`px-2 py-1 text-xs rounded ${
+                    (element.textStyle.listType || 'none') === 'numbered'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  }`}
+                  title="Нумерованный"
+                >
+                  <ListOrdered size={14} />
+                </button>
+              </div>
+            </div>
+
+            {/* Paragraph Settings */}
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-xs text-neutral-500 mb-1 block">Отступ абзаца</label>
+                <input
+                  type="number"
+                  value={element.textStyle.paragraphSpacing || 0}
+                  onChange={(e) =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        paragraphSpacing: parseInt(e.target.value) || 0,
+                      },
+                    })
+                  }
+                  className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-neutral-500 mb-1 block">Красная строка</label>
+                <input
+                  type="number"
+                  value={element.textStyle.paragraphIndent || 0}
+                  onChange={(e) =>
+                    updateElement(element.id, {
+                      textStyle: {
+                        ...element.textStyle,
+                        paragraphIndent: parseInt(e.target.value) || 0,
                       },
                     })
                   }

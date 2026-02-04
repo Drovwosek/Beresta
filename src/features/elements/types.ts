@@ -178,6 +178,8 @@ export type TextVerticalAlign = 'top' | 'middle' | 'bottom'
 export type FontWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900
 export type FontStyle = 'normal' | 'italic'
 export type TextDecoration = 'none' | 'underline' | 'line-through'
+export type ListType = 'none' | 'bullet' | 'numbered'
+export type TextCase = 'none' | 'uppercase' | 'lowercase' | 'capitalize'
 
 export interface TextStyle {
   fontFamily: string
@@ -189,6 +191,12 @@ export interface TextStyle {
   textAlign: TextAlign
   verticalAlign: TextVerticalAlign
   textDecoration: TextDecoration
+  // Advanced text features
+  textCase: TextCase
+  paragraphSpacing: number  // Space between paragraphs
+  paragraphIndent: number   // First line indent
+  listType: ListType        // List formatting
+  listIndent: number        // List indentation
 }
 
 // ============================================
@@ -628,6 +636,12 @@ export const DEFAULT_TEXT_STYLE: TextStyle = {
   textAlign: 'left',
   verticalAlign: 'top',
   textDecoration: 'none',
+  // Advanced text features
+  textCase: 'none',
+  paragraphSpacing: 0,
+  paragraphIndent: 0,
+  listType: 'none',
+  listIndent: 20,
 }
 
 export const DEFAULT_CORNER_RADIUS: CornerRadius = {
