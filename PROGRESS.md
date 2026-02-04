@@ -1,7 +1,7 @@
 # Beresta: Прогресс разработки
 
-**Последнее обновление:** 2026-02-03
-**Текущая фаза:** PHASE 2-3 (Адаптивность) - ✅ ЗАВЕРШЕНА
+**Последнее обновление:** 2026-02-04
+**Текущая фаза:** MVP ЗАВЕРШЁН ✅
 
 ---
 
@@ -115,35 +115,60 @@
 
 ---
 
-## Файлы Phase 2-3 (Адаптивность)
+## Архитектура проекта
 
-### Новые файлы
-- `src/components/editor/LayoutGridOverlay.tsx` - рендеринг сеток на Canvas
-- `src/features/elements/hooks/useElementDrag.ts` - хук для drag элементов
+### Store (Zustand с Immer)
+Разделён на слайсы по доменам:
+- `slices/core.ts` - базовое состояние
+- `slices/elements.ts` - CRUD элементов
+- `slices/selection.ts` - выделение
+- `slices/alignment.ts` - выравнивание
+- `slices/canvas.ts` - zoom, pan, grid
+- `slices/frame.ts` - фреймы, drag-drop
+- `slices/path.ts` - Pen Tool
+- `slices/boolean.ts` - булевы операции
+- `slices/masks.ts` - маски
+- `slices/components.ts` - компоненты
+- `slices/variants.ts` - варианты
+- `slices/styles.ts` - сохранённые стили
+- `slices/layout.ts` - Auto Layout + Constraints
+- `slices/prototype.ts` - прототипирование
 
-### Изменённые файлы
-- `src/features/elements/types.ts` - LayoutGrid types, Constraints, defaults
-- `src/stores/index.ts` - методы для Constraints и Layout Grids
-- `src/app/layout/RightPanel.tsx` - UI для Constraints и Layout Grids
-- `src/components/editor/Canvas.tsx` - интеграция LayoutGridOverlay
+### Рендереры (оптимизированы)
+Все рендереры используют:
+- `useMemo` для вычисляемых значений
+- `useCallback` для обработчиков
+- `useElementDrag` хук для drag-drop
+- `getGlobalCompositeOperation` из `lib/blendMode.ts`
+
+### RightPanel (разделён на компоненты)
+- `RightPanel/Section.tsx` - секция панели
+- `RightPanel/PropertyInput.tsx` - ввод свойств
+- `RightPanel/BooleanToolbar.tsx` - булевы операции
+- `RightPanel/ComponentToolbar.tsx` - компоненты
+- `RightPanel/StrokeEditor.tsx` - редактор обводки
 
 ---
 
 ## История коммитов
 
+### Рефакторинг
+- `4f127d1` - Рефакторинг: оптимизация рендереров и структуры кода
+
 ### Phase 2-3: Адаптивность
-- (pending) - Добавить Constraints и Layout Grids
+- `918c32c` - Добавить Constraints и Layout Grids
 
 ### Phase 4-5: Прототипирование и Варианты
 - `74d7c01` - Добавить Phase 4-5: Прототипирование и Варианты
-- `0af814e` - Добавить Boolean Operations, Masks, SVG и улучшения
 
 ### Phase 0-1: Векторная мощь
+- `0af814e` - Добавить Boolean Operations, Masks, SVG и улучшения
 - `4019ae0` - Добавить Arc Tool (инструмент дуги)
 - `e3ee9f8` - Добавить Inner Shadow UI редактор
 - `2dc227f` - Исправить TypeScript ошибки и обновить типизацию
 - `6f15e0d` - Добавить Bend Tool для преобразования прямых segments в кривые
 - `6f7d24f` - Добавить Convert Point (corner ↔ smooth) через double-click
+- `f6f5f3b` - Добавить Add/Delete Anchor Points для Pen Tool
 
 ---
 
