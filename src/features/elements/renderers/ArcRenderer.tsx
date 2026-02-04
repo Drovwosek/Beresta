@@ -1,9 +1,10 @@
-import { useMemo } from 'react'
+import { useMemo, useCallback } from 'react'
 import { Arc } from 'react-konva'
 import type { ArcElement } from '../types'
 import { useEditorStore } from '@/stores'
 import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
 import { useElementDrag } from '../hooks/useElementDrag'
+import { getGlobalCompositeOperation } from '@/lib/blendMode'
 
 interface ArcRendererProps {
   element: ArcElement
@@ -23,40 +24,36 @@ export function ArcRenderer({ element, isSelected: _isSelected }: ArcRendererPro
   )
   const { handleDragEnd } = useElementDrag(element.id, { centerOffset })
 
-  // Get fill props
-  const fillProps = applyFillToKonva(element)
-
-  // Get stroke
+  // Memoized computed values
+  const fillProps = useMemo(() => applyFillToKonva(element), [element])
   const stroke = element.strokes[0]
+  const effectsProps = useMemo(() => applyEffectsToKonva(element.effects || []), [element.effects])
+  const globalCompositeOperation = useMemo(
+    () => getGlobalCompositeOperation(element.blendMode),
+    [element.blendMode]
+  )
 
-  // Get effects
-  const effectsProps = applyEffectsToKonva(element.effects || [])
+  const { outerRadius, innerRadius } = useMemo(() => {
+    const outer = Math.min(element.width, element.height) / 2
+    return { outerRadius: outer, innerRadius: outer * element.innerRadius }
+  }, [element.width, element.height, element.innerRadius])
 
-  // Blend mode
-  const blendModeMap: Record<string, GlobalCompositeOperation> = {
-    normal: 'source-over',
-    multiply: 'multiply',
-    screen: 'screen',
-    overlay: 'overlay',
-    darken: 'darken',
-    lighten: 'lighten',
-  }
-  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+  const handleClick = useCallback(
+    (e: any) => {
+      if (element.locked) return
+      e.cancelBubble = true
 
-  // Arc uses outerRadius and innerRadius
-  const outerRadius = Math.min(element.width, element.height) / 2
-  const innerRadius = outerRadius * element.innerRadius
+      if (e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey) {
+        toggleSelection(element.id)
+      } else {
+        select(element.id)
+      }
+    },
+    [element.locked, element.id, toggleSelection, select]
+  )
 
-  const handleClick = (e: any) => {
-    if (element.locked) return
-    e.cancelBubble = true
-
-    if (e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey) {
-      toggleSelection(element.id)
-    } else {
-      select(element.id)
-    }
-  }
+  const handleMouseEnter = useCallback(() => setHovered(element.id), [element.id, setHovered])
+  const handleMouseLeave = useCallback(() => setHovered(null), [setHovered])
 
   return (
     <Arc
@@ -77,8 +74,8 @@ export function ArcRenderer({ element, isSelected: _isSelected }: ArcRendererPro
       onClick={handleClick}
       onTap={handleClick}
       onDragEnd={handleDragEnd}
-      onMouseEnter={() => setHovered(element.id)}
-      onMouseLeave={() => setHovered(null)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       globalCompositeOperation={globalCompositeOperation}
     />
   )

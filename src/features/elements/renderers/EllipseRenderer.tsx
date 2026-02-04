@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useMemo, useCallback } from 'react'
 import { Ellipse } from 'react-konva'
 import type { EllipseElement } from '../types'
 import { useEditorStore } from '@/stores'
 import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
+import { getGlobalCompositeOperation } from '@/lib/blendMode'
 import { useElementDrag } from '../hooks/useElementDrag'
 
 interface EllipseRendererProps {
@@ -23,27 +24,16 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
   )
   const { handleDragEnd } = useElementDrag(element.id, { centerOffset })
 
-  // Get fill props
-  const fillProps = applyFillToKonva(element)
-
-  // Get stroke
+  // Memoized computed values
+  const fillProps = useMemo(() => applyFillToKonva(element), [element])
   const stroke = element.strokes[0]
+  const effectsProps = useMemo(() => applyEffectsToKonva(element.effects || []), [element.effects])
+  const globalCompositeOperation = useMemo(
+    () => getGlobalCompositeOperation(element.blendMode),
+    [element.blendMode]
+  )
 
-  // Get effects
-  const effectsProps = applyEffectsToKonva(element.effects || [])
-
-  // Blend mode
-  const blendModeMap: Record<string, GlobalCompositeOperation> = {
-    normal: 'source-over',
-    multiply: 'multiply',
-    screen: 'screen',
-    overlay: 'overlay',
-    darken: 'darken',
-    lighten: 'lighten',
-  }
-  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
-
-  const handleClick = (e: any) => {
+  const handleClick = useCallback((e: any) => {
     if (element.locked) return
     e.cancelBubble = true
 
@@ -52,7 +42,10 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
     } else {
       select(element.id)
     }
-  }
+  }, [element.locked, element.id, toggleSelection, select])
+
+  const handleMouseEnter = useCallback(() => setHovered(element.id), [element.id, setHovered])
+  const handleMouseLeave = useCallback(() => setHovered(null), [setHovered])
 
   return (
     <Ellipse
@@ -72,8 +65,8 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
       onClick={handleClick}
       onTap={handleClick}
       onDragEnd={handleDragEnd}
-      onMouseEnter={() => setHovered(element.id)}
-      onMouseLeave={() => setHovered(null)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       globalCompositeOperation={globalCompositeOperation}
     />
   )

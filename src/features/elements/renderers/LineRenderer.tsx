@@ -1,6 +1,7 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { Line } from 'react-konva'
 import { useEditorStore } from '@/stores'
+import { getGlobalCompositeOperation } from '@/lib/blendMode'
 import type { LineElement } from '../types'
 import { useElementDrag } from '../hooks/useElementDrag'
 
@@ -14,6 +15,17 @@ export function LineRenderer({ element, isSelected: _isSelected }: LineRendererP
   const select = useEditorStore((s) => s.select)
   const { handleDragEnd } = useElementDrag(element.id)
 
+  // Memoized computed values
+  const stroke = element.strokes[0]
+  const points = useMemo(
+    () => element.points.flatMap((p) => [p.x, p.y]),
+    [element.points]
+  )
+  const globalCompositeOperation = useMemo(
+    () => getGlobalCompositeOperation(element.blendMode),
+    [element.blendMode]
+  )
+
   const handleClick = useCallback(() => {
     if (currentTool === 'select' && !element.locked) {
       select(element.id)
@@ -21,23 +33,6 @@ export function LineRenderer({ element, isSelected: _isSelected }: LineRendererP
   }, [currentTool, element.locked, element.id, select])
 
   if (!element.visible) return null
-
-  // Get stroke properties
-  const stroke = element.strokes[0]
-
-  // Convert points to flat array for Konva
-  const points = element.points.flatMap((p) => [p.x, p.y])
-
-  // Blend mode
-  const blendModeMap: Record<string, GlobalCompositeOperation> = {
-    normal: 'source-over',
-    multiply: 'multiply',
-    screen: 'screen',
-    overlay: 'overlay',
-    darken: 'darken',
-    lighten: 'lighten',
-  }
-  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
 
   return (
     <Line

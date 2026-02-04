@@ -1,9 +1,10 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { Image } from 'react-konva'
 import useImage from 'use-image'
 import { useEditorStore } from '@/stores'
 import type { ImageElement } from '../types'
 import { useElementDrag } from '../hooks/useElementDrag'
+import { getGlobalCompositeOperation } from '@/lib/blendMode'
 
 interface ImageRendererProps {
   element: ImageElement
@@ -19,6 +20,12 @@ export function ImageRenderer({ element, isSelected: _isSelected }: ImageRendere
 
   // Load image using use-image hook
   const [image] = useImage(element.src)
+
+  // Memoized computed value
+  const globalCompositeOperation = useMemo(
+    () => getGlobalCompositeOperation(element.blendMode),
+    [element.blendMode]
+  )
 
   const handleClick = useCallback(
     (e: any) => {
@@ -55,18 +62,10 @@ export function ImageRenderer({ element, isSelected: _isSelected }: ImageRendere
     [element.id, updateElement]
   )
 
-  if (!element.visible) return null
+  const handleMouseEnter = useCallback(() => setHovered(element.id), [element.id, setHovered])
+  const handleMouseLeave = useCallback(() => setHovered(null), [setHovered])
 
-  // Blend mode
-  const blendModeMap: Record<string, GlobalCompositeOperation> = {
-    normal: 'source-over',
-    multiply: 'multiply',
-    screen: 'screen',
-    overlay: 'overlay',
-    darken: 'darken',
-    lighten: 'lighten',
-  }
-  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+  if (!element.visible) return null
 
   return (
     <Image
@@ -84,8 +83,8 @@ export function ImageRenderer({ element, isSelected: _isSelected }: ImageRendere
       onTap={handleClick}
       onDragEnd={handleDragEnd}
       onTransformEnd={handleTransformEnd}
-      onMouseEnter={() => setHovered(element.id)}
-      onMouseLeave={() => setHovered(null)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       listening={!element.locked}
     />
   )

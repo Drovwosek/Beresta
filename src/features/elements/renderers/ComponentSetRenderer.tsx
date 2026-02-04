@@ -1,6 +1,8 @@
+import { useMemo, useCallback } from 'react'
 import { Rect, Group, Text, Line } from 'react-konva'
 import type { ComponentSetElement } from '../types'
 import { useEditorStore } from '@/stores'
+import { getGlobalCompositeOperation } from '@/lib/blendMode'
 
 interface ComponentSetRendererProps {
   element: ComponentSetElement
@@ -14,44 +16,52 @@ export function ComponentSetRenderer({ element, isSelected: _isSelected }: Compo
   const currentTool = useEditorStore((s) => s.currentTool)
   const setHovered = useEditorStore((s) => s.setHovered)
 
-  // Blend mode
-  const blendModeMap: Record<string, GlobalCompositeOperation> = {
-    normal: 'source-over',
-    multiply: 'multiply',
-    screen: 'screen',
-    overlay: 'overlay',
-    darken: 'darken',
-    lighten: 'lighten',
-  }
-  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+  // Memoized blend mode
+  const globalCompositeOperation = useMemo(
+    () => getGlobalCompositeOperation(element.blendMode),
+    [element.blendMode]
+  )
 
-  const handleClick = (e: any) => {
-    if (element.locked) return
-    e.cancelBubble = true
+  // Memoized variant property labels
+  const propertyLabels = useMemo(
+    () =>
+      element.variantProperties
+        .map((p) => `${p.name}: ${p.values.length} values`)
+        .join(' · '),
+    [element.variantProperties]
+  )
 
-    if (e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey) {
-      toggleSelection(element.id)
-    } else {
-      select(element.id)
-    }
-  }
+  const handleClick = useCallback(
+    (e: any) => {
+      if (element.locked) return
+      e.cancelBubble = true
 
-  const handleDragEnd = (e: any) => {
-    updateElement(element.id, {
-      x: e.target.x(),
-      y: e.target.y(),
-    })
-  }
+      if (e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey) {
+        toggleSelection(element.id)
+      } else {
+        select(element.id)
+      }
+    },
+    [element.locked, element.id, toggleSelection, select]
+  )
+
+  const handleDragEnd = useCallback(
+    (e: any) => {
+      updateElement(element.id, {
+        x: e.target.x(),
+        y: e.target.y(),
+      })
+    },
+    [element.id, updateElement]
+  )
+
+  const handleMouseEnter = useCallback(() => setHovered(element.id), [element.id, setHovered])
+  const handleMouseLeave = useCallback(() => setHovered(null), [setHovered])
 
   // Four-diamond icon for component set indicator
   const iconSize = 12
   const iconX = -iconSize - 6
   const iconY = -18
-
-  // Build variant property labels
-  const propertyLabels = element.variantProperties
-    .map((p) => `${p.name}: ${p.values.length} values`)
-    .join(' · ')
 
   return (
     <Group
@@ -62,8 +72,8 @@ export function ComponentSetRenderer({ element, isSelected: _isSelected }: Compo
       onClick={handleClick}
       onTap={handleClick}
       onDragEnd={handleDragEnd}
-      onMouseEnter={() => setHovered(element.id)}
-      onMouseLeave={() => setHovered(null)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       opacity={element.opacity}
       globalCompositeOperation={globalCompositeOperation}
     >

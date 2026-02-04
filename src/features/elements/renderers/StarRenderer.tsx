@@ -6,6 +6,7 @@ import { applyFillToKonva } from '@/lib/gradients'
 import type { StarElement } from '../types'
 import { useElementDrag } from '../hooks/useElementDrag'
 
+import { getGlobalCompositeOperation } from '@/lib/blendMode'
 interface StarRendererProps {
   element: StarElement
   isSelected: boolean
@@ -37,22 +38,18 @@ export function StarRenderer({ element, isSelected: _isSelected }: StarRendererP
   )
 
   // Convert points to flat array for Konva
-  const points = starPoints.flatMap((p) => [p.x, p.y])
+  const points = useMemo(
+    () => starPoints.flatMap((p) => [p.x, p.y]),
+    [starPoints]
+  )
 
-  // Get fill props and stroke
-  const fillProps = applyFillToKonva(element)
+  // Memoized fill props and stroke
+  const fillProps = useMemo(() => applyFillToKonva(element), [element])
   const stroke = element.strokes[0]
-
-  // Blend mode
-  const blendModeMap: Record<string, GlobalCompositeOperation> = {
-    normal: 'source-over',
-    multiply: 'multiply',
-    screen: 'screen',
-    overlay: 'overlay',
-    darken: 'darken',
-    lighten: 'lighten',
-  }
-  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+  const globalCompositeOperation = useMemo(
+    () => getGlobalCompositeOperation(element.blendMode),
+    [element.blendMode]
+  )
 
   return (
     <Line

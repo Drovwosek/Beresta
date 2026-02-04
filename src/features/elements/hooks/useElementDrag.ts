@@ -12,6 +12,11 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
   const moveToFrame = useEditorStore((s) => s.moveToFrame)
   const elements = useEditorStore((s) => s.elements)
 
+  // Extract primitive values to avoid dependency issues
+  const offsetX = options.centerOffset?.x ?? 0
+  const offsetY = options.centerOffset?.y ?? 0
+  const hasOffset = !!options.centerOffset
+
   const handleDragEnd = useCallback(
     (e: any) => {
       const element = elements[elementId]
@@ -21,9 +26,9 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
       let newY = e.target.y()
 
       // Apply offset for center-positioned elements (like Ellipse)
-      if (options.centerOffset) {
-        newX -= options.centerOffset.x
-        newY -= options.centerOffset.y
+      if (hasOffset) {
+        newX -= offsetX
+        newY -= offsetY
       }
 
       // Calculate absolute position for frame detection
@@ -46,18 +51,18 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
       // Exclude the element itself and its current parent from detection
       const frameId = findFrameAtPoint(centerX, centerY, elementId)
 
+      // Always update position first
+      updateElement(elementId, {
+        x: newX,
+        y: newY,
+      })
+
       // If dropped on a different frame (or removed from frame), move it
       if (frameId !== element.parentId) {
         moveToFrame(elementId, frameId)
-      } else {
-        // Just update position
-        updateElement(elementId, {
-          x: newX,
-          y: newY,
-        })
       }
     },
-    [elementId, elements, findFrameAtPoint, moveToFrame, updateElement, options.centerOffset]
+    [elementId, elements, findFrameAtPoint, moveToFrame, updateElement, hasOffset, offsetX, offsetY]
   )
 
   return { handleDragEnd }

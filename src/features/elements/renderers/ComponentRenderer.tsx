@@ -1,7 +1,9 @@
+import { useMemo, useCallback } from 'react'
 import { Rect, Group, Text, Line } from 'react-konva'
 import type { ComponentElement } from '../types'
 import { useEditorStore } from '@/stores'
 import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
+import { getGlobalCompositeOperation } from '@/lib/blendMode'
 
 interface ComponentRendererProps {
   element: ComponentElement
@@ -15,53 +17,54 @@ export function ComponentRenderer({ element, isSelected: _isSelected }: Componen
   const currentTool = useEditorStore((s) => s.currentTool)
   const setHovered = useEditorStore((s) => s.setHovered)
 
-  // Get fill props
-  const fillProps = applyFillToKonva(element)
-
-  // Get stroke
+  // Memoized computed values
+  const fillProps = useMemo(() => applyFillToKonva(element), [element])
   const stroke = element.strokes[0]
+  const effectsProps = useMemo(() => applyEffectsToKonva(element.effects || []), [element.effects])
+  const globalCompositeOperation = useMemo(
+    () => getGlobalCompositeOperation(element.blendMode),
+    [element.blendMode]
+  )
 
-  // Get effects
-  const effectsProps = applyEffectsToKonva(element.effects || [])
+  const cornerRadius = useMemo(
+    () =>
+      element.cornerRadius?.uniform
+        ? element.cornerRadius.topLeft
+        : [
+            element.cornerRadius?.topLeft || 0,
+            element.cornerRadius?.topRight || 0,
+            element.cornerRadius?.bottomRight || 0,
+            element.cornerRadius?.bottomLeft || 0,
+          ],
+    [element.cornerRadius]
+  )
 
-  // Blend mode
-  const blendModeMap: Record<string, GlobalCompositeOperation> = {
-    normal: 'source-over',
-    multiply: 'multiply',
-    screen: 'screen',
-    overlay: 'overlay',
-    darken: 'darken',
-    lighten: 'lighten',
-  }
-  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
+  const handleClick = useCallback(
+    (e: any) => {
+      if (element.locked) return
+      e.cancelBubble = true
 
-  // Corner radius
-  const cornerRadius = element.cornerRadius?.uniform
-    ? element.cornerRadius.topLeft
-    : [
-        element.cornerRadius?.topLeft || 0,
-        element.cornerRadius?.topRight || 0,
-        element.cornerRadius?.bottomRight || 0,
-        element.cornerRadius?.bottomLeft || 0,
-      ]
+      if (e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey) {
+        toggleSelection(element.id)
+      } else {
+        select(element.id)
+      }
+    },
+    [element.locked, element.id, toggleSelection, select]
+  )
 
-  const handleClick = (e: any) => {
-    if (element.locked) return
-    e.cancelBubble = true
+  const handleDragEnd = useCallback(
+    (e: any) => {
+      updateElement(element.id, {
+        x: e.target.x(),
+        y: e.target.y(),
+      })
+    },
+    [element.id, updateElement]
+  )
 
-    if (e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey) {
-      toggleSelection(element.id)
-    } else {
-      select(element.id)
-    }
-  }
-
-  const handleDragEnd = (e: any) => {
-    updateElement(element.id, {
-      x: e.target.x(),
-      y: e.target.y(),
-    })
-  }
+  const handleMouseEnter = useCallback(() => setHovered(element.id), [element.id, setHovered])
+  const handleMouseLeave = useCallback(() => setHovered(null), [setHovered])
 
   // Diamond icon for component indicator
   const diamondSize = 8
@@ -77,8 +80,8 @@ export function ComponentRenderer({ element, isSelected: _isSelected }: Componen
       onClick={handleClick}
       onTap={handleClick}
       onDragEnd={handleDragEnd}
-      onMouseEnter={() => setHovered(element.id)}
-      onMouseLeave={() => setHovered(null)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       clipFunc={
         element.clipContent
           ? (ctx) => {

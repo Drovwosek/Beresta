@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Text } from 'react-konva'
 import { useEditorStore } from '@/stores'
 import { applyFillToKonva } from '@/lib/gradients'
 import type { TextElement } from '../types'
 import { useElementDrag } from '../hooks/useElementDrag'
+import { getGlobalCompositeOperation } from '@/lib/blendMode'
 
 interface TextRendererProps {
   element: TextElement
@@ -15,6 +16,13 @@ export function TextRenderer({ element, isSelected }: TextRendererProps) {
   const select = useEditorStore((s) => s.select)
   const [isEditing, setIsEditing] = useState(false)
   const { handleDragEnd } = useElementDrag(element.id)
+
+  // Memoized computed values
+  const fillProps = useMemo(() => applyFillToKonva(element), [element])
+  const globalCompositeOperation = useMemo(
+    () => getGlobalCompositeOperation(element.blendMode),
+    [element.blendMode]
+  )
 
   const handleClick = useCallback(() => {
     if (currentTool === 'select' && !element.locked) {
@@ -31,18 +39,6 @@ export function TextRenderer({ element, isSelected }: TextRendererProps) {
   if (!element.visible) return null
 
   const { textStyle } = element
-  const fillProps = applyFillToKonva(element)
-
-  // Blend mode
-  const blendModeMap: Record<string, GlobalCompositeOperation> = {
-    normal: 'source-over',
-    multiply: 'multiply',
-    screen: 'screen',
-    overlay: 'overlay',
-    darken: 'darken',
-    lighten: 'lighten',
-  }
-  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
 
   return (
     <>

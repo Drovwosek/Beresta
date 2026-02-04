@@ -1,8 +1,10 @@
+import { useCallback, useMemo } from 'react'
 import { Rect, Group } from 'react-konva'
 import useImage from 'use-image'
 import type { RectangleElement, Element, ImageFill } from '../types'
 import { useEditorStore } from '@/stores'
 import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
+import { getGlobalCompositeOperation } from '@/lib/blendMode'
 import { useElementDrag } from '../hooks/useElementDrag'
 
 interface RectangleRendererProps {
@@ -18,32 +20,65 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
   const setHovered = useEditorStore((s) => s.setHovered)
   const { handleDragEnd } = useElementDrag(element.id)
 
-  // Get stroke
+  // Memoized values
   const stroke = element.strokes[0]
-
-  // Get effects
-  const effectsProps = applyEffectsToKonva(element.effects || [])
-
-  // Blend mode
-  const blendModeMap: Record<string, GlobalCompositeOperation> = {
-    normal: 'source-over',
-    multiply: 'multiply',
-    screen: 'screen',
-    overlay: 'overlay',
-    darken: 'darken',
-    lighten: 'lighten',
-  }
-  const globalCompositeOperation = blendModeMap[element.blendMode] || 'source-over'
-
-  // Multiple fills support
+  const effectsProps = useMemo(() => applyEffectsToKonva(element.effects || []), [element.effects])
+  const globalCompositeOperation = useMemo(() => getGlobalCompositeOperation(element.blendMode), [element.blendMode])
   const hasMultipleFills = element.fills.length > 1
 
-  // Check for image fill
+  // Image fill
   const imageFill = element.fills.find((f) => f.type === 'image') as ImageFill | undefined
   const [image] = useImage(imageFill?.src || '')
 
-  // Get image fill props
-  const getImageFillProps = (fill: ImageFill, img: HTMLImageElement | undefined) => {
+  // Corner radius
+  const cornerRadius = useMemo(() => {
+    return element.cornerRadius?.uniform
+      ? element.cornerRadius.topLeft
+      : [
+          element.cornerRadius?.topLeft || 0,
+          element.cornerRadius?.topRight || 0,
+          element.cornerRadius?.bottomRight || 0,
+          element.cornerRadius?.bottomLeft || 0,
+        ]
+  }, [element.cornerRadius])
+
+  // Single fill props
+  const fillProps = useMemo(() => applyFillToKonva(element), [element.fills])
+
+  // Memoized callbacks
+  const handleClick = useCallback((e: any) => {
+    if (element.locked) return
+    e.cancelBubble = true
+
+    if (e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey) {
+      toggleSelection(element.id)
+    } else {
+      select(element.id)
+    }
+  }, [element.locked, element.id, toggleSelection, select])
+
+  const handleTransformEnd = useCallback((e: any) => {
+    const node = e.target
+    const scaleX = node.scaleX()
+    const scaleY = node.scaleY()
+
+    node.scaleX(1)
+    node.scaleY(1)
+
+    updateElement(element.id, {
+      x: node.x(),
+      y: node.y(),
+      width: Math.max(5, node.width() * scaleX),
+      height: Math.max(5, node.height() * scaleY),
+      rotation: node.rotation(),
+    })
+  }, [element.id, updateElement])
+
+  const handleMouseEnter = useCallback(() => setHovered(element.id), [element.id, setHovered])
+  const handleMouseLeave = useCallback(() => setHovered(null), [setHovered])
+
+  // Image fill props helper
+  const getImageFillProps = useCallback((fill: ImageFill, img: HTMLImageElement | undefined) => {
     if (!img) return {}
 
     const { width, height } = element
@@ -52,7 +87,6 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
 
     switch (fill.mode) {
       case 'fill': {
-        // Scale to fill the entire shape
         const scaleX = width / imgWidth
         const scaleY = height / imgHeight
         return {
@@ -63,7 +97,6 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
         }
       }
       case 'fit': {
-        // Scale to fit while maintaining aspect ratio
         const scale = Math.min(width / imgWidth, height / imgHeight)
         const offsetX = (width - imgWidth * scale) / 2
         const offsetY = (height - imgHeight * scale) / 2
@@ -77,7 +110,6 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
         }
       }
       case 'crop': {
-        // Scale to cover while maintaining aspect ratio (may crop)
         const scale = Math.max(width / imgWidth, height / imgHeight)
         const offsetX = (width - imgWidth * scale) / 2
         const offsetY = (height - imgHeight * scale) / 2
@@ -91,7 +123,6 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
         }
       }
       case 'tile': {
-        // Tile the image at its original size
         return {
           fillPatternImage: img,
           fillPatternRepeat: 'repeat',
@@ -100,46 +131,9 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
       default:
         return {}
     }
-  }
+  }, [element.width, element.height])
 
-  // Corner radius (use uniform value for now)
-  const cornerRadius = element.cornerRadius?.uniform
-    ? element.cornerRadius.topLeft
-    : [
-        element.cornerRadius?.topLeft || 0,
-        element.cornerRadius?.topRight || 0,
-        element.cornerRadius?.bottomRight || 0,
-        element.cornerRadius?.bottomLeft || 0,
-      ]
-
-  const handleClick = (e: any) => {
-    if (element.locked) return
-    e.cancelBubble = true
-
-    if (e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey) {
-      toggleSelection(element.id)
-    } else {
-      select(element.id)
-    }
-  }
-
-  const handleTransformEnd = (e: any) => {
-    const node = e.target
-    const scaleX = node.scaleX()
-    const scaleY = node.scaleY()
-
-    // Reset scale and apply to dimensions
-    node.scaleX(1)
-    node.scaleY(1)
-
-    updateElement(element.id, {
-      x: node.x(),
-      y: node.y(),
-      width: Math.max(5, node.width() * scaleX),
-      height: Math.max(5, node.height() * scaleY),
-      rotation: node.rotation(),
-    })
-  }
+  const isDraggable = currentTool === 'select' && !element.locked
 
   // Render multiple fills
   if (hasMultipleFills) {
@@ -148,18 +142,19 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
         x={element.x}
         y={element.y}
         rotation={element.rotation}
-        draggable={currentTool === 'select' && !element.locked}
+        draggable={isDraggable}
         onClick={handleClick}
         onTap={handleClick}
         onDragEnd={handleDragEnd}
         onTransformEnd={handleTransformEnd}
-        onMouseEnter={() => setHovered(element.id)}
-        onMouseLeave={() => setHovered(null)}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
         globalCompositeOperation={globalCompositeOperation}
       >
         {element.fills.map((fill, index) => {
+          const isLast = index === element.fills.length - 1
+
           if (fill.type === 'image') {
-            // Image fill
             const imgFillProps = getImageFillProps(fill, image)
             return (
               <Rect
@@ -168,10 +163,10 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
                 height={element.height}
                 {...imgFillProps}
                 opacity={fill.opacity}
-                stroke={index === element.fills.length - 1 ? stroke?.color : undefined}
-                strokeWidth={index === element.fills.length - 1 ? stroke?.width || 0 : 0}
-                dash={index === element.fills.length - 1 ? stroke?.dash : undefined}
-                {...(index === element.fills.length - 1 ? effectsProps : {})}
+                stroke={isLast ? stroke?.color : undefined}
+                strokeWidth={isLast ? stroke?.width || 0 : 0}
+                dash={isLast ? stroke?.dash : undefined}
+                {...(isLast ? effectsProps : {})}
                 cornerRadius={cornerRadius}
                 listening={false}
               />
@@ -179,17 +174,17 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
           }
 
           const tempElement: Element = { ...element, fills: [fill] }
-          const fillProps = applyFillToKonva(tempElement)
+          const tempFillProps = applyFillToKonva(tempElement)
           return (
             <Rect
               key={index}
               width={element.width}
               height={element.height}
-              {...fillProps}
-              stroke={index === element.fills.length - 1 ? stroke?.color : undefined}
-              strokeWidth={index === element.fills.length - 1 ? stroke?.width || 0 : 0}
-              dash={index === element.fills.length - 1 ? stroke?.dash : undefined}
-              {...(index === element.fills.length - 1 ? effectsProps : {})}
+              {...tempFillProps}
+              stroke={isLast ? stroke?.color : undefined}
+              strokeWidth={isLast ? stroke?.width || 0 : 0}
+              dash={isLast ? stroke?.dash : undefined}
+              {...(isLast ? effectsProps : {})}
               cornerRadius={cornerRadius}
               listening={false}
             />
@@ -217,21 +212,19 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
         dash={stroke?.dash}
         {...effectsProps}
         cornerRadius={cornerRadius}
-        draggable={currentTool === 'select' && !element.locked}
+        draggable={isDraggable}
         onClick={handleClick}
         onTap={handleClick}
         onDragEnd={handleDragEnd}
         onTransformEnd={handleTransformEnd}
-        onMouseEnter={() => setHovered(element.id)}
-        onMouseLeave={() => setHovered(null)}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
         globalCompositeOperation={globalCompositeOperation}
       />
     )
   }
 
   // Single fill
-  const fillProps = applyFillToKonva(element)
-
   return (
     <Rect
       id={element.id}
@@ -246,13 +239,13 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
       dash={stroke?.dash}
       {...effectsProps}
       cornerRadius={cornerRadius}
-      draggable={currentTool === 'select' && !element.locked}
+      draggable={isDraggable}
       onClick={handleClick}
       onTap={handleClick}
       onDragEnd={handleDragEnd}
       onTransformEnd={handleTransformEnd}
-      onMouseEnter={() => setHovered(element.id)}
-      onMouseLeave={() => setHovered(null)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       globalCompositeOperation={globalCompositeOperation}
     />
   )
