@@ -1,4 +1,4 @@
-import type { Element, LinearGradientFill, RadialGradientFill, ImageFill, Effect } from '@/features/elements/types'
+import type { Element, LinearGradientFill, RadialGradientFill, ImageFill, PatternFill, Effect } from '@/features/elements/types'
 
 /**
  * Apply fill to Konva shape
@@ -38,6 +38,11 @@ export function applyFillToKonva(element: Element): Record<string, any> {
       fillEnabled: false,  // Image fills handled by ImageFillRenderer wrapper
       _imageFill: fill,    // Pass the fill data for renderer to use
     }
+  }
+
+  // Pattern fill
+  if (fill.type === 'pattern') {
+    return applyPatternFill(element, fill)
   }
 
   return { fillEnabled: false }
@@ -120,6 +125,175 @@ function applyRadialGradient(element: Element, fill: RadialGradientFill): Record
     fillRadialGradientEndRadius: radius,
     fillRadialGradientColorStops: colorStops,
     opacity: element.opacity * fill.opacity,
+  }
+}
+
+/**
+ * Apply pattern fill to Konva shape
+ * Creates a canvas pattern and returns Konva fill props
+ */
+function applyPatternFill(element: Element, fill: PatternFill): Record<string, any> {
+  const patternCanvas = createPatternCanvas(fill)
+
+  if (!patternCanvas) {
+    return { fillEnabled: false }
+  }
+
+  return {
+    fillEnabled: true,
+    fillPatternImage: patternCanvas,
+    fillPatternRepeat: 'repeat',
+    fillPatternScaleX: fill.scale,
+    fillPatternScaleY: fill.scale,
+    fillPatternRotation: fill.rotation,
+    opacity: element.opacity * fill.opacity,
+  }
+}
+
+/**
+ * Create a canvas element with the pattern drawn on it
+ */
+function createPatternCanvas(fill: PatternFill): HTMLCanvasElement | null {
+  const { patternType, foregroundColor, backgroundColor, spacing } = fill
+  const size = Math.max(spacing * 2, 10)
+
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')
+
+  if (!ctx) return null
+
+  // Fill background
+  ctx.fillStyle = backgroundColor
+  ctx.fillRect(0, 0, size, size)
+
+  // Draw pattern
+  ctx.strokeStyle = foregroundColor
+  ctx.fillStyle = foregroundColor
+  ctx.lineWidth = Math.max(1, spacing / 10)
+
+  switch (patternType) {
+    case 'stripes-horizontal':
+      drawHorizontalStripes(ctx, size, spacing)
+      break
+    case 'stripes-vertical':
+      drawVerticalStripes(ctx, size, spacing)
+      break
+    case 'stripes-diagonal':
+      drawDiagonalStripes(ctx, size, spacing)
+      break
+    case 'dots':
+      drawDots(ctx, size, spacing)
+      break
+    case 'grid':
+      drawGrid(ctx, size, spacing)
+      break
+    case 'checkerboard':
+      drawCheckerboard(ctx, size, spacing, foregroundColor)
+      break
+    case 'crosshatch':
+      drawCrosshatch(ctx, size, spacing)
+      break
+    default:
+      break
+  }
+
+  return canvas
+}
+
+function drawHorizontalStripes(ctx: CanvasRenderingContext2D, size: number, spacing: number) {
+  const lineWidth = Math.max(1, spacing / 4)
+  ctx.lineWidth = lineWidth
+  for (let y = spacing / 2; y < size; y += spacing) {
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(size, y)
+    ctx.stroke()
+  }
+}
+
+function drawVerticalStripes(ctx: CanvasRenderingContext2D, size: number, spacing: number) {
+  const lineWidth = Math.max(1, spacing / 4)
+  ctx.lineWidth = lineWidth
+  for (let x = spacing / 2; x < size; x += spacing) {
+    ctx.beginPath()
+    ctx.moveTo(x, 0)
+    ctx.lineTo(x, size)
+    ctx.stroke()
+  }
+}
+
+function drawDiagonalStripes(ctx: CanvasRenderingContext2D, size: number, spacing: number) {
+  const lineWidth = Math.max(1, spacing / 4)
+  ctx.lineWidth = lineWidth
+  // Draw diagonal lines from bottom-left to top-right
+  for (let i = -size; i < size * 2; i += spacing) {
+    ctx.beginPath()
+    ctx.moveTo(i, size)
+    ctx.lineTo(i + size, 0)
+    ctx.stroke()
+  }
+}
+
+function drawDots(ctx: CanvasRenderingContext2D, size: number, spacing: number) {
+  const radius = Math.max(1, spacing / 6)
+  const halfSpacing = spacing / 2
+  for (let x = halfSpacing; x < size; x += spacing) {
+    for (let y = halfSpacing; y < size; y += spacing) {
+      ctx.beginPath()
+      ctx.arc(x, y, radius, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+}
+
+function drawGrid(ctx: CanvasRenderingContext2D, size: number, spacing: number) {
+  const lineWidth = Math.max(0.5, spacing / 10)
+  ctx.lineWidth = lineWidth
+  // Vertical lines
+  for (let x = spacing / 2; x < size; x += spacing) {
+    ctx.beginPath()
+    ctx.moveTo(x, 0)
+    ctx.lineTo(x, size)
+    ctx.stroke()
+  }
+  // Horizontal lines
+  for (let y = spacing / 2; y < size; y += spacing) {
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(size, y)
+    ctx.stroke()
+  }
+}
+
+function drawCheckerboard(ctx: CanvasRenderingContext2D, size: number, spacing: number, foreground: string) {
+  const cellSize = spacing
+  ctx.fillStyle = foreground
+  for (let x = 0; x < size; x += cellSize * 2) {
+    for (let y = 0; y < size; y += cellSize * 2) {
+      ctx.fillRect(x, y, cellSize, cellSize)
+      ctx.fillRect(x + cellSize, y + cellSize, cellSize, cellSize)
+    }
+  }
+}
+
+function drawCrosshatch(ctx: CanvasRenderingContext2D, size: number, spacing: number) {
+  const lineWidth = Math.max(0.5, spacing / 8)
+  ctx.lineWidth = lineWidth
+  // Diagonal lines in one direction
+  for (let i = -size; i < size * 2; i += spacing) {
+    ctx.beginPath()
+    ctx.moveTo(i, size)
+    ctx.lineTo(i + size, 0)
+    ctx.stroke()
+  }
+  // Diagonal lines in the other direction
+  for (let i = -size; i < size * 2; i += spacing) {
+    ctx.beginPath()
+    ctx.moveTo(i, 0)
+    ctx.lineTo(i + size, size)
+    ctx.stroke()
   }
 }
 

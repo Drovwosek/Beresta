@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
-import type { Fill, GradientStop, ImageFill, ImageFillMode } from '@/features/elements/types'
+import type { Fill, GradientStop, ImageFill, ImageFillMode, PatternFill, PatternType } from '@/features/elements/types'
 import { createDefaultGradientStops } from '@/lib/gradients'
+import { DEFAULT_PATTERN_FILL } from '@/features/elements/types'
 import { Plus, Trash2, Image as ImageIcon } from 'lucide-react'
 
 interface GradientEditorProps {
@@ -8,7 +9,7 @@ interface GradientEditorProps {
   onChange: (fills: Fill[]) => void
 }
 
-type FillTypeOption = 'solid' | 'linear-gradient' | 'radial-gradient' | 'image'
+type FillTypeOption = 'solid' | 'linear-gradient' | 'radial-gradient' | 'image' | 'pattern'
 
 export function GradientEditor({ fills, onChange }: GradientEditorProps) {
   const [selectedFillIndex, setSelectedFillIndex] = useState(0)
@@ -67,6 +68,8 @@ export function GradientEditor({ fills, onChange }: GradientEditorProps) {
         stops: createDefaultGradientStops(),
         opacity: 1,
       }
+    } else if (newType === 'pattern') {
+      newFill = { ...DEFAULT_PATTERN_FILL }
     } else {
       // image
       newFill = {
@@ -128,7 +131,9 @@ export function GradientEditor({ fills, onChange }: GradientEditorProps) {
                     ? 'Линейный градиент'
                     : f.type === 'radial-gradient'
                       ? 'Радиальный градиент'
-                      : 'Изображение'}
+                      : f.type === 'pattern'
+                        ? 'Паттерн'
+                        : 'Изображение'}
               </span>
               {fills.length > 1 && (
                 <button
@@ -338,6 +343,24 @@ export function GradientEditor({ fills, onChange }: GradientEditorProps) {
     )
   }
 
+  // Pattern fill
+  if (fill?.type === 'pattern') {
+    const patternFill = fill as PatternFill
+
+    return (
+      <div className="space-y-3">
+        {fillsListUI}
+
+        <FillTypeSelect value={fillType} onChange={handleTypeChange} />
+
+        <PatternFillEditor
+          fill={patternFill}
+          onChange={(newFill) => updateFillAtIndex(selectedFillIndex, newFill)}
+        />
+      </div>
+    )
+  }
+
   return null
 }
 
@@ -438,6 +461,7 @@ function FillTypeSelect({ value, onChange }: FillTypeSelectProps) {
       <option value="solid">Сплошная</option>
       <option value="linear-gradient">Линейный градиент</option>
       <option value="radial-gradient">Радиальный градиент</option>
+      <option value="pattern">Паттерн</option>
       <option value="image">Изображение</option>
     </select>
   )
@@ -552,4 +576,189 @@ function ImageFillEditor({ fill, onChange }: ImageFillEditorProps) {
       </div>
     </div>
   )
+}
+
+interface PatternFillEditorProps {
+  fill: PatternFill
+  onChange: (fill: PatternFill) => void
+}
+
+const PATTERN_OPTIONS: { value: PatternType; label: string }[] = [
+  { value: 'stripes-horizontal', label: 'Горизонтальные полосы' },
+  { value: 'stripes-vertical', label: 'Вертикальные полосы' },
+  { value: 'stripes-diagonal', label: 'Диагональные полосы' },
+  { value: 'dots', label: 'Точки' },
+  { value: 'grid', label: 'Сетка' },
+  { value: 'checkerboard', label: 'Шахматная доска' },
+  { value: 'crosshatch', label: 'Перекрёстная штриховка' },
+]
+
+function PatternFillEditor({ fill, onChange }: PatternFillEditorProps) {
+  return (
+    <div className="space-y-3">
+      {/* Pattern Type */}
+      <div>
+        <label className="text-xs text-neutral-500 mb-1 block">Тип паттерна</label>
+        <select
+          value={fill.patternType}
+          onChange={(e) => onChange({ ...fill, patternType: e.target.value as PatternType })}
+          className="w-full px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+        >
+          {PATTERN_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Colors */}
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="text-xs text-neutral-500 mb-1 block">Передний план</label>
+          <div className="flex items-center gap-1">
+            <input
+              type="color"
+              value={fill.foregroundColor}
+              onChange={(e) => onChange({ ...fill, foregroundColor: e.target.value })}
+              className="w-6 h-6 rounded border border-neutral-200 cursor-pointer"
+            />
+            <input
+              type="text"
+              value={fill.foregroundColor.toUpperCase()}
+              onChange={(e) => onChange({ ...fill, foregroundColor: e.target.value })}
+              className="flex-1 px-1 py-0.5 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+        </div>
+        <div>
+          <label className="text-xs text-neutral-500 mb-1 block">Фон</label>
+          <div className="flex items-center gap-1">
+            <input
+              type="color"
+              value={fill.backgroundColor}
+              onChange={(e) => onChange({ ...fill, backgroundColor: e.target.value })}
+              className="w-6 h-6 rounded border border-neutral-200 cursor-pointer"
+            />
+            <input
+              type="text"
+              value={fill.backgroundColor.toUpperCase()}
+              onChange={(e) => onChange({ ...fill, backgroundColor: e.target.value })}
+              className="flex-1 px-1 py-0.5 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Spacing */}
+      <div>
+        <label className="text-xs text-neutral-500 mb-1 block">Расстояние</label>
+        <div className="flex items-center gap-2">
+          <input
+            type="range"
+            min="5"
+            max="50"
+            value={fill.spacing}
+            onChange={(e) => onChange({ ...fill, spacing: parseInt(e.target.value) })}
+            className="flex-1"
+          />
+          <span className="text-sm text-neutral-600 w-12 text-right">
+            {fill.spacing}px
+          </span>
+        </div>
+      </div>
+
+      {/* Scale */}
+      <div>
+        <label className="text-xs text-neutral-500 mb-1 block">Масштаб</label>
+        <div className="flex items-center gap-2">
+          <input
+            type="range"
+            min="50"
+            max="200"
+            value={fill.scale * 100}
+            onChange={(e) => onChange({ ...fill, scale: parseInt(e.target.value) / 100 })}
+            className="flex-1"
+          />
+          <span className="text-sm text-neutral-600 w-12 text-right">
+            {Math.round(fill.scale * 100)}%
+          </span>
+        </div>
+      </div>
+
+      {/* Rotation */}
+      <div>
+        <label className="text-xs text-neutral-500 mb-1 block">Поворот</label>
+        <div className="flex items-center gap-2">
+          <input
+            type="range"
+            min="0"
+            max="360"
+            value={fill.rotation}
+            onChange={(e) => onChange({ ...fill, rotation: parseInt(e.target.value) })}
+            className="flex-1"
+          />
+          <span className="text-sm text-neutral-600 w-12 text-right">
+            {fill.rotation}°
+          </span>
+        </div>
+      </div>
+
+      {/* Opacity */}
+      <div>
+        <label className="text-xs text-neutral-500 mb-1 block">Прозрачность</label>
+        <div className="flex items-center gap-2">
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={fill.opacity * 100}
+            onChange={(e) => onChange({ ...fill, opacity: parseInt(e.target.value) / 100 })}
+            className="flex-1"
+          />
+          <span className="text-sm text-neutral-600 w-12 text-right">
+            {Math.round(fill.opacity * 100)}%
+          </span>
+        </div>
+      </div>
+
+      {/* Pattern Preview */}
+      <div>
+        <label className="text-xs text-neutral-500 mb-1 block">Предпросмотр</label>
+        <div
+          className="w-full h-16 rounded border border-neutral-200"
+          style={{
+            background: createPatternPreview(fill),
+          }}
+        />
+      </div>
+    </div>
+  )
+}
+
+function createPatternPreview(fill: PatternFill): string {
+  const { patternType, foregroundColor, backgroundColor, spacing } = fill
+  const encodedFg = encodeURIComponent(foregroundColor)
+  const encodedBg = encodeURIComponent(backgroundColor)
+
+  // Create simple SVG patterns for preview
+  switch (patternType) {
+    case 'stripes-horizontal':
+      return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${spacing}' height='${spacing}'%3E%3Crect fill='${encodedBg}' width='${spacing}' height='${spacing}'/%3E%3Cline x1='0' y1='${spacing / 2}' x2='${spacing}' y2='${spacing / 2}' stroke='${encodedFg}' stroke-width='${Math.max(1, spacing / 4)}'/%3E%3C/svg%3E")`
+    case 'stripes-vertical':
+      return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${spacing}' height='${spacing}'%3E%3Crect fill='${encodedBg}' width='${spacing}' height='${spacing}'/%3E%3Cline x1='${spacing / 2}' y1='0' x2='${spacing / 2}' y2='${spacing}' stroke='${encodedFg}' stroke-width='${Math.max(1, spacing / 4)}'/%3E%3C/svg%3E")`
+    case 'stripes-diagonal':
+      return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${spacing}' height='${spacing}'%3E%3Crect fill='${encodedBg}' width='${spacing}' height='${spacing}'/%3E%3Cline x1='0' y1='${spacing}' x2='${spacing}' y2='0' stroke='${encodedFg}' stroke-width='${Math.max(1, spacing / 4)}'/%3E%3C/svg%3E")`
+    case 'dots':
+      return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${spacing}' height='${spacing}'%3E%3Crect fill='${encodedBg}' width='${spacing}' height='${spacing}'/%3E%3Ccircle cx='${spacing / 2}' cy='${spacing / 2}' r='${Math.max(1, spacing / 6)}' fill='${encodedFg}'/%3E%3C/svg%3E")`
+    case 'grid':
+      return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${spacing}' height='${spacing}'%3E%3Crect fill='${encodedBg}' width='${spacing}' height='${spacing}'/%3E%3Cpath d='M ${spacing} 0 L 0 0 0 ${spacing}' fill='none' stroke='${encodedFg}' stroke-width='${Math.max(0.5, spacing / 10)}'/%3E%3C/svg%3E")`
+    case 'checkerboard':
+      const half = spacing / 2
+      return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${spacing}' height='${spacing}'%3E%3Crect fill='${encodedBg}' width='${spacing}' height='${spacing}'/%3E%3Crect fill='${encodedFg}' width='${half}' height='${half}'/%3E%3Crect fill='${encodedFg}' x='${half}' y='${half}' width='${half}' height='${half}'/%3E%3C/svg%3E")`
+    case 'crosshatch':
+      return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${spacing}' height='${spacing}'%3E%3Crect fill='${encodedBg}' width='${spacing}' height='${spacing}'/%3E%3Cpath d='M 0 0 L ${spacing} ${spacing} M ${spacing} 0 L 0 ${spacing}' stroke='${encodedFg}' stroke-width='${Math.max(0.5, spacing / 8)}'/%3E%3C/svg%3E")`
+    default:
+      return backgroundColor
+  }
 }

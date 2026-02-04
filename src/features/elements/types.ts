@@ -51,9 +51,20 @@ export interface Bounds {
 // FILL TYPES
 // ============================================
 
-export type FillType = 'solid' | 'linear-gradient' | 'radial-gradient' | 'image'
+export type FillType = 'solid' | 'linear-gradient' | 'radial-gradient' | 'image' | 'pattern'
 
 export type ImageFillMode = 'fill' | 'fit' | 'crop' | 'tile'
+
+// Built-in pattern types
+export type PatternType =
+  | 'stripes-horizontal'
+  | 'stripes-vertical'
+  | 'stripes-diagonal'
+  | 'dots'
+  | 'grid'
+  | 'checkerboard'
+  | 'crosshatch'
+  | 'custom'
 
 export interface SolidFill {
   type: 'solid'
@@ -94,7 +105,20 @@ export interface ImageFill {
   offsetY?: number
 }
 
-export type Fill = SolidFill | LinearGradientFill | RadialGradientFill | ImageFill
+export interface PatternFill {
+  type: 'pattern'
+  patternType: PatternType
+  foregroundColor: string  // Pattern line/dot color
+  backgroundColor: string  // Background color
+  opacity: number
+  scale: number           // Pattern scale (1 = 100%)
+  rotation: number        // Pattern rotation in degrees
+  spacing: number         // Spacing between pattern elements
+  // For custom patterns
+  customSrc?: string      // Custom pattern image URL/data URL
+}
+
+export type Fill = SolidFill | LinearGradientFill | RadialGradientFill | ImageFill | PatternFill
 
 // ============================================
 // STROKE TYPES
@@ -572,6 +596,17 @@ export const DEFAULT_FILL: SolidFill = {
   type: 'solid',
   color: '#D9D9D9',
   opacity: 1,
+}
+
+export const DEFAULT_PATTERN_FILL: PatternFill = {
+  type: 'pattern',
+  patternType: 'stripes-diagonal',
+  foregroundColor: '#000000',
+  backgroundColor: '#FFFFFF',
+  opacity: 1,
+  scale: 1,
+  rotation: 0,
+  spacing: 10,
 }
 
 export const DEFAULT_STROKE: Stroke = {
