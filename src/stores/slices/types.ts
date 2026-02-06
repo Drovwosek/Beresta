@@ -96,6 +96,7 @@ export interface CanvasState {
   backgroundColor: string
   showGrid: boolean
   gridSize: number
+  showRulers: boolean  // Show/Hide rulers
   uiVisible: boolean  // Show/Hide UI panels
   clipboard: Element[]  // Copied elements for paste
 }
@@ -218,6 +219,7 @@ export interface CanvasActions {
   setCanvasSize: (width: number, height: number) => void
   setBackgroundColor: (color: string) => void
   toggleGrid: () => void
+  toggleRulers: () => void  // Show/Hide rulers
   toggleUI: () => void  // Show/Hide UI panels
   copyElements: () => void  // Copy selected elements to clipboard
   pasteElements: () => void  // Paste elements from clipboard

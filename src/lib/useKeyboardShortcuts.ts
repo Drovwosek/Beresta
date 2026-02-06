@@ -50,6 +50,7 @@ export function useKeyboardShortcuts() {
   const zoomToSelection = useEditorStore((s) => s.zoomToSelection)
   const updateElement = useEditorStore((s) => s.updateElement)
   const toggleUI = useEditorStore((s) => s.toggleUI)
+  const toggleRulers = useEditorStore((s) => s.toggleRulers)
   const copyElements = useEditorStore((s) => s.copyElements)
   const pasteElements = useEditorStore((s) => s.pasteElements)
 
@@ -278,6 +279,13 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Toggle Rulers: Ctrl/Cmd + R
+      if (isCtrl && key === 'r') {
+        e.preventDefault()
+        toggleRulers()
+        return
+      }
+
       // Toggle UI visibility: Ctrl/Cmd + \
       if (isCtrl && key === '\\') {
         e.preventDefault()
@@ -329,6 +337,7 @@ export function useKeyboardShortcuts() {
     zoomToSelection,
     updateElement,
     toggleUI,
+    toggleRulers,
     copyElements,
     pasteElements,
   ])
