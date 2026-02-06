@@ -135,6 +135,30 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Toggle Lock: Ctrl+Shift+L
+      if (isCtrl && e.shiftKey && key === 'l') {
+        e.preventDefault()
+        selectedIds.forEach((id) => {
+          const element = elements[id]
+          if (element) {
+            updateElement(id, { locked: !element.locked })
+          }
+        })
+        return
+      }
+
+      // Toggle Visibility: Ctrl+Shift+H
+      if (isCtrl && e.shiftKey && key === 'h') {
+        e.preventDefault()
+        selectedIds.forEach((id) => {
+          const element = elements[id]
+          if (element) {
+            updateElement(id, { visible: !element.visible })
+          }
+        })
+        return
+      }
+
       // Create Component: Ctrl+Alt+K
       if (isCtrl && e.altKey && key === 'k') {
         e.preventDefault()
