@@ -251,11 +251,18 @@ export function useKeyboardShortcuts() {
         return
       }
 
-      // Enter: Finish path (if pen tool active)
+      // Enter: Finish path (if pen tool active) or Select Parent
       if (key === 'enter') {
         if (activePathId) {
           e.preventDefault()
           finishPath()
+        } else if (selectedIds.length === 1) {
+          // Select parent element
+          const element = elements[selectedIds[0]]
+          if (element && element.parentId) {
+            e.preventDefault()
+            select(element.parentId)
+          }
         }
         return
       }
