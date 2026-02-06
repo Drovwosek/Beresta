@@ -21,6 +21,7 @@ const toolShortcuts: Record<string, ToolType> = {
 
 export function useKeyboardShortcuts() {
   const setTool = useEditorStore((s) => s.setTool)
+  const currentTool = useEditorStore((s) => s.currentTool)
   const undo = useEditorStore((s) => s.undo)
   const redo = useEditorStore((s) => s.redo)
   const deleteSelectedElements = useEditorStore((s) => s.deleteSelectedElements)
@@ -468,6 +469,20 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Opacity shortcuts: 0-9 (only in select mode with selected elements)
+      if (!isCtrl && !e.altKey && !e.shiftKey && currentTool === 'select' && selectedIds.length > 0) {
+        const numKey = parseInt(key)
+        if (!isNaN(numKey) && numKey >= 0 && numKey <= 9) {
+          e.preventDefault()
+          // 0 = 0%, 1 = 10%, 2 = 20%, ..., 9 = 90%
+          const opacity = numKey / 10
+          selectedIds.forEach((id) => {
+            updateElement(id, { opacity })
+          })
+          return
+        }
+      }
+
       // Tool shortcuts (only without modifiers)
       if (!isCtrl && !e.altKey && !e.shiftKey) {
         const tool = toolShortcuts[key]
@@ -482,6 +497,7 @@ export function useKeyboardShortcuts() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [
     setTool,
+    currentTool,
     undo,
     redo,
     deleteSelectedElements,
