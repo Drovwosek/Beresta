@@ -12,6 +12,7 @@ export const initialCanvasState: CanvasState = {
   backgroundColor: '#FFFFFF',
   showGrid: true,
   gridSize: 10,
+  uiVisible: true,  // Show UI panels by default
 }
 
 export const createCanvasSlice: SliceCreator<CanvasActions> = (set, _get) => ({
@@ -101,6 +102,12 @@ export const createCanvasSlice: SliceCreator<CanvasActions> = (set, _get) => ({
   toggleGrid: () => {
     set((state) => {
       state.showGrid = !state.showGrid
+    })
+  },
+
+  toggleUI: () => {
+    set((state) => {
+      state.uiVisible = !state.uiVisible
     })
   },
 })

@@ -248,6 +248,12 @@
 - Работает для всех выбранных элементов (кроме locked)
 - Не работает при редактировании пути (activePathId или selectedAnchorIndex)
 
+### ✅ Show/Hide UI Panels (Fullscreen Canvas) - ЗАВЕРШЕНА
+- Ctrl/Cmd + \: Показать/скрыть все UI панели
+- Скрывает LeftPanel, RightPanel, BottomToolbar для fullscreen canvas
+- Комментарии и Version History панели также скрываются
+- Состояние `uiVisible` в CanvasState
+
 ---
 
 ## Заметки

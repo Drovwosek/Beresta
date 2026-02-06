@@ -96,6 +96,7 @@ export interface CanvasState {
   backgroundColor: string
   showGrid: boolean
   gridSize: number
+  uiVisible: boolean  // Show/Hide UI panels
 }
 
 export interface PathState {
@@ -214,6 +215,7 @@ export interface CanvasActions {
   setCanvasSize: (width: number, height: number) => void
   setBackgroundColor: (color: string) => void
   toggleGrid: () => void
+  toggleUI: () => void  // Show/Hide UI panels
 }
 
 export interface AlignmentActions {

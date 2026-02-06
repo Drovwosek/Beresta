@@ -47,6 +47,7 @@ export function useKeyboardShortcuts() {
   const zoomOut = useEditorStore((s) => s.zoomOut)
   const setZoom = useEditorStore((s) => s.setZoom)
   const updateElement = useEditorStore((s) => s.updateElement)
+  const toggleUI = useEditorStore((s) => s.toggleUI)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -245,6 +246,13 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Toggle UI visibility: Ctrl/Cmd + \
+      if (isCtrl && key === '\\') {
+        e.preventDefault()
+        toggleUI()
+        return
+      }
+
       // Tool shortcuts (only without modifiers)
       if (!isCtrl && !e.altKey && !e.shiftKey) {
         const tool = toolShortcuts[key]
@@ -286,5 +294,6 @@ export function useKeyboardShortcuts() {
     zoomOut,
     setZoom,
     updateElement,
+    toggleUI,
   ])
 }

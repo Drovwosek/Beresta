@@ -9,11 +9,13 @@ import { VersionHistoryPanel } from '@/components/editor/VersionHistoryPanel'
 import { AutosaveIndicator } from '@/components/editor/AutosaveIndicator'
 import { StageProvider } from '@/contexts/StageContext'
 import { useAutosave } from '@/hooks/useAutosave'
+import { useEditorStore } from '@/stores'
 
 export function EditorLayout() {
   const stageRef = useRef<Konva.Stage>(null)
   const [isCommentsPanelOpen, setIsCommentsPanelOpen] = useState(false)
   const [isVersionHistoryOpen, setIsVersionHistoryOpen] = useState(false)
+  const uiVisible = useEditorStore((s) => s.uiVisible)
 
   // Enable autosave
   useAutosave()
@@ -29,7 +31,7 @@ export function EditorLayout() {
         {/* Main content area */}
         <div className="flex-1 flex min-h-0">
           {/* Left Panel - Layers */}
-          <LeftPanel />
+          {uiVisible && <LeftPanel />}
 
           {/* Canvas */}
           <div className="flex-1 relative">
@@ -37,26 +39,32 @@ export function EditorLayout() {
           </div>
 
           {/* Right Panel - Properties */}
-          <RightPanel />
+          {uiVisible && <RightPanel />}
 
           {/* Comments Panel */}
-          <CommentsPanel
-            isOpen={isCommentsPanelOpen}
-            onClose={() => setIsCommentsPanelOpen(false)}
-          />
+          {uiVisible && (
+            <CommentsPanel
+              isOpen={isCommentsPanelOpen}
+              onClose={() => setIsCommentsPanelOpen(false)}
+            />
+          )}
 
           {/* Version History Panel */}
-          <VersionHistoryPanel
-            isOpen={isVersionHistoryOpen}
-            onClose={() => setIsVersionHistoryOpen(false)}
-          />
+          {uiVisible && (
+            <VersionHistoryPanel
+              isOpen={isVersionHistoryOpen}
+              onClose={() => setIsVersionHistoryOpen(false)}
+            />
+          )}
         </div>
 
         {/* Bottom Toolbar */}
-        <BottomToolbar
-          onToggleComments={() => setIsCommentsPanelOpen(!isCommentsPanelOpen)}
-          onToggleVersionHistory={() => setIsVersionHistoryOpen(!isVersionHistoryOpen)}
-        />
+        {uiVisible && (
+          <BottomToolbar
+            onToggleComments={() => setIsCommentsPanelOpen(!isCommentsPanelOpen)}
+            onToggleVersionHistory={() => setIsVersionHistoryOpen(!isVersionHistoryOpen)}
+          />
+        )}
       </div>
     </StageProvider>
   )
