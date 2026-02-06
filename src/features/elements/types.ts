@@ -51,7 +51,7 @@ export interface Bounds {
 // FILL TYPES
 // ============================================
 
-export type FillType = 'solid' | 'linear-gradient' | 'radial-gradient' | 'image' | 'pattern'
+export type FillType = 'solid' | 'linear-gradient' | 'radial-gradient' | 'angular-gradient' | 'diamond-gradient' | 'image' | 'pattern'
 
 export type ImageFillMode = 'fill' | 'fit' | 'crop' | 'tile'
 
@@ -94,6 +94,23 @@ export interface RadialGradientFill {
   opacity: number
 }
 
+export interface AngularGradientFill {
+  type: 'angular-gradient'
+  centerX: number
+  centerY: number
+  angle: number  // Starting angle in degrees
+  stops: GradientStop[]
+  opacity: number
+}
+
+export interface DiamondGradientFill {
+  type: 'diamond-gradient'
+  centerX: number
+  centerY: number
+  stops: GradientStop[]
+  opacity: number
+}
+
 export interface ImageFill {
   type: 'image'
   src: string  // Data URL or image URL
@@ -118,7 +135,7 @@ export interface PatternFill {
   customSrc?: string      // Custom pattern image URL/data URL
 }
 
-export type Fill = SolidFill | LinearGradientFill | RadialGradientFill | ImageFill | PatternFill
+export type Fill = SolidFill | LinearGradientFill | RadialGradientFill | AngularGradientFill | DiamondGradientFill | ImageFill | PatternFill
 
 // ============================================
 // STROKE TYPES

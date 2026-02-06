@@ -302,3 +302,16 @@
 - По умолчанию lockAspectRatio=false для всех элементов, кроме изображений
 - Изображения создаются с lockAspectRatio=true для сохранения оригинальных пропорций
 - Свойство lockAspectRatio добавлено в BaseElement
+
+### ✅ Angular & Diamond Gradients (Phase 6) - ЗАВЕРШЕНА
+- **Angular Gradient (Конический градиент)** - градиент вращается вокруг центра по окружности
+- **Diamond Gradient (Ромбовидный градиент)** - градиент распространяется от центра в форме ромба (manhattan distance)
+- Добавлены типы AngularGradientFill и DiamondGradientFill
+- UI редакторы в GradientEditor с настройками:
+  - Angular: centerX, centerY, starting angle (0-360°), gradient stops
+  - Diamond: centerX, centerY, gradient stops
+- Реализация через Canvas API:
+  - Angular: использует createConicGradient (современные браузеры) с fallback на сегментную отрисовку
+  - Diamond: попиксельная отрисовка с manhattan distance для ромбовидной формы
+- Градиенты применяются как fillPatternImage в Konva
+- Поддержка gradient stops с интерполяцией цветов и прозрачности

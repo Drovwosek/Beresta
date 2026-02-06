@@ -1,4 +1,4 @@
-import type { Element, LinearGradientFill, RadialGradientFill, ImageFill, PatternFill, Effect } from '@/features/elements/types'
+import type { Element, LinearGradientFill, RadialGradientFill, AngularGradientFill, DiamondGradientFill, ImageFill, PatternFill, Effect } from '@/features/elements/types'
 
 /**
  * Apply fill to Konva shape
@@ -30,6 +30,16 @@ export function applyFillToKonva(element: Element): Record<string, any> {
   // Radial gradient
   if (fill.type === 'radial-gradient') {
     return applyRadialGradient(element, fill)
+  }
+
+  // Angular gradient
+  if (fill.type === 'angular-gradient') {
+    return applyAngularGradient(element, fill)
+  }
+
+  // Diamond gradient
+  if (fill.type === 'diamond-gradient') {
+    return applyDiamondGradient(element, fill)
   }
 
   // Image fill - handled separately in renderers due to async image loading
@@ -124,6 +134,50 @@ function applyRadialGradient(element: Element, fill: RadialGradientFill): Record
     fillRadialGradientStartRadius: 0,
     fillRadialGradientEndRadius: radius,
     fillRadialGradientColorStops: colorStops,
+    opacity: element.opacity * fill.opacity,
+  }
+}
+
+/**
+ * Apply angular gradient to Konva shape
+ * Creates a canvas with angular gradient and uses it as pattern
+ */
+function applyAngularGradient(element: Element, fill: AngularGradientFill): Record<string, any> {
+  const { width, height } = element
+  const canvas = createAngularGradientCanvas(fill, width, height)
+
+  if (!canvas) {
+    return { fillEnabled: false }
+  }
+
+  return {
+    fillEnabled: true,
+    fillPatternImage: canvas,
+    fillPatternRepeat: 'no-repeat',
+    fillPatternScaleX: 1,
+    fillPatternScaleY: 1,
+    opacity: element.opacity * fill.opacity,
+  }
+}
+
+/**
+ * Apply diamond gradient to Konva shape
+ * Creates a canvas with diamond gradient and uses it as pattern
+ */
+function applyDiamondGradient(element: Element, fill: DiamondGradientFill): Record<string, any> {
+  const { width, height } = element
+  const canvas = createDiamondGradientCanvas(fill, width, height)
+
+  if (!canvas) {
+    return { fillEnabled: false }
+  }
+
+  return {
+    fillEnabled: true,
+    fillPatternImage: canvas,
+    fillPatternRepeat: 'no-repeat',
+    fillPatternScaleX: 1,
+    fillPatternScaleY: 1,
     opacity: element.opacity * fill.opacity,
   }
 }
@@ -320,6 +374,151 @@ export function createDefaultGradientStops() {
     { offset: 0, color: '#000000', opacity: 1 },
     { offset: 1, color: '#FFFFFF', opacity: 1 },
   ]
+}
+
+/**
+ * Create a canvas with angular gradient
+ */
+function createAngularGradientCanvas(fill: AngularGradientFill, width: number, height: number): HTMLCanvasElement | null {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+
+  if (!ctx) return null
+
+  // Center point
+  const centerX = width * fill.centerX
+  const centerY = height * fill.centerY
+
+  // Create angular (conic) gradient
+  // Note: conic gradient is available in modern browsers
+  if (typeof ctx.createConicGradient === 'function') {
+    const angleRad = (fill.angle * Math.PI) / 180
+    const gradient = ctx.createConicGradient(angleRad, centerX, centerY)
+
+    // Add color stops
+    fill.stops.forEach((stop) => {
+      gradient.addColorStop(stop.offset, hexToRgba(stop.color, stop.opacity))
+    })
+
+    ctx.fillStyle = gradient
+    ctx.fillRect(0, 0, width, height)
+  } else {
+    // Fallback: draw radial segments for older browsers
+    const numSegments = 360
+    const angleStep = (Math.PI * 2) / numSegments
+    const maxRadius = Math.sqrt(width * width + height * height)
+
+    for (let i = 0; i < numSegments; i++) {
+      const angle = ((fill.angle + i * (360 / numSegments)) * Math.PI) / 180
+      const progress = i / numSegments
+
+      // Find color for this progress
+      let color = fill.stops[0].color
+      let opacity = fill.stops[0].opacity
+      for (let j = 0; j < fill.stops.length - 1; j++) {
+        const stop1 = fill.stops[j]
+        const stop2 = fill.stops[j + 1]
+        if (progress >= stop1.offset && progress <= stop2.offset) {
+          const localProgress = (progress - stop1.offset) / (stop2.offset - stop1.offset)
+          // Simple interpolation (could be improved)
+          color = localProgress < 0.5 ? stop1.color : stop2.color
+          opacity = stop1.opacity + (stop2.opacity - stop1.opacity) * localProgress
+          break
+        }
+      }
+
+      ctx.fillStyle = hexToRgba(color, opacity)
+      ctx.beginPath()
+      ctx.moveTo(centerX, centerY)
+      ctx.arc(centerX, centerY, maxRadius, angle, angle + angleStep)
+      ctx.closePath()
+      ctx.fill()
+    }
+  }
+
+  return canvas
+}
+
+/**
+ * Create a canvas with diamond gradient
+ */
+function createDiamondGradientCanvas(fill: DiamondGradientFill, width: number, height: number): HTMLCanvasElement | null {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+
+  if (!ctx) return null
+
+  // Center point
+  const centerX = width * fill.centerX
+  const centerY = height * fill.centerY
+
+  // Create image data for diamond gradient
+  const imageData = ctx.createImageData(width, height)
+  const data = imageData.data
+
+  // Maximum distance from center (manhattan distance)
+  const maxDist = Math.max(
+    centerX + centerY,
+    (width - centerX) + centerY,
+    centerX + (height - centerY),
+    (width - centerX) + (height - centerY)
+  )
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      // Calculate manhattan distance (diamond shape)
+      const dx = Math.abs(x - centerX)
+      const dy = Math.abs(y - centerY)
+      const dist = dx + dy
+      const progress = Math.min(1, dist / maxDist)
+
+      // Find color for this progress
+      let r = 0, g = 0, b = 0, a = 1
+      for (let i = 0; i < fill.stops.length - 1; i++) {
+        const stop1 = fill.stops[i]
+        const stop2 = fill.stops[i + 1]
+        if (progress >= stop1.offset && progress <= stop2.offset) {
+          const localProgress = (progress - stop1.offset) / (stop2.offset - stop1.offset)
+
+          // Parse colors
+          const color1 = hexToRgb(stop1.color)
+          const color2 = hexToRgb(stop2.color)
+
+          // Interpolate
+          r = color1.r + (color2.r - color1.r) * localProgress
+          g = color1.g + (color2.g - color1.g) * localProgress
+          b = color1.b + (color2.b - color1.b) * localProgress
+          a = stop1.opacity + (stop2.opacity - stop1.opacity) * localProgress
+          break
+        }
+      }
+
+      // Set pixel
+      const idx = (y * width + x) * 4
+      data[idx] = r
+      data[idx + 1] = g
+      data[idx + 2] = b
+      data[idx + 3] = a * 255
+    }
+  }
+
+  ctx.putImageData(imageData, 0, 0)
+  return canvas
+}
+
+/**
+ * Convert hex color to RGB object
+ */
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  hex = hex.replace('#', '')
+  const r = parseInt(hex.substring(0, 2), 16)
+  const g = parseInt(hex.substring(2, 4), 16)
+  const b = parseInt(hex.substring(4, 6), 16)
+  return { r, g, b }
 }
 
 /**

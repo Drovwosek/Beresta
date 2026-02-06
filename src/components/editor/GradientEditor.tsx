@@ -9,7 +9,7 @@ interface GradientEditorProps {
   onChange: (fills: Fill[]) => void
 }
 
-type FillTypeOption = 'solid' | 'linear-gradient' | 'radial-gradient' | 'image' | 'pattern'
+type FillTypeOption = 'solid' | 'linear-gradient' | 'radial-gradient' | 'angular-gradient' | 'diamond-gradient' | 'image' | 'pattern'
 
 export function GradientEditor({ fills, onChange }: GradientEditorProps) {
   const [selectedFillIndex, setSelectedFillIndex] = useState(0)
@@ -65,6 +65,23 @@ export function GradientEditor({ fills, onChange }: GradientEditorProps) {
         centerX: 0.5,
         centerY: 0.5,
         radius: 0.5,
+        stops: createDefaultGradientStops(),
+        opacity: 1,
+      }
+    } else if (newType === 'angular-gradient') {
+      newFill = {
+        type: 'angular-gradient',
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: 0,
+        stops: createDefaultGradientStops(),
+        opacity: 1,
+      }
+    } else if (newType === 'diamond-gradient') {
+      newFill = {
+        type: 'diamond-gradient',
+        centerX: 0.5,
+        centerY: 0.5,
         stops: createDefaultGradientStops(),
         opacity: 1,
       }
@@ -131,9 +148,13 @@ export function GradientEditor({ fills, onChange }: GradientEditorProps) {
                     ? 'Линейный градиент'
                     : f.type === 'radial-gradient'
                       ? 'Радиальный градиент'
-                      : f.type === 'pattern'
-                        ? 'Паттерн'
-                        : 'Изображение'}
+                      : f.type === 'angular-gradient'
+                        ? 'Конический градиент'
+                        : f.type === 'diamond-gradient'
+                          ? 'Ромбовидный градиент'
+                          : f.type === 'pattern'
+                            ? 'Паттерн'
+                            : 'Изображение'}
               </span>
               {fills.length > 1 && (
                 <button
@@ -317,6 +338,163 @@ export function GradientEditor({ fills, onChange }: GradientEditorProps) {
     )
   }
 
+  // Angular gradient
+  if (fillType === 'angular-gradient') {
+    const angularFill =
+      fill?.type === 'angular-gradient'
+        ? fill
+        : {
+            type: 'angular-gradient' as const,
+            centerX: 0.5,
+            centerY: 0.5,
+            angle: 0,
+            stops: createDefaultGradientStops(),
+            opacity: 1,
+          }
+
+    return (
+      <div className="space-y-3">
+        {fillsListUI}
+
+        <FillTypeSelect value={fillType} onChange={handleTypeChange} />
+
+        {/* Center X */}
+        <div>
+          <label className="text-xs text-neutral-500 mb-1 block">Центр X</label>
+          <div className="flex items-center gap-2">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={angularFill.centerX * 100}
+              onChange={(e) =>
+                updateFillAtIndex(selectedFillIndex, { ...angularFill, centerX: parseInt(e.target.value) / 100 })
+              }
+              className="flex-1"
+            />
+            <span className="text-sm text-neutral-600 w-12 text-right">
+              {Math.round(angularFill.centerX * 100)}%
+            </span>
+          </div>
+        </div>
+
+        {/* Center Y */}
+        <div>
+          <label className="text-xs text-neutral-500 mb-1 block">Центр Y</label>
+          <div className="flex items-center gap-2">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={angularFill.centerY * 100}
+              onChange={(e) =>
+                updateFillAtIndex(selectedFillIndex, { ...angularFill, centerY: parseInt(e.target.value) / 100 })
+              }
+              className="flex-1"
+            />
+            <span className="text-sm text-neutral-600 w-12 text-right">
+              {Math.round(angularFill.centerY * 100)}%
+            </span>
+          </div>
+        </div>
+
+        {/* Starting Angle */}
+        <div>
+          <label className="text-xs text-neutral-500 mb-1 block">Начальный угол</label>
+          <div className="flex items-center gap-2">
+            <input
+              type="range"
+              min="0"
+              max="360"
+              value={angularFill.angle}
+              onChange={(e) =>
+                updateFillAtIndex(selectedFillIndex, { ...angularFill, angle: parseInt(e.target.value) })
+              }
+              className="flex-1"
+            />
+            <span className="text-sm text-neutral-600 w-12 text-right">
+              {angularFill.angle}°
+            </span>
+          </div>
+        </div>
+
+        {/* Gradient Stops */}
+        <GradientStopsEditor
+          stops={angularFill.stops}
+          onChange={(stops) => updateFillAtIndex(selectedFillIndex, { ...angularFill, stops })}
+        />
+      </div>
+    )
+  }
+
+  // Diamond gradient
+  if (fillType === 'diamond-gradient') {
+    const diamondFill =
+      fill?.type === 'diamond-gradient'
+        ? fill
+        : {
+            type: 'diamond-gradient' as const,
+            centerX: 0.5,
+            centerY: 0.5,
+            stops: createDefaultGradientStops(),
+            opacity: 1,
+          }
+
+    return (
+      <div className="space-y-3">
+        {fillsListUI}
+
+        <FillTypeSelect value={fillType} onChange={handleTypeChange} />
+
+        {/* Center X */}
+        <div>
+          <label className="text-xs text-neutral-500 mb-1 block">Центр X</label>
+          <div className="flex items-center gap-2">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={diamondFill.centerX * 100}
+              onChange={(e) =>
+                updateFillAtIndex(selectedFillIndex, { ...diamondFill, centerX: parseInt(e.target.value) / 100 })
+              }
+              className="flex-1"
+            />
+            <span className="text-sm text-neutral-600 w-12 text-right">
+              {Math.round(diamondFill.centerX * 100)}%
+            </span>
+          </div>
+        </div>
+
+        {/* Center Y */}
+        <div>
+          <label className="text-xs text-neutral-500 mb-1 block">Центр Y</label>
+          <div className="flex items-center gap-2">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={diamondFill.centerY * 100}
+              onChange={(e) =>
+                updateFillAtIndex(selectedFillIndex, { ...diamondFill, centerY: parseInt(e.target.value) / 100 })
+              }
+              className="flex-1"
+            />
+            <span className="text-sm text-neutral-600 w-12 text-right">
+              {Math.round(diamondFill.centerY * 100)}%
+            </span>
+          </div>
+        </div>
+
+        {/* Gradient Stops */}
+        <GradientStopsEditor
+          stops={diamondFill.stops}
+          onChange={(stops) => updateFillAtIndex(selectedFillIndex, { ...diamondFill, stops })}
+        />
+      </div>
+    )
+  }
+
   // Image fill
   if (fillType === 'image') {
     const imageFill: ImageFill =
@@ -461,6 +639,8 @@ function FillTypeSelect({ value, onChange }: FillTypeSelectProps) {
       <option value="solid">Сплошная</option>
       <option value="linear-gradient">Линейный градиент</option>
       <option value="radial-gradient">Радиальный градиент</option>
+      <option value="angular-gradient">Конический градиент</option>
+      <option value="diamond-gradient">Ромбовидный градиент</option>
       <option value="pattern">Паттерн</option>
       <option value="image">Изображение</option>
     </select>
