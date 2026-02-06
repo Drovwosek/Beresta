@@ -331,16 +331,30 @@ export function useKeyboardShortcuts() {
       }
 
       // Reset Zoom to 100%: Ctrl/Cmd + 0
-      if (isCtrl && key === '0') {
+      if (isCtrl && !e.shiftKey && key === '0') {
         e.preventDefault()
         setZoom(1)
         return
       }
 
+      // Zoom to 50%: Ctrl/Cmd + Shift + 0
+      if (isCtrl && e.shiftKey && key === '0') {
+        e.preventDefault()
+        setZoom(0.5)
+        return
+      }
+
       // Zoom to Fit: Ctrl/Cmd + 1
-      if (isCtrl && key === '1') {
+      if (isCtrl && !e.shiftKey && key === '1') {
         e.preventDefault()
         zoomToFit()
+        return
+      }
+
+      // Zoom to 200%: Ctrl/Cmd + Shift + 1
+      if (isCtrl && e.shiftKey && key === '1') {
+        e.preventDefault()
+        setZoom(2)
         return
       }
 
