@@ -228,6 +228,7 @@ export interface BaseElement {
   rotation: number
   scaleX: number  // 1 = normal, -1 = flipped horizontally
   scaleY: number  // 1 = normal, -1 = flipped vertically
+  lockAspectRatio: boolean  // Maintain proportions when resizing
 
   // Hierarchy
   parentId: string | null

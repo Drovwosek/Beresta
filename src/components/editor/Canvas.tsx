@@ -193,6 +193,7 @@ export function Canvas({ stageRef }: CanvasProps) {
           rotation: 0,
           scaleX: 1,
           scaleY: 1,
+          lockAspectRatio: false,
           parentId: null,
           visible: true,
           locked: false,
@@ -400,6 +401,7 @@ export function Canvas({ stageRef }: CanvasProps) {
               rotation: 0,
               scaleX: 1,
               scaleY: 1,
+              lockAspectRatio: true,  // Images should lock aspect ratio by default
               parentId: null,
               visible: true,
               locked: false,

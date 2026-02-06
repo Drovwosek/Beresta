@@ -47,6 +47,7 @@ export const createVariantsSlice: SliceCreator<VariantsActions> = (set, get) => 
         rotation: 0,
       scaleX: 1,
       scaleY: 1,
+        lockAspectRatio: false,
         parentId: null,
         order: maxOrder,
         visible: true,

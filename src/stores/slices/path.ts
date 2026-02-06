@@ -19,6 +19,7 @@ export const createPathSlice: SliceCreator<PathActions> = (set, get) => ({
       rotation: 0,
       scaleX: 1,
       scaleY: 1,
+      lockAspectRatio: false,
       parentId: null,
       visible: true,
       locked: false,

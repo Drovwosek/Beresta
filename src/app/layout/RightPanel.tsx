@@ -6,7 +6,7 @@ import { GradientEditor } from '@/components/editor/GradientEditor'
 import { EffectsEditor } from '@/components/editor/EffectsEditor'
 import { AlignmentToolbar } from '@/components/editor/AlignmentToolbar'
 import { PrototypePanel } from '@/components/editor/PrototypePanel'
-import { Combine, Minus, Maximize2, X, Layers, Scan, EyeOff, Eye, Trash2, Component, Copy, Unlink, RotateCcw, Palette, Zap, Grid, Plus, LayoutGrid, AlignHorizontalJustifyStart, AlignVerticalJustifyStart, WrapText, MoveHorizontal, MoveVertical, Columns, Rows, Italic, Underline, Strikethrough, List, ListOrdered, Pilcrow } from 'lucide-react'
+import { Combine, Minus, Maximize2, X, Layers, Scan, EyeOff, Eye, Trash2, Component, Copy, Unlink, RotateCcw, Palette, Zap, Grid, Plus, LayoutGrid, AlignHorizontalJustifyStart, AlignVerticalJustifyStart, WrapText, MoveHorizontal, MoveVertical, Columns, Rows, Italic, Underline, Strikethrough, List, ListOrdered, Pilcrow, Link, Link2Off } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type RightPanelTab = 'design' | 'prototype'
@@ -190,16 +190,49 @@ function DesignPanel({ selectedElements, updateElement }: DesignPanelProps) {
             value={element.y}
             onChange={(v) => updateElement(element.id, { y: v })}
           />
-          <PropertyInput
-            label="W"
-            value={element.width}
-            onChange={(v) => updateElement(element.id, { width: v })}
-          />
-          <PropertyInput
-            label="H"
-            value={element.height}
-            onChange={(v) => updateElement(element.id, { height: v })}
-          />
+        </div>
+        {/* Width, Height with Lock Aspect Ratio */}
+        <div className="mt-2 flex items-end gap-2">
+          <div className="flex-1">
+            <PropertyInput
+              label="W"
+              value={element.width}
+              onChange={(v) => {
+                if (element.lockAspectRatio && element.height > 0) {
+                  const aspectRatio = element.width / element.height
+                  updateElement(element.id, { width: v, height: Math.round(v / aspectRatio) })
+                } else {
+                  updateElement(element.id, { width: v })
+                }
+              }}
+            />
+          </div>
+          <button
+            onClick={() => updateElement(element.id, { lockAspectRatio: !element.lockAspectRatio })}
+            className={cn(
+              'p-2 mb-1 rounded transition-colors',
+              element.lockAspectRatio
+                ? 'text-blue-600 hover:bg-blue-50'
+                : 'text-neutral-400 hover:bg-neutral-100'
+            )}
+            title={element.lockAspectRatio ? 'Разблокировать пропорции' : 'Заблокировать пропорции'}
+          >
+            {element.lockAspectRatio ? <Link size={16} /> : <Link2Off size={16} />}
+          </button>
+          <div className="flex-1">
+            <PropertyInput
+              label="H"
+              value={element.height}
+              onChange={(v) => {
+                if (element.lockAspectRatio && element.width > 0) {
+                  const aspectRatio = element.width / element.height
+                  updateElement(element.id, { height: v, width: Math.round(v * aspectRatio) })
+                } else {
+                  updateElement(element.id, { height: v })
+                }
+              }}
+            />
+          </div>
         </div>
         <div className="mt-2">
           <PropertyInput
