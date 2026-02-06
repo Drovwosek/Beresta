@@ -374,6 +374,18 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Rename selected element: F2
+      if (key === 'f2' && !isCtrl && !e.altKey && !e.shiftKey) {
+        e.preventDefault()
+        if (selectedIds.length === 1) {
+          // Trigger rename mode for the selected element
+          // This will be handled by the LayerItem component
+          const event = new CustomEvent('rename-element', { detail: { id: selectedIds[0] } })
+          window.dispatchEvent(event)
+        }
+        return
+      }
+
       // Toggle UI visibility: Ctrl/Cmd + \
       if (isCtrl && key === '\\') {
         e.preventDefault()

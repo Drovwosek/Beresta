@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useEditorStore } from '@/stores'
 import { cn } from '@/lib/utils'
 import {
@@ -227,6 +227,20 @@ function LayerItem({
 }: LayerItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editedName, setEditedName] = useState(element.name)
+
+  // Listen for F2 rename event
+  useEffect(() => {
+    const handleRenameEvent = (e: Event) => {
+      const customEvent = e as CustomEvent
+      if (customEvent.detail?.id === element.id) {
+        setIsEditing(true)
+        setEditedName(element.name)
+      }
+    }
+
+    window.addEventListener('rename-element', handleRenameEvent)
+    return () => window.removeEventListener('rename-element', handleRenameEvent)
+  }, [element.id, element.name])
 
   const handleDoubleClick = (e: React.MouseEvent) => {
     e.stopPropagation()

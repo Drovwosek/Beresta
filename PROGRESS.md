@@ -289,11 +289,13 @@
 
 ### ✅ Layer Rename - ЗАВЕРШЕНА
 - Double-click на имени слоя в Layers Panel для редактирования
+- F2: Быстрое переименование выбранного элемента (стандартный shortcut)
 - Inline редактирование с input полем
 - Enter для сохранения изменений
 - Escape для отмены редактирования
 - Blur (потеря фокуса) автоматически сохраняет изменения
 - Работает для всех элементов в Layers Panel
+- CustomEvent для триггера rename mode из keyboard shortcuts
 
 ### ✅ Lock Aspect Ratio - ЗАВЕРШЕНА
 - Кнопка блокировки пропорций между Width и Height в Position секции
