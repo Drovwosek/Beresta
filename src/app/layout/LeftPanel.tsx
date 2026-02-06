@@ -139,6 +139,7 @@ export function LeftPanel() {
                   onToggleLock={() =>
                     updateElement(element.id, { locked: !element.locked })
                   }
+                  onRename={(id, newName) => updateElement(id, { name: newName })}
                 />
               ))}
             </div>
@@ -163,6 +164,7 @@ interface LayerItemProps {
   onSelect: (id: string, e: React.MouseEvent) => void
   onToggleVisibility: () => void
   onToggleLock: () => void
+  onRename: (id: string, newName: string) => void
 }
 
 function LayerItem({
@@ -171,7 +173,33 @@ function LayerItem({
   onSelect,
   onToggleVisibility,
   onToggleLock,
+  onRename,
 }: LayerItemProps) {
+  const [isEditing, setIsEditing] = useState(false)
+  const [editedName, setEditedName] = useState(element.name)
+
+  const handleDoubleClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setIsEditing(true)
+    setEditedName(element.name)
+  }
+
+  const handleSaveName = () => {
+    if (editedName.trim() && editedName !== element.name) {
+      onRename(element.id, editedName.trim())
+    }
+    setIsEditing(false)
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSaveName()
+    } else if (e.key === 'Escape') {
+      setIsEditing(false)
+      setEditedName(element.name)
+    }
+  }
+
   return (
     <div
       className={cn(
@@ -187,15 +215,32 @@ function LayerItem({
       </span>
 
       {/* Element name */}
-      <span
-        className={cn(
-          'flex-1 text-sm truncate',
-          !element.visible && 'opacity-50',
-          isSelected ? 'text-blue-700' : 'text-neutral-700'
-        )}
-      >
-        {element.name}
-      </span>
+      {isEditing ? (
+        <input
+          type="text"
+          value={editedName}
+          onChange={(e) => setEditedName(e.target.value)}
+          onBlur={handleSaveName}
+          onKeyDown={handleKeyDown}
+          autoFocus
+          className={cn(
+            'flex-1 text-sm px-1 py-0 border border-blue-500 rounded',
+            'focus:outline-none focus:border-blue-600'
+          )}
+          onClick={(e) => e.stopPropagation()}
+        />
+      ) : (
+        <span
+          className={cn(
+            'flex-1 text-sm truncate',
+            !element.visible && 'opacity-50',
+            isSelected ? 'text-blue-700' : 'text-neutral-700'
+          )}
+          onDoubleClick={handleDoubleClick}
+        >
+          {element.name}
+        </span>
+      )}
 
       {/* Visibility toggle */}
       <button
