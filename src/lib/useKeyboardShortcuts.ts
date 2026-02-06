@@ -43,6 +43,9 @@ export function useKeyboardShortcuts() {
   const togglePrototypeMode = useEditorStore((s) => s.togglePrototypeMode)
   const startPresentation = useEditorStore((s) => s.startPresentation)
   const presentMode = useEditorStore((s) => s.presentMode)
+  const zoomIn = useEditorStore((s) => s.zoomIn)
+  const zoomOut = useEditorStore((s) => s.zoomOut)
+  const setZoom = useEditorStore((s) => s.setZoom)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -188,6 +191,27 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Zoom In: Ctrl/Cmd + = or Ctrl/Cmd + +
+      if (isCtrl && (key === '=' || key === '+')) {
+        e.preventDefault()
+        zoomIn()
+        return
+      }
+
+      // Zoom Out: Ctrl/Cmd + -
+      if (isCtrl && key === '-') {
+        e.preventDefault()
+        zoomOut()
+        return
+      }
+
+      // Reset Zoom to 100%: Ctrl/Cmd + 0
+      if (isCtrl && key === '0') {
+        e.preventDefault()
+        setZoom(1)
+        return
+      }
+
       // Tool shortcuts (only without modifiers)
       if (!isCtrl && !e.altKey && !e.shiftKey) {
         const tool = toolShortcuts[key]
@@ -225,5 +249,8 @@ export function useKeyboardShortcuts() {
     togglePrototypeMode,
     startPresentation,
     presentMode,
+    zoomIn,
+    zoomOut,
+    setZoom,
   ])
 }

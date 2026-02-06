@@ -237,6 +237,11 @@
 - **Component Modes:** Hue, Saturation, Color, Luminosity
 - UI с группировкой режимов в dropdown (optgroup)
 
+### ✅ Zoom Keyboard Shortcuts - ЗАВЕРШЕНА
+- Ctrl/Cmd + = или + : Zoom In (увеличить)
+- Ctrl/Cmd + - : Zoom Out (уменьшить)
+- Ctrl/Cmd + 0 : Reset zoom to 100% (сбросить масштаб)
+
 ---
 
 ## Заметки
