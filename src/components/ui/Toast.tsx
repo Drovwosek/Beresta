@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 
 interface ToastProps {
   message: string
@@ -8,18 +8,32 @@ interface ToastProps {
 
 export function Toast({ message, duration = 2000, onClose }: ToastProps) {
   const [isVisible, setIsVisible] = useState(false)
+  const timersRef = useRef<number[]>([])
 
   useEffect(() => {
+    // Clear any existing timers
+    timersRef.current.forEach(timer => clearTimeout(timer))
+    timersRef.current = []
+
     // Fade in
-    setTimeout(() => setIsVisible(true), 10)
+    const fadeInTimer = setTimeout(() => setIsVisible(true), 10)
+    timersRef.current.push(fadeInTimer)
 
     // Auto close
-    const timer = setTimeout(() => {
+    const autoCloseTimer = setTimeout(() => {
       setIsVisible(false)
-      setTimeout(onClose, 300) // Wait for fade out animation
-    }, duration)
 
-    return () => clearTimeout(timer)
+      // Call onClose after fade out animation completes
+      const closeTimer = setTimeout(onClose, 300)
+      timersRef.current.push(closeTimer)
+    }, duration)
+    timersRef.current.push(autoCloseTimer)
+
+    // Cleanup all timers on unmount
+    return () => {
+      timersRef.current.forEach(timer => clearTimeout(timer))
+      timersRef.current = []
+    }
   }, [duration, onClose])
 
   return (
