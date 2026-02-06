@@ -47,7 +47,7 @@
 
 ---
 
-### 1.3 Smart Selection (Умное выделение) ✅ 75% ЗАВЕРШЕНО
+### 1.3 Smart Selection (Умное выделение) ✅ ЗАВЕРШЕНО
 **Время:** ~3-4 часа
 **Описание:** Ctrl+Click для выделения всех похожих элементов
 
@@ -63,6 +63,7 @@
 - [x] Alt+Ctrl+Click - выделение по цвету только
 - [x] Shift+Ctrl+Click - добавить к текущему выделению
 - [x] Ignore locked elements
+- [x] Keyboard shortcut hints в UI (справка)
 
 ---
 
@@ -214,13 +215,13 @@
 
 ## 📈 Progress Tracking
 
-**Общий прогресс:** 2.75/25 задач (11%)
+**Общий прогресс:** 3/25 задач (12%)
 **Текущая фаза:** Phase 1 - Figma UX Improvements
-**Текущая задача:** 1.3 Smart Selection (75% готово)
+**Текущая задача:** 1.4 Mini-map для навигации (NEXT)
 **Завершено:**
 - 1.1 Snap to Guides ✅
 - 1.2 Auto-measurements ✅
-- 1.3 Smart Selection 🟡 75% (осталось только visual polish)
+- 1.3 Smart Selection ✅
 
 ---
 

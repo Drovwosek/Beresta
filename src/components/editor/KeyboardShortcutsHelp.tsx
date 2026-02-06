@@ -80,6 +80,15 @@ const shortcuts: ShortcutCategory[] = [
     ],
   },
   {
+    title: 'Умное выделение (Smart Selection)',
+    shortcuts: [
+      { keys: 'Ctrl+Click', description: 'Выделить похожие элементы (тип, размер, цвет)' },
+      { keys: 'Alt+Ctrl+Click', description: 'Выделить только по цвету' },
+      { keys: 'Shift+Ctrl+Click', description: 'Добавить похожие к выделению' },
+      { keys: 'Alt + Hover', description: 'Показать расстояния до элементов' },
+    ],
+  },
+  {
     title: 'Перемещение',
     shortcuts: [
       { keys: '←↑→↓', description: 'Переместить на 1px' },
