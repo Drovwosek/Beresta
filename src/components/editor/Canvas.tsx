@@ -9,6 +9,7 @@ import { AllConnectionWires } from './ConnectionWires'
 import { LayoutGridOverlay } from './LayoutGridOverlay'
 import { CommentMarkers } from './CommentMarkers'
 import { Rulers } from './Rulers'
+import { Guides } from './Guides'
 import { ContextMenu } from './ContextMenu'
 import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
 import type { FrameElement } from '@/features/elements/types'
@@ -603,6 +604,11 @@ export function Canvas({ stageRef }: CanvasProps) {
               />
             )
           })()}
+        </Layer>
+
+        {/* Guides layer (no transform, guides calculate their own position) */}
+        <Layer listening={true}>
+          <Guides />
         </Layer>
 
         {/* Selection layer */}

@@ -1,4 +1,5 @@
 import type { SliceCreator, CanvasState, CanvasActions } from './types'
+import { generateId } from '@/lib/utils'
 
 export const initialCanvasState: CanvasState = {
   currentTool: 'select',
@@ -14,6 +15,7 @@ export const initialCanvasState: CanvasState = {
   gridSize: 10,
   snapToGrid: false,  // Disabled by default
   showRulers: true,  // Show rulers by default
+  guides: [],  // No guides initially
   uiVisible: true,  // Show UI panels by default
   clipboard: [],  // Empty clipboard initially
 }
@@ -260,6 +262,35 @@ export const createCanvasSlice: SliceCreator<CanvasActions> = (set, _get) => ({
   toggleRulers: () => {
     set((state) => {
       state.showRulers = !state.showRulers
+    })
+  },
+
+  addGuide: (type, position) => {
+    const id = generateId()
+    set((state) => {
+      state.guides.push({ id, type, position })
+    })
+    return id
+  },
+
+  removeGuide: (id) => {
+    set((state) => {
+      state.guides = state.guides.filter((guide) => guide.id !== id)
+    })
+  },
+
+  updateGuide: (id, position) => {
+    set((state) => {
+      const guide = state.guides.find((g) => g.id === id)
+      if (guide) {
+        guide.position = position
+      }
+    })
+  },
+
+  clearGuides: () => {
+    set((state) => {
+      state.guides = []
     })
   },
 

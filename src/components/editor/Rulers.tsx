@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useCallback } from 'react'
 import { useEditorStore } from '@/stores'
 
 interface RulersProps {
@@ -13,6 +13,7 @@ export function Rulers({ containerWidth, containerHeight }: RulersProps) {
   const panX = useEditorStore((s) => s.panX)
   const panY = useEditorStore((s) => s.panY)
   const showRulers = useEditorStore((s) => s.showRulers)
+  const addGuide = useEditorStore((s) => s.addGuide)
 
   // Calculate tick marks for horizontal ruler
   const horizontalTicks = useMemo(() => {
@@ -66,14 +67,44 @@ export function Rulers({ containerWidth, containerHeight }: RulersProps) {
     return ticks
   }, [zoom, panY, containerHeight, showRulers])
 
+  // Handle drag from horizontal ruler to create guide
+  const handleHorizontalRulerMouseDown = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault()
+
+      // Get canvas Y position where guide should be created
+      const canvasY = (e.clientY - RULER_SIZE - panY) / zoom
+
+      // Create guide
+      addGuide('horizontal', canvasY)
+    },
+    [zoom, panY, addGuide]
+  )
+
+  // Handle drag from vertical ruler to create guide
+  const handleVerticalRulerMouseDown = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault()
+
+      // Get canvas X position where guide should be created
+      const canvasX = (e.clientX - RULER_SIZE - panX) / zoom
+
+      // Create guide
+      addGuide('vertical', canvasX)
+    },
+    [zoom, panX, addGuide]
+  )
+
   if (!showRulers) return null
 
   return (
     <>
       {/* Horizontal Ruler (Top) */}
       <div
-        className="absolute top-0 left-0 right-0 bg-gray-100 border-b border-gray-300 select-none"
+        className="absolute top-0 left-0 right-0 bg-gray-100 border-b border-gray-300 select-none cursor-ns-resize"
         style={{ height: RULER_SIZE, marginLeft: RULER_SIZE }}
+        onMouseDown={handleHorizontalRulerMouseDown}
+        title="Перетащите для создания горизонтальной направляющей"
       >
         <svg width="100%" height={RULER_SIZE}>
           {horizontalTicks.map((tick, i) => (
@@ -104,8 +135,10 @@ export function Rulers({ containerWidth, containerHeight }: RulersProps) {
 
       {/* Vertical Ruler (Left) */}
       <div
-        className="absolute top-0 left-0 bottom-0 bg-gray-100 border-r border-gray-300 select-none"
+        className="absolute top-0 left-0 bottom-0 bg-gray-100 border-r border-gray-300 select-none cursor-ew-resize"
         style={{ width: RULER_SIZE, marginTop: RULER_SIZE }}
+        onMouseDown={handleVerticalRulerMouseDown}
+        title="Перетащите для создания вертикальной направляющей"
       >
         <svg width={RULER_SIZE} height="100%">
           {verticalTicks.map((tick, i) => (

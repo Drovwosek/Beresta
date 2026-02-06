@@ -84,6 +84,12 @@ export interface SelectionState {
   hoveredId: string | null
 }
 
+export interface Guide {
+  id: string
+  type: 'horizontal' | 'vertical'
+  position: number  // Y position for horizontal, X position for vertical
+}
+
 export interface CanvasState {
   currentTool: ToolType
   isDrawing: boolean
@@ -98,6 +104,7 @@ export interface CanvasState {
   gridSize: number
   snapToGrid: boolean  // Snap elements to grid when moving
   showRulers: boolean  // Show/Hide rulers
+  guides: Guide[]  // Horizontal and vertical guides
   uiVisible: boolean  // Show/Hide UI panels
   clipboard: Element[]  // Copied elements for paste
 }
@@ -228,6 +235,10 @@ export interface CanvasActions {
   toggleGrid: () => void
   toggleSnapToGrid: () => void  // Toggle snap to grid
   toggleRulers: () => void  // Show/Hide rulers
+  addGuide: (type: 'horizontal' | 'vertical', position: number) => string  // Add guide, returns id
+  removeGuide: (id: string) => void  // Remove guide
+  updateGuide: (id: string, position: number) => void  // Update guide position
+  clearGuides: () => void  // Remove all guides
   toggleUI: () => void  // Show/Hide UI panels
   copyElements: () => void  // Copy selected elements to clipboard
   pasteElements: () => void  // Paste elements from clipboard
