@@ -48,6 +48,8 @@ export function useKeyboardShortcuts() {
   const setZoom = useEditorStore((s) => s.setZoom)
   const zoomToFit = useEditorStore((s) => s.zoomToFit)
   const zoomToSelection = useEditorStore((s) => s.zoomToSelection)
+  const navigateToNextFrame = useEditorStore((s) => s.navigateToNextFrame)
+  const navigateToPreviousFrame = useEditorStore((s) => s.navigateToPreviousFrame)
   const updateElement = useEditorStore((s) => s.updateElement)
   const toggleUI = useEditorStore((s) => s.toggleUI)
   const toggleRulers = useEditorStore((s) => s.toggleRulers)
@@ -286,6 +288,20 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Navigate to Next Frame: Page Down
+      if (key === 'pagedown') {
+        e.preventDefault()
+        navigateToNextFrame()
+        return
+      }
+
+      // Navigate to Previous Frame: Page Up
+      if (key === 'pageup') {
+        e.preventDefault()
+        navigateToPreviousFrame()
+        return
+      }
+
       // Toggle UI visibility: Ctrl/Cmd + \
       if (isCtrl && key === '\\') {
         e.preventDefault()
@@ -335,6 +351,8 @@ export function useKeyboardShortcuts() {
     setZoom,
     zoomToFit,
     zoomToSelection,
+    navigateToNextFrame,
+    navigateToPreviousFrame,
     updateElement,
     toggleUI,
     toggleRulers,

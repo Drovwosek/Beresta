@@ -214,6 +214,8 @@ export interface CanvasActions {
   resetView: () => void
   zoomToFit: () => void  // Zoom to fit all content
   zoomToSelection: () => void  // Zoom to fit selected elements
+  navigateToNextFrame: () => void  // Navigate to next frame
+  navigateToPreviousFrame: () => void  // Navigate to previous frame
   setPan: (x: number, y: number) => void
   panBy: (dx: number, dy: number) => void
   setCanvasSize: (width: number, height: number) => void

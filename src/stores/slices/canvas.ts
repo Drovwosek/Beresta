@@ -161,6 +161,62 @@ export const createCanvasSlice: SliceCreator<CanvasActions> = (set, _get) => ({
     })
   },
 
+  navigateToNextFrame: () => {
+    const { elements, rootElementIds, selectedIds, select } = _get()
+
+    // Get all frames at root level, sorted by order
+    const frames = rootElementIds
+      .map((id) => elements[id])
+      .filter((el) => el && el.type === 'frame')
+      .sort((a, b) => a.order - b.order)
+
+    if (frames.length === 0) return
+
+    // Find current selected frame
+    const currentFrame = selectedIds.length === 1 ? elements[selectedIds[0]] : null
+    const currentIndex = currentFrame && currentFrame.type === 'frame'
+      ? frames.findIndex((f) => f.id === currentFrame.id)
+      : -1
+
+    // Navigate to next frame (or first if none selected)
+    const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % frames.length
+    const nextFrame = frames[nextIndex]
+
+    if (nextFrame) {
+      select(nextFrame.id)
+      _get().zoomToSelection()
+    }
+  },
+
+  navigateToPreviousFrame: () => {
+    const { elements, rootElementIds, selectedIds, select } = _get()
+
+    // Get all frames at root level, sorted by order
+    const frames = rootElementIds
+      .map((id) => elements[id])
+      .filter((el) => el && el.type === 'frame')
+      .sort((a, b) => a.order - b.order)
+
+    if (frames.length === 0) return
+
+    // Find current selected frame
+    const currentFrame = selectedIds.length === 1 ? elements[selectedIds[0]] : null
+    const currentIndex = currentFrame && currentFrame.type === 'frame'
+      ? frames.findIndex((f) => f.id === currentFrame.id)
+      : -1
+
+    // Navigate to previous frame (or last if none selected)
+    const prevIndex = currentIndex === -1
+      ? frames.length - 1
+      : (currentIndex - 1 + frames.length) % frames.length
+    const prevFrame = frames[prevIndex]
+
+    if (prevFrame) {
+      select(prevFrame.id)
+      _get().zoomToSelection()
+    }
+  },
+
   setPan: (x, y) => {
     set((state) => {
       state.panX = x
