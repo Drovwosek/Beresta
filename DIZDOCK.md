@@ -47,20 +47,22 @@
 
 ---
 
-### 1.3 Smart Selection (Умное выделение)
+### 1.3 Smart Selection (Умное выделение) ✅ 75% ЗАВЕРШЕНО
 **Время:** ~3-4 часа
 **Описание:** Ctrl+Click для выделения всех похожих элементов
 
 **Задачи:**
-- [ ] Добавить Ctrl+Click handler в Canvas
-- [ ] Функция `findSimilarElements(element)` - поиск по:
+- [x] Добавить Ctrl+Click handler в Canvas
+- [x] Функция `findSimilarElements(element)` - поиск по:
   - Тип элемента (rectangle, ellipse, text и т.д.)
   - Размер (±10% tolerance)
   - Цвет fills (exact match)
   - Stroke (exact match)
-- [ ] Выделить все найденные элементы
-- [ ] Показать toast с количеством найденных
-- [ ] Alt+Ctrl+Click - выделение по цвету только
+- [x] Выделить все найденные элементы
+- [x] Показать toast с количеством найденных
+- [x] Alt+Ctrl+Click - выделение по цвету только
+- [x] Shift+Ctrl+Click - добавить к текущему выделению
+- [x] Ignore locked elements
 
 ---
 
@@ -212,12 +214,13 @@
 
 ## 📈 Progress Tracking
 
-**Общий прогресс:** 2/25 задач (8%)
+**Общий прогресс:** 2.75/25 задач (11%)
 **Текущая фаза:** Phase 1 - Figma UX Improvements
-**Текущая задача:** 1.3 Smart Selection
+**Текущая задача:** 1.3 Smart Selection (75% готово)
 **Завершено:**
 - 1.1 Snap to Guides ✅
 - 1.2 Auto-measurements ✅
+- 1.3 Smart Selection 🟡 75% (осталось только visual polish)
 
 ---
 
