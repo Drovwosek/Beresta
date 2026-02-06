@@ -30,6 +30,7 @@ export function useKeyboardShortcuts() {
   const ungroupSelected = useEditorStore((s) => s.ungroupSelected)
   const selectedIds = useEditorStore((s) => s.selectedIds)
   const select = useEditorStore((s) => s.select)
+  const selectMultiple = useEditorStore((s) => s.selectMultiple)
   const activePathId = useEditorStore((s) => s.activePathId)
   const cancelPath = useEditorStore((s) => s.cancelPath)
   const finishPath = useEditorStore((s) => s.finishPath)
@@ -98,10 +99,20 @@ export function useKeyboardShortcuts() {
       // Duplicate: Ctrl+D
       if (isCtrl && key === 'd') {
         e.preventDefault()
-        if (selectedIds.length === 1) {
-          const newId = duplicateElement(selectedIds[0])
-          if (newId) {
-            select(newId)
+        if (selectedIds.length > 0) {
+          const newIds: string[] = []
+          selectedIds.forEach((id) => {
+            const newId = duplicateElement(id)
+            if (newId) {
+              newIds.push(newId)
+            }
+          })
+
+          // Select duplicated elements
+          if (newIds.length === 1) {
+            select(newIds[0])
+          } else if (newIds.length > 1) {
+            selectMultiple(newIds)
           }
         }
         return
@@ -447,6 +458,7 @@ export function useKeyboardShortcuts() {
     ungroupSelected,
     selectedIds,
     select,
+    selectMultiple,
     activePathId,
     cancelPath,
     finishPath,
