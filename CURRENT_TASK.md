@@ -1,7 +1,7 @@
 # Текущая задача: Snap to Guides
 
 **Начато:** 2026-02-06
-**Статус:** В процессе (83% done)
+**Статус:** ✅ ЗАВЕРШЕНО (100%)
 **Приоритет:** HIGH
 **Время оценка:** 2-3 часа
 
@@ -28,11 +28,11 @@
 - [x] Показать красную линию при snap (100ms)
 - [x] Рендерить indicator в Canvas
 
-### Phase 4: UI Controls
-- [ ] Добавить toggle кнопку в BottomToolbar
-- [ ] Добавить keyboard shortcut (Ctrl+Shift+;)
-- [ ] Иконка для кнопки (использовать Magnet из lucide-react)
-- [ ] Active state visualization
+### Phase 4: UI Controls ✅ DONE
+- [x] Добавить toggle кнопку в BottomToolbar
+- [x] Добавить keyboard shortcut (Ctrl+Shift+;)
+- [x] Иконка для кнопки (Crosshair из lucide-react)
+- [x] Active state visualization
 
 ## Технические детали
 
@@ -61,15 +61,17 @@
 
 ## Прогресс
 
-**Завершено:** 10/12 задач (83%)
-**Текущий шаг:** UI Controls (Phase 4)
+**Завершено:** 12/12 задач (100%)
+**Текущий шаг:** ✅ Все задачи выполнены!
 
 ## Следующие шаги
 1. ✅ ~~Завершить утилиты snapping~~
 2. ✅ ~~Интегрировать в drag & drop~~
 3. ✅ ~~Интегрировать в keyboard movement~~
 4. ✅ ~~Добавить визуальную индикацию~~
-5. 🔄 Добавить UI controls (NEXT)
+5. ✅ ~~Добавить UI controls~~
+
+🎉 **Snap to Guides полностью реализован!**
 
 ## Что реализовано
 
@@ -78,9 +80,11 @@
 2. `src/stores/slices/canvas.ts` - initial state и методы toggleSnapToGuides, setSnapLine, clearSnapLine
 3. `src/lib/utils.ts` - функции findNearestGuide и snapToGuides (с snappedGuide return)
 4. `src/features/elements/hooks/useElementDrag.ts` - интеграция snap в drag & drop с visual indicator
-5. `src/lib/useKeyboardShortcuts.ts` - интеграция snap в arrow keys movement с visual indicator
+5. `src/lib/useKeyboardShortcuts.ts` - интеграция snap в arrow keys + keyboard shortcut Ctrl+Shift+;
 6. `src/components/canvas/SnapIndicator.tsx` - компонент красной линии (100ms)
 7. `src/components/editor/Canvas.tsx` - рендеринг SnapIndicator
+8. `src/app/layout/BottomToolbar.tsx` - toggle кнопка с иконкой Crosshair
+9. `src/components/editor/KeyboardShortcutsHelp.tsx` - добавлен shortcut в справку
 
 ### Как работает сейчас:
 - При drag элемента проверяются все edges (left, right, top, bottom, center)
@@ -90,6 +94,9 @@
 - Guides имеют приоритет над grid snapping
 - При snap показывается красная линия (1px) на 100ms в позиции guide
 - Snap indicator автоматически исчезает через 100ms
+- Toggle кнопка в BottomToolbar с иконкой Crosshair
+- Keyboard shortcut: Ctrl+Shift+; для переключения
+- Active state visualization (кнопка подсвечивается когда snap включен)
 
 ## Заметки
 - Snap работает только если snapToGuides: true
@@ -97,6 +104,11 @@
 - При snap к guide, grid snapping игнорируется
 - Threshold 5px работает в canvas coordinates (не зависит от zoom)
 
-## Следующий коммит
-После завершения Phase 3 сделать коммит:
-"Snap to Guides - Phase 3 (visual feedback) (83%)"
+## Финальный коммит
+"Snap to Guides - ЗАВЕРШЕНО (Phase 4 - UI Controls) (100%)"
+
+Все 4 фазы реализованы:
+✅ Phase 1: Core functionality
+✅ Phase 2: Integration (drag & arrow keys)
+✅ Phase 3: Visual feedback (red line indicator)
+✅ Phase 4: UI Controls (button + shortcut)

@@ -23,6 +23,7 @@ import {
   History,
   Grid,
   Magnet,
+  Crosshair,
   HelpCircle,
 } from 'lucide-react'
 
@@ -69,6 +70,8 @@ export function BottomToolbar({ onToggleComments, onToggleVersionHistory, onTogg
   const toggleGrid = useEditorStore((s) => s.toggleGrid)
   const snapToGrid = useEditorStore((s) => s.snapToGrid)
   const toggleSnapToGrid = useEditorStore((s) => s.toggleSnapToGrid)
+  const snapToGuides = useEditorStore((s) => s.snapToGuides)
+  const toggleSnapToGuides = useEditorStore((s) => s.toggleSnapToGuides)
 
   return (
     <div className="h-16 bg-white border-t border-neutral-200 flex items-center justify-center px-4 gap-4">
@@ -153,6 +156,14 @@ export function BottomToolbar({ onToggleComments, onToggleVersionHistory, onTogg
         label={`${snapToGrid ? 'Отключить' : 'Включить'} привязку к сетке (Ctrl+Shift+')`}
         onClick={toggleSnapToGrid}
         active={snapToGrid}
+      />
+
+      {/* Snap to Guides Toggle */}
+      <ToolbarButton
+        icon={<Crosshair size={18} />}
+        label={`${snapToGuides ? 'Отключить' : 'Включить'} привязку к направляющим (Ctrl+Shift+;)`}
+        onClick={toggleSnapToGuides}
+        active={snapToGuides}
       />
 
       <div className="w-px h-8 bg-neutral-200" />

@@ -62,6 +62,7 @@ export function useKeyboardShortcuts() {
   const toggleRulers = useEditorStore((s) => s.toggleRulers)
   const toggleGrid = useEditorStore((s) => s.toggleGrid)
   const toggleSnapToGrid = useEditorStore((s) => s.toggleSnapToGrid)
+  const toggleSnapToGuides = useEditorStore((s) => s.toggleSnapToGuides)
   const snapToGrid = useEditorStore((s) => s.snapToGrid)
   const snapToGuides = useEditorStore((s) => s.snapToGuides)
   const gridSize = useEditorStore((s) => s.gridSize)
@@ -454,6 +455,13 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Toggle Snap to Guides: Ctrl/Cmd + Shift + ;
+      if (isCtrl && e.shiftKey && key === ';') {
+        e.preventDefault()
+        toggleSnapToGuides()
+        return
+      }
+
       // Navigate to Next Frame: Page Down
       if (key === 'pagedown') {
         e.preventDefault()
@@ -565,6 +573,7 @@ export function useKeyboardShortcuts() {
     toggleRulers,
     toggleGrid,
     toggleSnapToGrid,
+    toggleSnapToGuides,
     snapToGrid,
     snapToGuides,
     gridSize,

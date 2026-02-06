@@ -103,6 +103,7 @@ const shortcuts: ShortcutCategory[] = [
     shortcuts: [
       { keys: "Ctrl+'", description: 'Показать/скрыть сетку' },
       { keys: "Ctrl+Shift+'", description: 'Привязка к сетке' },
+      { keys: 'Ctrl+Shift+;', description: 'Привязка к направляющим' },
       { keys: 'Ctrl+R', description: 'Показать/скрыть линейки' },
       { keys: 'Ctrl+\\', description: 'Показать/скрыть UI панели' },
     ],
