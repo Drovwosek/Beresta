@@ -22,6 +22,7 @@ export const initialCanvasState: CanvasState = {
   altPressed: false,  // Alt key not pressed initially
   uiVisible: true,  // Show UI panels by default
   clipboard: [],  // Empty clipboard initially
+  toastMessage: null,  // No toast message initially
 }
 
 export const createCanvasSlice: SliceCreator<CanvasActions> = (set, _get) => ({
@@ -370,5 +371,17 @@ export const createCanvasSlice: SliceCreator<CanvasActions> = (set, _get) => ({
     } else if (newIds.length > 1) {
       selectMultiple(newIds)
     }
+  },
+
+  showToast: (message) => {
+    set((state) => {
+      state.toastMessage = message
+    })
+  },
+
+  clearToast: () => {
+    set((state) => {
+      state.toastMessage = null
+    })
   },
 })

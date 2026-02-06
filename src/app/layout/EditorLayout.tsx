@@ -8,6 +8,7 @@ import { CommentsPanel } from '@/components/editor/CommentsPanel'
 import { VersionHistoryPanel } from '@/components/editor/VersionHistoryPanel'
 import { AutosaveIndicator } from '@/components/editor/AutosaveIndicator'
 import { KeyboardShortcutsHelp } from '@/components/editor/KeyboardShortcutsHelp'
+import { Toast } from '@/components/ui/Toast'
 import { StageProvider } from '@/contexts/StageContext'
 import { useAutosave } from '@/hooks/useAutosave'
 import { useEditorStore } from '@/stores'
@@ -18,6 +19,8 @@ export function EditorLayout() {
   const [isVersionHistoryOpen, setIsVersionHistoryOpen] = useState(false)
   const [isShortcutsHelpOpen, setIsShortcutsHelpOpen] = useState(false)
   const uiVisible = useEditorStore((s) => s.uiVisible)
+  const toastMessage = useEditorStore((s) => s.toastMessage)
+  const clearToast = useEditorStore((s) => s.clearToast)
 
   // Enable autosave
   useAutosave()
@@ -84,6 +87,11 @@ export function EditorLayout() {
           isOpen={isShortcutsHelpOpen}
           onClose={() => setIsShortcutsHelpOpen(false)}
         />
+
+        {/* Toast Notification */}
+        {toastMessage && (
+          <Toast message={toastMessage} onClose={clearToast} />
+        )}
       </div>
     </StageProvider>
   )

@@ -84,5 +84,18 @@ export const createSelectionSlice: SliceCreator<SelectionActions> = (set, get) =
         state.selectedIds = allIds
       }
     })
+
+    // Show toast notification
+    const { showToast } = get()
+    const count = similarIds.length
+    if (count === 0) {
+      showToast('Похожие элементы не найдены')
+    } else if (count === 1) {
+      showToast('1 похожий элемент выделен')
+    } else if (count < 5) {
+      showToast(`${count} похожих элемента выделено`)
+    } else {
+      showToast(`${count} похожих элементов выделено`)
+    }
   },
 })

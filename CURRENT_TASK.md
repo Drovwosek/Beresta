@@ -1,7 +1,7 @@
 # Текущая задача: Smart Selection (Умное выделение)
 
 **Начато:** 2026-02-06
-**Статус:** Phase 1 завершена (33% done)
+**Статус:** Phase 1-2 завершены (75% done)
 **Приоритет:** HIGH
 **Время оценка:** 3-4 часа
 
@@ -18,16 +18,16 @@
 - [x] Выделить все найденные элементы
 
 ### Phase 2: User feedback
-- [ ] Показать toast с количеством найденных
-- [ ] Toast исчезает через 2 секунды
-- [ ] Анимация toast (fade in/out)
+- [x] Показать toast с количеством найденных
+- [x] Toast исчезает через 2 секунды
+- [x] Анимация toast (fade in/out)
 
 ### Phase 3: Advanced selection
-- [ ] Alt+Ctrl+Click - выделение только по цвету
-- [ ] Shift+Ctrl+Click - добавить к текущему выделению
+- [x] Alt+Ctrl+Click - выделение только по цвету
+- [x] Shift+Ctrl+Click - добавить к текущему выделению
 
 ### Phase 4: Polish
-- [ ] Ignore locked elements
+- [x] Ignore locked elements
 - [ ] Highlight найденные элементы визуально
 - [ ] Keyboard shortcut hint в UI
 
@@ -95,14 +95,14 @@ function findSimilarElements(
 
 ## Прогресс
 
-**Завершено:** 4/12 задач (33%)
-**Текущий шаг:** Phase 2 - User feedback (NEXT)
+**Завершено:** 10/12 задач (83%)
+**Текущий шаг:** Phase 4 - Polish (почти готово)
 
 ## Следующие шаги
 1. ✅ Добавить Ctrl+Click handler
 2. ✅ Создать findSimilarElements функцию
-3. 🔄 Добавить toast notification (NEXT)
-4. ⏳ Alt+Ctrl+Click режим
+3. ✅ Добавить toast notification
+4. ✅ Alt+Ctrl+Click режим
 
 ## Что нужно реализовать
 

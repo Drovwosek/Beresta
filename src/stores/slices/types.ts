@@ -111,6 +111,7 @@ export interface CanvasState {
   altPressed: boolean  // Alt key pressed (for measurements)
   uiVisible: boolean  // Show/Hide UI panels
   clipboard: Element[]  // Copied elements for paste
+  toastMessage: string | null  // Toast notification message
 }
 
 export interface PathState {
@@ -252,6 +253,8 @@ export interface CanvasActions {
   toggleUI: () => void  // Show/Hide UI panels
   copyElements: () => void  // Copy selected elements to clipboard
   pasteElements: () => void  // Paste elements from clipboard
+  showToast: (message: string) => void  // Show toast notification
+  clearToast: () => void  // Clear toast notification
 }
 
 export interface AlignmentActions {
