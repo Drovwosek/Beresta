@@ -342,3 +342,13 @@
 - Сортировка фреймов по порядку (order property)
 - navigateToNextFrame и navigateToPreviousFrame в CanvasActions
 - Работает только для frame элементов на верхнем уровне (root)
+
+### ✅ Layer Ordering (управление порядком слоёв) - ЗАВЕРШЕНА
+- Ctrl/Cmd + ]: Bring Forward - переместить слой на один уровень вверх
+- Ctrl/Cmd + [: Send Backward - переместить слой на один уровень вниз
+- Ctrl/Cmd + Shift + ]: Bring to Front - переместить на самый верх
+- Ctrl/Cmd + Shift + [: Send to Back - переместить в самый низ
+- Методы bringForward, sendBackward, bringToFront, sendToBack в ElementsActions
+- Работает с siblings (элементами с одним parentId)
+- Swap order для Forward/Backward, изменение на min/max order для Front/Back
+- Поддержка undo/redo для всех операций

@@ -51,6 +51,10 @@ export function useKeyboardShortcuts() {
   const navigateToNextFrame = useEditorStore((s) => s.navigateToNextFrame)
   const navigateToPreviousFrame = useEditorStore((s) => s.navigateToPreviousFrame)
   const updateElement = useEditorStore((s) => s.updateElement)
+  const bringForward = useEditorStore((s) => s.bringForward)
+  const sendBackward = useEditorStore((s) => s.sendBackward)
+  const bringToFront = useEditorStore((s) => s.bringToFront)
+  const sendToBack = useEditorStore((s) => s.sendToBack)
   const toggleUI = useEditorStore((s) => s.toggleUI)
   const toggleRulers = useEditorStore((s) => s.toggleRulers)
   const copyElements = useEditorStore((s) => s.copyElements)
@@ -281,6 +285,42 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Bring Forward: Ctrl/Cmd + ]
+      if (isCtrl && !e.shiftKey && key === ']') {
+        e.preventDefault()
+        if (selectedIds.length === 1) {
+          bringForward(selectedIds[0])
+        }
+        return
+      }
+
+      // Send Backward: Ctrl/Cmd + [
+      if (isCtrl && !e.shiftKey && key === '[') {
+        e.preventDefault()
+        if (selectedIds.length === 1) {
+          sendBackward(selectedIds[0])
+        }
+        return
+      }
+
+      // Bring to Front: Ctrl/Cmd + Shift + ]
+      if (isCtrl && e.shiftKey && key === ']') {
+        e.preventDefault()
+        if (selectedIds.length === 1) {
+          bringToFront(selectedIds[0])
+        }
+        return
+      }
+
+      // Send to Back: Ctrl/Cmd + Shift + [
+      if (isCtrl && e.shiftKey && key === '[') {
+        e.preventDefault()
+        if (selectedIds.length === 1) {
+          sendToBack(selectedIds[0])
+        }
+        return
+      }
+
       // Toggle Rulers: Ctrl/Cmd + R
       if (isCtrl && key === 'r') {
         e.preventDefault()
@@ -354,6 +394,10 @@ export function useKeyboardShortcuts() {
     navigateToNextFrame,
     navigateToPreviousFrame,
     updateElement,
+    bringForward,
+    sendBackward,
+    bringToFront,
+    sendToBack,
     toggleUI,
     toggleRulers,
     copyElements,

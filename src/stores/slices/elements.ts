@@ -108,4 +108,92 @@ export const createElementsSlice: SliceCreator<ElementsActions> = (set, get) => 
       .filter((el) => el.parentId === parentId)
       .sort((a, b) => a.order - b.order)
   },
+
+  bringForward: (id) => {
+    const { elements } = get()
+    const element = elements[id]
+    if (!element) return
+
+    // Get siblings (elements with same parent)
+    const siblings = Object.values(elements)
+      .filter((el) => el.parentId === element.parentId)
+      .sort((a, b) => a.order - b.order)
+
+    const currentIndex = siblings.findIndex((el) => el.id === id)
+    if (currentIndex === -1 || currentIndex === siblings.length - 1) return
+
+    // Swap order with next element
+    const nextElement = siblings[currentIndex + 1]
+    set((state) => {
+      const temp = state.elements[id].order
+      state.elements[id].order = state.elements[nextElement.id].order
+      state.elements[nextElement.id].order = temp
+    })
+    get().pushHistory()
+  },
+
+  sendBackward: (id) => {
+    const { elements } = get()
+    const element = elements[id]
+    if (!element) return
+
+    // Get siblings (elements with same parent)
+    const siblings = Object.values(elements)
+      .filter((el) => el.parentId === element.parentId)
+      .sort((a, b) => a.order - b.order)
+
+    const currentIndex = siblings.findIndex((el) => el.id === id)
+    if (currentIndex === -1 || currentIndex === 0) return
+
+    // Swap order with previous element
+    const prevElement = siblings[currentIndex - 1]
+    set((state) => {
+      const temp = state.elements[id].order
+      state.elements[id].order = state.elements[prevElement.id].order
+      state.elements[prevElement.id].order = temp
+    })
+    get().pushHistory()
+  },
+
+  bringToFront: (id) => {
+    const { elements } = get()
+    const element = elements[id]
+    if (!element) return
+
+    // Get siblings (elements with same parent)
+    const siblings = Object.values(elements)
+      .filter((el) => el.parentId === element.parentId)
+      .sort((a, b) => a.order - b.order)
+
+    const currentIndex = siblings.findIndex((el) => el.id === id)
+    if (currentIndex === -1 || currentIndex === siblings.length - 1) return
+
+    // Move to end
+    set((state) => {
+      const maxOrder = Math.max(...siblings.map((el) => el.order))
+      state.elements[id].order = maxOrder + 1
+    })
+    get().pushHistory()
+  },
+
+  sendToBack: (id) => {
+    const { elements } = get()
+    const element = elements[id]
+    if (!element) return
+
+    // Get siblings (elements with same parent)
+    const siblings = Object.values(elements)
+      .filter((el) => el.parentId === element.parentId)
+      .sort((a, b) => a.order - b.order)
+
+    const currentIndex = siblings.findIndex((el) => el.id === id)
+    if (currentIndex === -1 || currentIndex === 0) return
+
+    // Move to beginning
+    set((state) => {
+      const minOrder = Math.min(...siblings.map((el) => el.order))
+      state.elements[id].order = minOrder - 1
+    })
+    get().pushHistory()
+  },
 })

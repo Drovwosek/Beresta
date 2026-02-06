@@ -188,6 +188,10 @@ export interface ElementsActions {
   deleteElement: (id: string) => void
   deleteSelectedElements: () => void
   duplicateElement: (id: string) => string | null
+  bringForward: (id: string) => void  // Move element one layer up
+  sendBackward: (id: string) => void  // Move element one layer down
+  bringToFront: (id: string) => void  // Move element to top layer
+  sendToBack: (id: string) => void  // Move element to bottom layer
   getElementById: (id: string) => Element | undefined
   getSelectedElements: () => Element[]
   getChildrenOf: (parentId: string | null) => Element[]
