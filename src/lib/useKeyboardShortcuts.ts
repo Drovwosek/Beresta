@@ -46,6 +46,8 @@ export function useKeyboardShortcuts() {
   const zoomIn = useEditorStore((s) => s.zoomIn)
   const zoomOut = useEditorStore((s) => s.zoomOut)
   const setZoom = useEditorStore((s) => s.setZoom)
+  const zoomToFit = useEditorStore((s) => s.zoomToFit)
+  const zoomToSelection = useEditorStore((s) => s.zoomToSelection)
   const updateElement = useEditorStore((s) => s.updateElement)
   const toggleUI = useEditorStore((s) => s.toggleUI)
   const copyElements = useEditorStore((s) => s.copyElements)
@@ -262,6 +264,20 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Zoom to Fit: Ctrl/Cmd + 1
+      if (isCtrl && key === '1') {
+        e.preventDefault()
+        zoomToFit()
+        return
+      }
+
+      // Zoom to Selection: Ctrl/Cmd + 2
+      if (isCtrl && key === '2') {
+        e.preventDefault()
+        zoomToSelection()
+        return
+      }
+
       // Toggle UI visibility: Ctrl/Cmd + \
       if (isCtrl && key === '\\') {
         e.preventDefault()
@@ -309,6 +325,8 @@ export function useKeyboardShortcuts() {
     zoomIn,
     zoomOut,
     setZoom,
+    zoomToFit,
+    zoomToSelection,
     updateElement,
     toggleUI,
     copyElements,

@@ -211,6 +211,8 @@ export interface CanvasActions {
   zoomIn: () => void
   zoomOut: () => void
   resetView: () => void
+  zoomToFit: () => void  // Zoom to fit all content
+  zoomToSelection: () => void  // Zoom to fit selected elements
   setPan: (x: number, y: number) => void
   panBy: (dx: number, dy: number) => void
   setCanvasSize: (width: number, height: number) => void

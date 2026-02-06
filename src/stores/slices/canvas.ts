@@ -73,6 +73,93 @@ export const createCanvasSlice: SliceCreator<CanvasActions> = (set, _get) => ({
     })
   },
 
+  zoomToFit: () => {
+    const { elements, canvasWidth, canvasHeight } = _get()
+    const allElements = Object.values(elements)
+
+    if (allElements.length === 0) return
+
+    // Calculate bounds of all elements
+    let minX = Infinity
+    let minY = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+
+    allElements.forEach((el) => {
+      minX = Math.min(minX, el.x)
+      minY = Math.min(minY, el.y)
+      maxX = Math.max(maxX, el.x + el.width)
+      maxY = Math.max(maxY, el.y + el.height)
+    })
+
+    const boundsWidth = maxX - minX
+    const boundsHeight = maxY - minY
+    const boundsCenterX = minX + boundsWidth / 2
+    const boundsCenterY = minY + boundsHeight / 2
+
+    // Calculate zoom to fit with 10% padding
+    const padding = 0.9
+    const zoomX = (canvasWidth / boundsWidth) * padding
+    const zoomY = (canvasHeight / boundsHeight) * padding
+    const newZoom = Math.min(Math.max(Math.min(zoomX, zoomY), 0.1), 10)
+
+    // Center the bounds in viewport
+    const viewportCenterX = canvasWidth / 2
+    const viewportCenterY = canvasHeight / 2
+    const newPanX = viewportCenterX - boundsCenterX * newZoom
+    const newPanY = viewportCenterY - boundsCenterY * newZoom
+
+    set((state) => {
+      state.zoom = newZoom
+      state.panX = newPanX
+      state.panY = newPanY
+    })
+  },
+
+  zoomToSelection: () => {
+    const { elements, selectedIds, canvasWidth, canvasHeight } = _get()
+
+    if (selectedIds.length === 0) return
+
+    const selectedElements = selectedIds.map((id) => elements[id]).filter(Boolean)
+
+    // Calculate bounds of selected elements
+    let minX = Infinity
+    let minY = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+
+    selectedElements.forEach((el) => {
+      minX = Math.min(minX, el.x)
+      minY = Math.min(minY, el.y)
+      maxX = Math.max(maxX, el.x + el.width)
+      maxY = Math.max(maxY, el.y + el.height)
+    })
+
+    const boundsWidth = maxX - minX
+    const boundsHeight = maxY - minY
+    const boundsCenterX = minX + boundsWidth / 2
+    const boundsCenterY = minY + boundsHeight / 2
+
+    // Calculate zoom to fit with 20% padding
+    const padding = 0.8
+    const zoomX = (canvasWidth / boundsWidth) * padding
+    const zoomY = (canvasHeight / boundsHeight) * padding
+    const newZoom = Math.min(Math.max(Math.min(zoomX, zoomY), 0.1), 10)
+
+    // Center the bounds in viewport
+    const viewportCenterX = canvasWidth / 2
+    const viewportCenterY = canvasHeight / 2
+    const newPanX = viewportCenterX - boundsCenterX * newZoom
+    const newPanY = viewportCenterY - boundsCenterY * newZoom
+
+    set((state) => {
+      state.zoom = newZoom
+      state.panX = newPanX
+      state.panY = newPanY
+    })
+  },
+
   setPan: (x, y) => {
     set((state) => {
       state.panX = x
