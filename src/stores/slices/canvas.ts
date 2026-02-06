@@ -18,6 +18,8 @@ export const initialCanvasState: CanvasState = {
   snapLine: null,  // No snap indicator initially
   showRulers: true,  // Show rulers by default
   guides: [],  // No guides initially
+  hoveredElementId: null,  // No hovered element initially
+  altPressed: false,  // Alt key not pressed initially
   uiVisible: true,  // Show UI panels by default
   clipboard: [],  // Empty clipboard initially
 }
@@ -276,6 +278,18 @@ export const createCanvasSlice: SliceCreator<CanvasActions> = (set, _get) => ({
   clearSnapLine: () => {
     set((state) => {
       state.snapLine = null
+    })
+  },
+
+  setHoveredElement: (elementId) => {
+    set((state) => {
+      state.hoveredElementId = elementId
+    })
+  },
+
+  setAltPressed: (pressed) => {
+    set((state) => {
+      state.altPressed = pressed
     })
   },
 

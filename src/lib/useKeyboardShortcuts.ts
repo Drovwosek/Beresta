@@ -68,11 +68,17 @@ export function useKeyboardShortcuts() {
   const gridSize = useEditorStore((s) => s.gridSize)
   const guides = useEditorStore((s) => s.guides)
   const setSnapLine = useEditorStore((s) => s.setSnapLine)
+  const setAltPressed = useEditorStore((s) => s.setAltPressed)
   const copyElements = useEditorStore((s) => s.copyElements)
   const pasteElements = useEditorStore((s) => s.pasteElements)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Track Alt key for measurements
+      if (e.altKey) {
+        setAltPressed(true)
+      }
+
       // Ignore if typing in an input
       if (
         e.target instanceof HTMLInputElement ||
@@ -528,8 +534,19 @@ export function useKeyboardShortcuts() {
       }
     }
 
+    const handleKeyUp = (e: KeyboardEvent) => {
+      // Track Alt key release for measurements
+      if (!e.altKey) {
+        setAltPressed(false)
+      }
+    }
+
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener('keyup', handleKeyUp)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('keyup', handleKeyUp)
+    }
   }, [
     setTool,
     currentTool,
@@ -579,6 +596,7 @@ export function useKeyboardShortcuts() {
     gridSize,
     guides,
     setSnapLine,
+    setAltPressed,
     copyElements,
     pasteElements,
   ])

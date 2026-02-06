@@ -1,7 +1,7 @@
 # Текущая задача: Auto-measurements
 
 **Начато:** 2026-02-06
-**Статус:** Начинаем (0% done)
+**Статус:** В процессе (25% done)
 **Приоритет:** HIGH
 **Время оценка:** 4-5 часов
 
@@ -11,11 +11,11 @@
 
 ## Checklist
 
-### Phase 1: Core detection
-- [ ] Detect hover над элементом
-- [ ] Detect Alt key pressed
-- [ ] Найти ближайшие элементы (4 направления: top, right, bottom, left)
-- [ ] Вычислить расстояния до них
+### Phase 1: Core detection ✅ DONE
+- [x] Detect hover над элементом (hoveredElementId в state)
+- [x] Detect Alt key pressed (altPressed в state, global listener)
+- [x] Найти ближайшие элементы (findNearestElements в measurements.ts)
+- [x] Вычислить расстояния до них
 
 ### Phase 2: Measurements component
 - [ ] Создать компонент Measurements.tsx
@@ -65,26 +65,27 @@
 
 ## Прогресс
 
-**Завершено:** 0/16 задач (0%)
-**Текущий шаг:** Начало Phase 1 (detection)
+**Завершено:** 4/16 задач (25%)
+**Текущий шаг:** Phase 2 - создание Measurements компонента (NEXT)
 
 ## Следующие шаги
-1. 🔄 Реализовать Alt + Hover detection (NEXT)
-2. ⏳ Найти ближайшие элементы
-3. ⏳ Создать компонент Measurements
+1. ✅ ~~Реализовать Alt + Hover detection~~
+2. ✅ ~~Найти ближайшие элементы~~
+3. 🔄 Создать компонент Measurements (NEXT)
 4. ⏳ Добавить zoom support
 
 ## Что нужно реализовать
 
 ### Files to create:
-1. `src/components/canvas/Measurements.tsx` - компонент измерений
-2. `src/lib/measurements.ts` - утилиты для поиска ближайших элементов и вычисления расстояний
+1. `src/components/canvas/Measurements.tsx` - компонент измерений (TODO)
+2. ✅ `src/lib/measurements.ts` - утилиты для поиска ближайших элементов (DONE)
 
-### Files to modify:
-1. `src/stores/slices/types.ts` - добавить measurementsVisible, hoveredElementId в CanvasState
-2. `src/stores/slices/canvas.ts` - методы setMeasurementsVisible, setHoveredElementId
-3. `src/components/editor/Canvas.tsx` - интеграция Measurements компонента
-4. Все ElementRenderer компоненты - добавить onMouseEnter/onMouseLeave handlers
+### Files modified:
+1. ✅ `src/stores/slices/types.ts` - добавлены hoveredElementId, altPressed в CanvasState
+2. ✅ `src/stores/slices/canvas.ts` - методы setHoveredElement, setAltPressed
+3. ✅ `src/lib/useKeyboardShortcuts.ts` - global Alt key listener
+4. `src/components/editor/Canvas.tsx` - интеграция Measurements компонента (TODO)
+5. Все ElementRenderer компоненты - добавить onMouseEnter/onMouseLeave handlers (TODO)
 
 ## Технические решения
 

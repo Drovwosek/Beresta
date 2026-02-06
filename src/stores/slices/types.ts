@@ -107,6 +107,8 @@ export interface CanvasState {
   snapLine: { type: 'horizontal' | 'vertical'; position: number } | null  // Visual snap indicator
   showRulers: boolean  // Show/Hide rulers
   guides: Guide[]  // Horizontal and vertical guides
+  hoveredElementId: string | null  // Element currently hovered (for measurements)
+  altPressed: boolean  // Alt key pressed (for measurements)
   uiVisible: boolean  // Show/Hide UI panels
   clipboard: Element[]  // Copied elements for paste
 }
@@ -239,6 +241,8 @@ export interface CanvasActions {
   toggleSnapToGuides: () => void  // Toggle snap to guides
   setSnapLine: (type: 'horizontal' | 'vertical', position: number) => void  // Show snap indicator
   clearSnapLine: () => void  // Hide snap indicator
+  setHoveredElement: (elementId: string | null) => void  // Set hovered element for measurements
+  setAltPressed: (pressed: boolean) => void  // Set Alt key state for measurements
   toggleRulers: () => void  // Show/Hide rulers
   addGuide: (type: 'horizontal' | 'vertical', position: number) => string  // Add guide, returns id
   removeGuide: (id: string) => void  // Remove guide
