@@ -97,6 +97,7 @@ export interface CanvasState {
   showGrid: boolean
   gridSize: number
   uiVisible: boolean  // Show/Hide UI panels
+  clipboard: Element[]  // Copied elements for paste
 }
 
 export interface PathState {
@@ -216,6 +217,8 @@ export interface CanvasActions {
   setBackgroundColor: (color: string) => void
   toggleGrid: () => void
   toggleUI: () => void  // Show/Hide UI panels
+  copyElements: () => void  // Copy selected elements to clipboard
+  pasteElements: () => void  // Paste elements from clipboard
 }
 
 export interface AlignmentActions {

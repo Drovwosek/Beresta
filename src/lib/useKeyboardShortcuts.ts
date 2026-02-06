@@ -48,6 +48,8 @@ export function useKeyboardShortcuts() {
   const setZoom = useEditorStore((s) => s.setZoom)
   const updateElement = useEditorStore((s) => s.updateElement)
   const toggleUI = useEditorStore((s) => s.toggleUI)
+  const copyElements = useEditorStore((s) => s.copyElements)
+  const pasteElements = useEditorStore((s) => s.pasteElements)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -92,6 +94,20 @@ export function useKeyboardShortcuts() {
             select(newId)
           }
         }
+        return
+      }
+
+      // Copy: Ctrl+C (without Alt - Ctrl+Alt+C is for Copy Styles)
+      if (isCtrl && key === 'c' && !e.altKey) {
+        e.preventDefault()
+        copyElements()
+        return
+      }
+
+      // Paste: Ctrl+V (without Alt - Ctrl+Alt+V is for Paste Styles)
+      if (isCtrl && key === 'v' && !e.altKey) {
+        e.preventDefault()
+        pasteElements()
         return
       }
 
@@ -295,5 +311,7 @@ export function useKeyboardShortcuts() {
     setZoom,
     updateElement,
     toggleUI,
+    copyElements,
+    pasteElements,
   ])
 }

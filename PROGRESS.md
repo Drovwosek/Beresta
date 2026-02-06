@@ -277,3 +277,11 @@
 - Работает для всех элементов (rectangle, ellipse, image, text, и т.д.)
 - scaleX: -1 для flip horizontal, scaleY: -1 для flip vertical
 - Применяется в всех рендерерах через Konva scaleX/scaleY props
+
+### ✅ Copy/Paste Elements - ЗАВЕРШЕНА
+- Ctrl/Cmd + C: Копирование выбранных элементов в буфер обмена
+- Ctrl/Cmd + V: Вставка элементов из буфера обмена со смещением (+ 20px по X и Y)
+- Поддержка копирования/вставки нескольких элементов одновременно
+- Автоматическое выделение вставленных элементов
+- Добавлен clipboard в CanvasState для хранения скопированных элементов
+- Отличается от Ctrl+Alt+C/V (Copy/Paste Styles) и Ctrl+D (Duplicate)
