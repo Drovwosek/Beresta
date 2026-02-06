@@ -696,12 +696,44 @@ function DesignPanel({ selectedElements, updateElement }: DesignPanelProps) {
           }
           className="w-full px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
         >
+          {/* Normal */}
           <option value="normal">Обычный</option>
-          <option value="multiply">Умножение</option>
-          <option value="screen">Экран</option>
-          <option value="overlay">Перекрытие</option>
-          <option value="darken">Затемнение</option>
-          <option value="lighten">Осветление</option>
+
+          {/* Darken Modes */}
+          <optgroup label="Затемнение">
+            <option value="darken">Затемнение</option>
+            <option value="multiply">Умножение</option>
+            <option value="color-burn">Затемнение основы</option>
+          </optgroup>
+
+          {/* Lighten Modes */}
+          <optgroup label="Осветление">
+            <option value="lighten">Осветление</option>
+            <option value="screen">Экран</option>
+            <option value="color-dodge">Осветление основы</option>
+            <option value="add">Добавление</option>
+          </optgroup>
+
+          {/* Contrast Modes */}
+          <optgroup label="Контраст">
+            <option value="overlay">Перекрытие</option>
+            <option value="soft-light">Мягкий свет</option>
+            <option value="hard-light">Жёсткий свет</option>
+          </optgroup>
+
+          {/* Inversion Modes */}
+          <optgroup label="Инверсия">
+            <option value="difference">Разница</option>
+            <option value="exclusion">Исключение</option>
+          </optgroup>
+
+          {/* Component Modes */}
+          <optgroup label="Компонент">
+            <option value="hue">Цветовой тон</option>
+            <option value="saturation">Насыщенность</option>
+            <option value="color">Цветность</option>
+            <option value="luminosity">Яркость</option>
+          </optgroup>
         </select>
       </Section>
 

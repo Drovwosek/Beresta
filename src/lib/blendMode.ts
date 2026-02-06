@@ -27,12 +27,34 @@ export type GlobalCompositeOperation =
   | 'luminosity'
 
 export const BLEND_MODE_MAP: Record<string, GlobalCompositeOperation> = {
+  // Normal
   normal: 'source-over',
-  multiply: 'multiply',
-  screen: 'screen',
-  overlay: 'overlay',
+
+  // Darken Modes
   darken: 'darken',
+  multiply: 'multiply',
+  'color-burn': 'color-burn',
+
+  // Lighten Modes
   lighten: 'lighten',
+  screen: 'screen',
+  'color-dodge': 'color-dodge',
+  add: 'lighter', // Linear Dodge (Add)
+
+  // Contrast Modes
+  overlay: 'overlay',
+  'soft-light': 'soft-light',
+  'hard-light': 'hard-light',
+
+  // Inversion Modes
+  difference: 'difference',
+  exclusion: 'exclusion',
+
+  // Component Modes
+  hue: 'hue',
+  saturation: 'saturation',
+  color: 'color',
+  luminosity: 'luminosity',
 }
 
 export function getGlobalCompositeOperation(blendMode: string): GlobalCompositeOperation {

@@ -88,7 +88,7 @@
 - [x] Dashed Stroke
 - [x] Drop Shadow
 - [x] Layer Blur
-- [x] Blend Modes (Normal, Multiply, Screen, Overlay, Darken, Lighten)
+- [x] Blend Modes (19 режимов: Normal, Darken, Multiply, Color Burn, Lighten, Screen, Color Dodge, Add, Overlay, Soft Light, Hard Light, Difference, Exclusion, Hue, Saturation, Color, Luminosity)
 - [x] Alignment Tools
 - [x] Distribute Spacing
 - [x] Import Images (PNG/JPG)
@@ -186,6 +186,7 @@
 - [x] Advanced Text ✅ (списки, стили абзацев, регистр, декорации)
 - [x] Комментарии и аннотации ✅
 - [x] Version History ✅
+- [x] All Blend Modes ✅ (19 режимов наложения)
 - [ ] Real-time Collaboration
 
 ---
@@ -225,6 +226,15 @@
 - Удаление автосохранённых версий
 - Сохранение при закрытии вкладки (beforeunload)
 - Кнопка включения/выключения автосохранения
+
+### ✅ All Blend Modes - ЗАВЕРШЕНА
+- 19 режимов наложения (полный набор Canvas API)
+- **Darken Modes:** Darken, Multiply, Color Burn
+- **Lighten Modes:** Lighten, Screen, Color Dodge, Add (Linear Dodge)
+- **Contrast Modes:** Overlay, Soft Light, Hard Light
+- **Inversion Modes:** Difference, Exclusion
+- **Component Modes:** Hue, Saturation, Color, Luminosity
+- UI с группировкой режимов в dropdown (optgroup)
 
 ---
 
