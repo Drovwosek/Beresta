@@ -267,6 +267,29 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Tab: Select next sibling
+      if (key === 'tab' && !isCtrl && !e.altKey) {
+        if (selectedIds.length === 1) {
+          e.preventDefault()
+          const element = elements[selectedIds[0]]
+          if (element) {
+            // Get siblings (same parent)
+            const siblings = Object.values(elements)
+              .filter((el) => el.parentId === element.parentId)
+              .sort((a, b) => a.order - b.order)
+
+            const currentIndex = siblings.findIndex((el) => el.id === selectedIds[0])
+            if (currentIndex !== -1) {
+              const nextIndex = e.shiftKey
+                ? (currentIndex - 1 + siblings.length) % siblings.length  // Shift+Tab: previous
+                : (currentIndex + 1) % siblings.length  // Tab: next
+              select(siblings[nextIndex].id)
+            }
+          }
+        }
+        return
+      }
+
       // Present: P (without modifiers, but not in present mode)
       if (!isCtrl && !e.altKey && !e.shiftKey && key === 'p' && !presentMode) {
         // Check if we have frames to present
