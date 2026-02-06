@@ -57,6 +57,7 @@ export function useKeyboardShortcuts() {
   const sendToBack = useEditorStore((s) => s.sendToBack)
   const toggleUI = useEditorStore((s) => s.toggleUI)
   const toggleRulers = useEditorStore((s) => s.toggleRulers)
+  const toggleGrid = useEditorStore((s) => s.toggleGrid)
   const copyElements = useEditorStore((s) => s.copyElements)
   const pasteElements = useEditorStore((s) => s.pasteElements)
 
@@ -328,6 +329,13 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Toggle Grid: Ctrl/Cmd + '
+      if (isCtrl && key === "'") {
+        e.preventDefault()
+        toggleGrid()
+        return
+      }
+
       // Navigate to Next Frame: Page Down
       if (key === 'pagedown') {
         e.preventDefault()
@@ -400,6 +408,7 @@ export function useKeyboardShortcuts() {
     sendToBack,
     toggleUI,
     toggleRulers,
+    toggleGrid,
     copyElements,
     pasteElements,
   ])

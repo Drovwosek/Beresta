@@ -241,6 +241,7 @@
 - Ctrl/Cmd + = или + : Zoom In (увеличить)
 - Ctrl/Cmd + - : Zoom Out (уменьшить)
 - Ctrl/Cmd + 0 : Reset zoom to 100% (сбросить масштаб)
+- Ctrl/Cmd + ' : Toggle Grid (переключить сетку)
 
 ### ✅ Arrow Keys для перемещения элементов - ЗАВЕРШЕНА
 - Arrow Keys (←↑→↓): Перемещение выбранных элементов на 1px
