@@ -9,6 +9,7 @@ import { AllConnectionWires } from './ConnectionWires'
 import { LayoutGridOverlay } from './LayoutGridOverlay'
 import { CommentMarkers } from './CommentMarkers'
 import { Rulers } from './Rulers'
+import { ContextMenu } from './ContextMenu'
 import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
 import type { FrameElement } from '@/features/elements/types'
 
@@ -19,6 +20,7 @@ interface CanvasProps {
 export function Canvas({ stageRef }: CanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [stageSize, setStageSize] = useState({ width: 800, height: 600 })
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; elementId: string | null } | null>(null)
 
   // Store
   const elements = useEditorStore((s) => s.elements)
@@ -424,6 +426,37 @@ export function Canvas({ stageRef }: CanvasProps) {
     [addElement, importSVG, panX, panY, zoom]
   )
 
+  // Context menu handler
+  const handleContextMenu = useCallback(
+    (e: any) => {
+      e.evt.preventDefault()
+
+      // Get clicked element
+      const target = e.target
+      const clickedElement = target.attrs?.id
+
+      // Only show menu if clicked on an element (not background)
+      if (clickedElement && elements[clickedElement]) {
+        const stage = e.target.getStage()
+        const pointerPosition = stage.getPointerPosition()
+
+        if (pointerPosition) {
+          setContextMenu({
+            x: pointerPosition.x,
+            y: pointerPosition.y,
+            elementId: clickedElement,
+          })
+
+          // Select the element if not already selected
+          if (!selectedIds.includes(clickedElement)) {
+            select(clickedElement)
+          }
+        }
+      }
+    },
+    [elements, selectedIds, select]
+  )
+
   // Grid lines
   const gridLines = []
   if (showGrid && zoom > 0.3) {
@@ -479,6 +512,7 @@ export function Canvas({ stageRef }: CanvasProps) {
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onWheel={handleWheel}
+        onContextMenu={handleContextMenu}
       >
         {/* Grid layer */}
         <Layer listening={false}>{gridLines}</Layer>
@@ -584,6 +618,16 @@ export function Canvas({ stageRef }: CanvasProps) {
 
       {/* Rulers */}
       <Rulers containerWidth={stageSize.width} containerHeight={stageSize.height} />
+
+      {/* Context Menu */}
+      {contextMenu && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          elementId={contextMenu.elementId}
+          onClose={() => setContextMenu(null)}
+        />
+      )}
     </div>
   )
 }
