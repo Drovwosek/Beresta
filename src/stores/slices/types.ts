@@ -217,6 +217,7 @@ export interface SelectionActions {
   clearSelection: () => void
   selectAll: () => void
   setHovered: (id: string | null) => void
+  selectSimilar: (id: string, mode?: 'full' | 'color-only', addToSelection?: boolean) => void
 }
 
 export interface CanvasActions {

@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useCallback } from 'react'
 import { Group } from 'react-konva'
 import { useEditorStore } from '@/stores'
 import type { Element } from '../types'
@@ -45,6 +45,8 @@ export const ElementRenderer = memo(function ElementRenderer({
   isSelected,
 }: ElementRendererProps) {
   const setHoveredElement = useEditorStore((s) => s.setHoveredElement)
+  const selectSimilar = useEditorStore((s) => s.selectSimilar)
+  const currentTool = useEditorStore((s) => s.currentTool)
 
   if (!element.visible) {
     return null
@@ -65,8 +67,39 @@ export const ElementRenderer = memo(function ElementRenderer({
     setHoveredElement(null)
   }
 
+  // Intercept clicks for smart selection (Ctrl+Click)
+  const handleClick = useCallback((e: any) => {
+    // Only handle smart selection, let individual renderers handle normal selection
+    if (element.locked || currentTool !== 'select') return
+
+    const isCtrl = e.evt.ctrlKey || e.evt.metaKey
+    const isAlt = e.evt.altKey
+    const isShift = e.evt.shiftKey
+
+    // Smart Selection modes
+    if (isCtrl && !isAlt && !isShift) {
+      // Ctrl+Click - full smart selection (type + size + color + stroke)
+      e.cancelBubble = true
+      selectSimilar(element.id, 'full', false)
+    } else if (isCtrl && isAlt && !isShift) {
+      // Alt+Ctrl+Click - color-only smart selection
+      e.cancelBubble = true
+      selectSimilar(element.id, 'color-only', false)
+    } else if (isCtrl && !isAlt && isShift) {
+      // Shift+Ctrl+Click - add similar to selection
+      e.cancelBubble = true
+      selectSimilar(element.id, 'full', true)
+    }
+    // Otherwise, let the renderer handle normal selection
+  }, [element.id, element.locked, currentTool, selectSimilar])
+
   return (
-    <Group onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+    <Group
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onClick={handleClick}
+      onTap={handleClick}
+    >
       <Renderer element={element} isSelected={isSelected} />
     </Group>
   )

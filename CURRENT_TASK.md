@@ -1,7 +1,7 @@
 # Текущая задача: Smart Selection (Умное выделение)
 
 **Начато:** 2026-02-06
-**Статус:** Начинаем (0% done)
+**Статус:** Phase 1 завершена (33% done)
 **Приоритет:** HIGH
 **Время оценка:** 3-4 часа
 
@@ -12,10 +12,10 @@
 ## Checklist
 
 ### Phase 1: Core functionality
-- [ ] Добавить Ctrl+Click handler в Canvas
-- [ ] Создать функцию findSimilarElements(element, allElements)
-- [ ] Критерии поиска: тип, размер (±10%), цвет, stroke
-- [ ] Выделить все найденные элементы
+- [x] Добавить Ctrl+Click handler в Canvas
+- [x] Создать функцию findSimilarElements(element, allElements)
+- [x] Критерии поиска: тип, размер (±10%), цвет, stroke
+- [x] Выделить все найденные элементы
 
 ### Phase 2: User feedback
 - [ ] Показать toast с количеством найденных
@@ -95,13 +95,13 @@ function findSimilarElements(
 
 ## Прогресс
 
-**Завершено:** 0/12 задач (0%)
-**Текущий шаг:** Phase 1 - Core functionality (NEXT)
+**Завершено:** 4/12 задач (33%)
+**Текущий шаг:** Phase 2 - User feedback (NEXT)
 
 ## Следующие шаги
-1. 🔄 Добавить Ctrl+Click handler (NEXT)
-2. ⏳ Создать findSimilarElements функцию
-3. ⏳ Добавить toast notification
+1. ✅ Добавить Ctrl+Click handler
+2. ✅ Создать findSimilarElements функцию
+3. 🔄 Добавить toast notification (NEXT)
 4. ⏳ Alt+Ctrl+Click режим
 
 ## Что нужно реализовать

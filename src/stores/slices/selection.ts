@@ -1,4 +1,6 @@
 import type { SliceCreator, SelectionState, SelectionActions } from './types'
+import { findSimilarElements } from '@/lib/smartSelection'
+import type { SelectionMode } from '@/lib/smartSelection'
 
 export const initialSelectionState: SelectionState = {
   selectedIds: [],
@@ -52,6 +54,35 @@ export const createSelectionSlice: SliceCreator<SelectionActions> = (set, get) =
   setHovered: (id) => {
     set((state) => {
       state.hoveredId = id
+    })
+  },
+
+  selectSimilar: (id, mode: SelectionMode = 'full', addToSelection = false) => {
+    const state = get()
+    const targetElement = state.elements[id]
+
+    if (!targetElement) return
+
+    // Find all similar elements
+    const similarIds = findSimilarElements(targetElement, state.elements, mode)
+
+    // Include the target element itself
+    const allIds = [id, ...similarIds]
+
+    set((state) => {
+      if (addToSelection) {
+        // Add to current selection (Shift+Ctrl+Click)
+        const newIds = [...state.selectedIds]
+        allIds.forEach((newId) => {
+          if (!newIds.includes(newId)) {
+            newIds.push(newId)
+          }
+        })
+        state.selectedIds = newIds
+      } else {
+        // Replace selection (Ctrl+Click)
+        state.selectedIds = allIds
+      }
     })
   },
 })
