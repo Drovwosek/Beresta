@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useEditorStore } from '@/stores'
 import { cn } from '@/lib/utils'
 import {
@@ -19,6 +19,8 @@ import {
   PieChart,
   Component,
   Palette,
+  Search,
+  X,
 } from 'lucide-react'
 import type { ElementType } from '@/features/elements/types'
 import { FramePresetsPanel } from '@/components/editor/FramePresetsPanel'
@@ -43,6 +45,7 @@ const elementIcons: Record<ElementType, React.ReactNode> = {
 
 export function LeftPanel() {
   const [activeTab, setActiveTab] = useState<'layers' | 'presets' | 'styles'>('layers')
+  const [searchQuery, setSearchQuery] = useState('')
   const documentName = useEditorStore((s) => s.documentName)
   const setDocumentName = useEditorStore((s) => s.setDocumentName)
   const elements = useEditorStore((s) => s.elements)
@@ -57,6 +60,28 @@ export function LeftPanel() {
     .map((id) => elements[id])
     .filter(Boolean)
     .sort((a, b) => b.order - a.order)
+
+  // Filter elements by search query
+  const filteredElements = useMemo(() => {
+    if (!searchQuery.trim()) return rootElements
+
+    const query = searchQuery.toLowerCase()
+
+    // Recursively check if element or any child matches
+    const matchesQuery = (elementId: string): boolean => {
+      const element = elements[elementId]
+      if (!element) return false
+
+      // Check if name matches
+      if (element.name.toLowerCase().includes(query)) return true
+
+      // Check children
+      const children = Object.values(elements).filter((el) => el.parentId === elementId)
+      return children.some((child) => matchesQuery(child.id))
+    }
+
+    return rootElements.filter((el) => matchesQuery(el.id))
+  }, [rootElements, searchQuery, elements])
 
   const handleSelect = (id: string, e: React.MouseEvent) => {
     if (e.shiftKey || e.ctrlKey || e.metaKey) {
@@ -120,14 +145,38 @@ export function LeftPanel() {
 
       {/* Content */}
       {activeTab === 'layers' && (
-        <div className="flex-1 overflow-y-auto">
-          {rootElements.length === 0 ? (
-            <div className="p-4 text-center text-sm text-neutral-400">
-              Нет элементов
+        <>
+          {/* Search field */}
+          <div className="p-2 border-b border-neutral-200">
+            <div className="relative">
+              <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Поиск слоёв..."
+                className="w-full pl-7 pr-7 py-1.5 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
-          ) : (
-            <div className="py-1">
-              {rootElements.map((element) => (
+          </div>
+
+          {/* Layers list */}
+          <div className="flex-1 overflow-y-auto">
+            {filteredElements.length === 0 ? (
+              <div className="p-4 text-center text-sm text-neutral-400">
+                {searchQuery ? 'Ничего не найдено' : 'Нет элементов'}
+              </div>
+            ) : (
+              <div className="py-1">
+                {filteredElements.map((element) => (
                 <LayerItem
                   key={element.id}
                   element={element}
@@ -144,7 +193,8 @@ export function LeftPanel() {
               ))}
             </div>
           )}
-        </div>
+          </div>
+        </>
       )}
       {activeTab === 'presets' && <FramePresetsPanel />}
       {activeTab === 'styles' && <StylesPanel />}
