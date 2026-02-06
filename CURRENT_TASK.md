@@ -1,83 +1,184 @@
-# Текущая задача: Auto-measurements
+# Текущая задача: Smart Selection (Умное выделение)
 
 **Начато:** 2026-02-06
-**Статус:** ✅ ЗАВЕРШЕНО (100%)
+**Статус:** Начинаем (0% done)
 **Приоритет:** HIGH
-**Время оценка:** 4-5 часов
+**Время оценка:** 3-4 часа
 
 ## Описание
-Реализация автоматических измерений расстояний между элементами при hover с зажатым Alt (как Dev Mode в Figma).
-Показывает расстояния до ближайших элементов и размеры самого элемента.
+Реализация умного выделения элементов - Ctrl+Click для выделения всех похожих элементов.
+Как в Figma - ускоряет работу с повторяющимися элементами.
 
 ## Checklist
 
-### Phase 1: Core detection ✅ DONE
-- [x] Detect hover над элементом (hoveredElementId в state)
-- [x] Detect Alt key pressed (altPressed в state, global listener)
-- [x] Найти ближайшие элементы (findNearestElements в measurements.ts)
-- [x] Вычислить расстояния до них
+### Phase 1: Core functionality
+- [ ] Добавить Ctrl+Click handler в Canvas
+- [ ] Создать функцию findSimilarElements(element, allElements)
+- [ ] Критерии поиска: тип, размер (±10%), цвет, stroke
+- [ ] Выделить все найденные элементы
 
-### Phase 2: Measurements component ✅ DONE
-- [x] Создать компонент Measurements.tsx
-- [x] Рендерить measurement lines (красные линии)
-- [x] Показывать размеры расстояний (monospace font)
-- [x] Показывать размеры самого элемента (width x height)
+### Phase 2: User feedback
+- [ ] Показать toast с количеством найденных
+- [ ] Toast исчезает через 2 секунды
+- [ ] Анимация toast (fade in/out)
 
-### Phase 3: Zoom support ✅ DONE
-- [x] Правильное масштабирование линий при zoom (strokeWidth={1 / zoom})
-- [x] Правильное масштабирование текста при zoom (fontSize={11 / zoom})
-- [x] Поддержка pan offset (Layer x={panX} y={panY})
+### Phase 3: Advanced selection
+- [ ] Alt+Ctrl+Click - выделение только по цвету
+- [ ] Shift+Ctrl+Click - добавить к текущему выделению
 
-### Phase 4: Polish ✅ DONE
-- [x] Цвет линий: #FF0000 (красный)
-- [x] Толщина линий: 1px
-- [x] Шрифт: monospace, 11px
-- [x] Background для текста: white с padding 2px
-- [x] Только для ближайших элементов (не всех)
+### Phase 4: Polish
+- [ ] Ignore locked elements
+- [ ] Highlight найденные элементы визуально
+- [ ] Keyboard shortcut hint в UI
+
+## Технические детали
+
+### Trigger
+- **Ctrl+Click** на элемент → выделить все похожие
+- **Alt+Ctrl+Click** → выделить только по цвету
+- **Shift+Ctrl+Click** → добавить к текущему выделению
+
+### Критерии похожести (по умолчанию)
+1. **Тип элемента** - exact match (rectangle, ellipse, text, etc.)
+2. **Размер** - ±10% tolerance (width и height)
+3. **Цвет fills** - exact match (первый fill)
+4. **Stroke** - exact match (цвет и толщина)
+
+### Критерии для Alt+Ctrl+Click (только цвет)
+1. **Цвет fills** - exact match (первый fill)
+
+### Алгоритм
+```typescript
+function findSimilarElements(
+  targetElement: Element,
+  allElements: Record<string, Element>,
+  mode: 'full' | 'color-only'
+): Element[] {
+  const similar: Element[] = []
+
+  Object.values(allElements).forEach((element) => {
+    // Skip target itself
+    if (element.id === targetElement.id) return
+
+    // Skip locked elements
+    if (element.locked) return
+
+    if (mode === 'full') {
+      // Check type
+      if (element.type !== targetElement.type) return
+
+      // Check size (±10% tolerance)
+      const widthMatch = Math.abs(element.width - targetElement.width) / targetElement.width <= 0.1
+      const heightMatch = Math.abs(element.height - targetElement.height) / targetElement.height <= 0.1
+      if (!widthMatch || !heightMatch) return
+
+      // Check fills
+      const targetFill = targetElement.fills?.[0]
+      const elementFill = element.fills?.[0]
+      if (!compareFills(targetFill, elementFill)) return
+
+      // Check stroke
+      if (!compareStrokes(targetElement.stroke, element.stroke)) return
+    } else {
+      // Color-only mode
+      const targetFill = targetElement.fills?.[0]
+      const elementFill = element.fills?.[0]
+      if (!compareFills(targetFill, elementFill)) return
+    }
+
+    similar.push(element)
+  })
+
+  return similar
+}
+```
 
 ## Прогресс
 
-**Завершено:** 16/16 задач (100%)
-**Текущий шаг:** ✅ Все задачи выполнены!
+**Завершено:** 0/12 задач (0%)
+**Текущий шаг:** Phase 1 - Core functionality (NEXT)
 
-## Что реализовано
+## Следующие шаги
+1. 🔄 Добавить Ctrl+Click handler (NEXT)
+2. ⏳ Создать findSimilarElements функцию
+3. ⏳ Добавить toast notification
+4. ⏳ Alt+Ctrl+Click режим
 
-### Files created:
-1. ✅ `src/lib/measurements.ts` - утилита findNearestElements
-2. ✅ `src/components/canvas/Measurements.tsx` - компонент визуализации
+## Что нужно реализовать
 
-### Files modified:
-1. ✅ `src/stores/slices/types.ts` - добавлены hoveredElementId, altPressed
-2. ✅ `src/stores/slices/canvas.ts` - методы setHoveredElement, setAltPressed
-3. ✅ `src/lib/useKeyboardShortcuts.ts` - global Alt key listener
-4. ✅ `src/components/editor/Canvas.tsx` - интеграция Measurements компонента
-5. ✅ `src/features/elements/renderers/ElementRenderer.tsx` - hover handlers
+### Files to create:
+1. `src/lib/smartSelection.ts` - функции findSimilarElements, compareFills, compareStrokes
+2. `src/components/editor/Toast.tsx` - toast notification компонент (опционально)
 
-## Как работает
+### Files to modify:
+1. `src/components/editor/Canvas.tsx` - добавить Ctrl+Click handler
+2. `src/stores/slices/types.ts` - возможно добавить toast state (опционально)
 
-### Trigger
-- Alt + Hover над элементом → показать measurements
+## Технические решения
 
-### Алгоритм
-1. При hover элемента → setHoveredElement(elementId)
-2. При нажатии Alt → setAltPressed(true)
-3. Если оба условия true → Measurements компонент активен
-4. findNearestElements находит ближайшие в 4 направлениях
-5. Рендерятся красные линии с текстом расстояний
-6. Показываются размеры hoveredного элемента (width × height)
+### Как детектить Ctrl+Click
+```typescript
+const handleElementClick = (elementId: string, e: KonvaEventObject<MouseEvent>) => {
+  const isCtrl = e.evt.ctrlKey || e.evt.metaKey
+  const isAlt = e.evt.altKey
+  const isShift = e.evt.shiftKey
 
-### Визуализация
-- Красные линии (#FF0000) между элементами
-- Толщина: 1px (масштабируется с zoom)
-- Текст: monospace font, 11px (масштабируется с zoom)
-- Background: white с padding 2px
-- Поддержка zoom и pan
+  if (isCtrl && !isAlt && !isShift) {
+    // Ctrl+Click - full selection
+    selectSimilar(elementId, 'full')
+  } else if (isCtrl && isAlt && !isShift) {
+    // Alt+Ctrl+Click - color only
+    selectSimilar(elementId, 'color-only')
+  } else if (isCtrl && !isAlt && isShift) {
+    // Shift+Ctrl+Click - add to selection
+    selectSimilar(elementId, 'full', true)
+  }
+}
+```
+
+### Как сравнить fills
+```typescript
+function compareFills(fill1: Fill | undefined, fill2: Fill | undefined): boolean {
+  // Both empty
+  if (!fill1 && !fill2) return true
+
+  // One empty, one not
+  if (!fill1 || !fill2) return false
+
+  // Different types
+  if (fill1.type !== fill2.type) return false
+
+  // Solid fills
+  if (fill1.type === 'solid' && fill2.type === 'solid') {
+    return fill1.color === fill2.color && fill1.opacity === fill2.opacity
+  }
+
+  // Градиенты - упрощенное сравнение
+  // (можно расширить для точного сравнения)
+  return false
+}
+```
+
+### Toast notification
+Можно использовать простой div с position: fixed или библиотеку типа react-hot-toast.
+
+Простой вариант:
+```typescript
+// Показать toast
+showToast(`${count} похожих элементов выделено`)
+
+// Toast компонент
+<div className="fixed bottom-4 right-4 bg-gray-900 text-white px-4 py-2 rounded-lg shadow-lg">
+  {message}
+</div>
+```
+
+## Заметки
+- Smart Selection не должен выделять locked элементы
+- Toast должен быть ненавязчивым (2 сек, потом исчезает)
+- При Shift+Ctrl+Click - добавлять к текущему выделению, не заменять
+- Size tolerance 10% - достаточно гибко для практики
 
 ## Следующий коммит
-"Auto-measurements - ЗАВЕРШЕНО ✅ (100%)"
-
-Все фазы реализованы:
-✅ Phase 1: Core detection
-✅ Phase 2: Measurements component
-✅ Phase 3: Zoom support
-✅ Phase 4: Polish
+После завершения Phase 1-2 сделать коммит:
+"Smart Selection - Phase 1-2 (core + toast) (~50%)"
