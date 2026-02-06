@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useEditorStore } from '@/stores'
 import type { ToolType } from '@/features/tools/types'
-import { snapToGrid as snapValue } from '@/lib/utils'
+import { snapToGrid as snapValue, snapToGuides as snapToGuidesUtil } from '@/lib/utils'
 
 const toolShortcuts: Record<string, ToolType> = {
   v: 'select',
@@ -63,7 +63,9 @@ export function useKeyboardShortcuts() {
   const toggleGrid = useEditorStore((s) => s.toggleGrid)
   const toggleSnapToGrid = useEditorStore((s) => s.toggleSnapToGrid)
   const snapToGrid = useEditorStore((s) => s.snapToGrid)
+  const snapToGuides = useEditorStore((s) => s.snapToGuides)
   const gridSize = useEditorStore((s) => s.gridSize)
+  const guides = useEditorStore((s) => s.guides)
   const copyElements = useEditorStore((s) => s.copyElements)
   const pasteElements = useEditorStore((s) => s.pasteElements)
 
@@ -236,8 +238,18 @@ export function useKeyboardShortcuts() {
               let newX = element.x + dx
               let newY = element.y + dy
 
-              // Snap to grid if enabled
-              if (snapToGrid) {
+              // Snap to guides (priority over grid)
+              if (snapToGuides && guides.length > 0) {
+                const snapped = snapToGuidesUtil(
+                  { x: newX, y: newY, width: element.width, height: element.height },
+                  guides,
+                  5 // threshold
+                )
+                newX = snapped.x
+                newY = snapped.y
+              }
+              // Snap to grid if enabled (and not snapped to guides)
+              else if (snapToGrid) {
                 newX = snapValue(newX, gridSize)
                 newY = snapValue(newY, gridSize)
               }
@@ -548,7 +560,9 @@ export function useKeyboardShortcuts() {
     toggleGrid,
     toggleSnapToGrid,
     snapToGrid,
+    snapToGuides,
     gridSize,
+    guides,
     copyElements,
     pasteElements,
   ])

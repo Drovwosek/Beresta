@@ -1,7 +1,7 @@
 # Текущая задача: Snap to Guides
 
 **Начато:** 2026-02-06
-**Статус:** В процессе (50% done)
+**Статус:** В процессе (58% done)
 **Приоритет:** HIGH
 **Время оценка:** 2-3 часа
 
@@ -18,9 +18,9 @@
 - [x] Создать функцию `findNearestGuide` в lib/utils.ts
 - [x] Создать функцию `snapToGuides` в lib/utils.ts
 
-### Phase 2: Integration - В ПРОЦЕССЕ
+### Phase 2: Integration ✅ DONE
 - [x] Интегрировать snap в useElementDrag hook
-- [ ] Интегрировать snap в Arrow Keys (useKeyboardShortcuts)
+- [x] Интегрировать snap в Arrow Keys (useKeyboardShortcuts)
 - [x] Snap для всех краёв элемента: left, right, top, bottom, center
 
 ### Phase 3: Visual feedback
@@ -61,14 +61,14 @@
 
 ## Прогресс
 
-**Завершено:** 6/12 задач (50%)
-**Текущий шаг:** Интеграция в keyboard shortcuts (arrow keys)
+**Завершено:** 7/12 задач (58%)
+**Текущий шаг:** Визуальная индикация snap (Phase 3)
 
 ## Следующие шаги
 1. ✅ ~~Завершить утилиты snapping~~
 2. ✅ ~~Интегрировать в drag & drop~~
-3. 🔄 Интегрировать в keyboard movement (NEXT)
-4. ⏳ Добавить визуальную индикацию
+3. ✅ ~~Интегрировать в keyboard movement~~
+4. 🔄 Добавить визуальную индикацию (NEXT)
 5. ⏳ Добавить UI controls
 
 ## Что реализовано
@@ -78,9 +78,11 @@
 2. `src/stores/slices/canvas.ts` - initial state и метод toggleSnapToGuides
 3. `src/lib/utils.ts` - функции findNearestGuide и snapToGuides
 4. `src/features/elements/hooks/useElementDrag.ts` - интеграция snap в drag & drop
+5. `src/lib/useKeyboardShortcuts.ts` - интеграция snap в arrow keys movement
 
 ### Как работает сейчас:
 - При drag элемента проверяются все edges (left, right, top, bottom, center)
+- При перемещении Arrow Keys проверяются все edges аналогично drag
 - Если edge находится в пределах 5px от guide, элемент прилипает к guide
 - Priority: left > center > right для X, top > center > bottom для Y
 - Guides имеют приоритет над grid snapping
@@ -92,5 +94,5 @@
 - Threshold 5px работает в canvas coordinates (не зависит от zoom)
 
 ## Следующий коммит
-После завершения integration в arrow keys сделать коммит:
-"WIP: Snap to Guides - core functionality и drag integration (50%)"
+После завершения Phase 2 сделать коммит:
+"Snap to Guides - Phase 1-2 (core + integration) (58%)"
