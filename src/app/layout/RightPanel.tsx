@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useEditorStore } from '@/stores'
-import type { Element, InstanceElement, ComponentElement, ComponentSetElement, FrameElement, LayoutConstraints, LayoutGrid as LayoutGridType_, LayoutGridType, UniformGrid, ColumnGrid, RowGrid } from '@/features/elements/types'
+import type { Element, InstanceElement, ComponentElement, ComponentSetElement, FrameElement, LayoutConstraints, LayoutGrid as LayoutGridType_, LayoutGridType, UniformGrid, ColumnGrid, RowGrid, CornerRadius } from '@/features/elements/types'
 import { DEFAULT_CONSTRAINTS } from '@/features/elements/types'
 import { GradientEditor } from '@/components/editor/GradientEditor'
 import { EffectsEditor } from '@/components/editor/EffectsEditor'
@@ -210,6 +210,16 @@ function DesignPanel({ selectedElements, updateElement }: DesignPanelProps) {
           />
         </div>
       </Section>
+
+      {/* Corner Radius - показывать для rectangle, frame */}
+      {!multipleSelected && ['rectangle', 'frame'].includes(element.type) && (
+        <Section title="Радиус углов">
+          <CornerRadiusControls
+            element={element as any}
+            updateElement={updateElement}
+          />
+        </Section>
+      )}
 
       {/* Polygon Settings */}
       {element.type === 'polygon' && (
@@ -2041,5 +2051,133 @@ function ComponentSetControls({ element }: ComponentSetControlsProps) {
         </div>
       </div>
     </Section>
+  )
+}
+
+// Corner Radius Controls Component
+interface CornerRadiusControlsProps {
+  element: { id: string; cornerRadius: CornerRadius }
+  updateElement: (id: string, updates: any) => void
+}
+
+function CornerRadiusControls({ element, updateElement }: CornerRadiusControlsProps) {
+  const [independentCorners, setIndependentCorners] = useState(false)
+
+  // Check if corners are uniform
+  const isUniform =
+    element.cornerRadius.topLeft === element.cornerRadius.topRight &&
+    element.cornerRadius.topLeft === element.cornerRadius.bottomRight &&
+    element.cornerRadius.topLeft === element.cornerRadius.bottomLeft
+
+  // Get uniform value (use topLeft if uniform, otherwise 0)
+  const uniformValue = isUniform ? element.cornerRadius.topLeft : 0
+
+  const handleUniformChange = (value: number) => {
+    updateElement(element.id, {
+      cornerRadius: {
+        topLeft: value,
+        topRight: value,
+        bottomRight: value,
+        bottomLeft: value,
+      },
+    })
+  }
+
+  const handleIndependentChange = (corner: keyof CornerRadius, value: number) => {
+    updateElement(element.id, {
+      cornerRadius: {
+        ...element.cornerRadius,
+        [corner]: value,
+      },
+    })
+  }
+
+  return (
+    <div className="space-y-3">
+      {/* Toggle between uniform and independent */}
+      <div className="flex items-center justify-between">
+        <label className="text-xs text-neutral-500">
+          {independentCorners ? 'Независимые углы' : 'Общий радиус'}
+        </label>
+        <button
+          onClick={() => setIndependentCorners(!independentCorners)}
+          className="text-xs text-blue-500 hover:text-blue-600"
+        >
+          {independentCorners ? 'Общий' : 'Независимые'}
+        </button>
+      </div>
+
+      {independentCorners ? (
+        /* Independent corners */
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="text-xs text-neutral-400 block mb-1">Верх-лево</label>
+            <input
+              type="number"
+              min="0"
+              max="500"
+              value={element.cornerRadius.topLeft}
+              onChange={(e) => handleIndependentChange('topLeft', parseFloat(e.target.value) || 0)}
+              className="w-full px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-neutral-400 block mb-1">Верх-право</label>
+            <input
+              type="number"
+              min="0"
+              max="500"
+              value={element.cornerRadius.topRight}
+              onChange={(e) => handleIndependentChange('topRight', parseFloat(e.target.value) || 0)}
+              className="w-full px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-neutral-400 block mb-1">Низ-лево</label>
+            <input
+              type="number"
+              min="0"
+              max="500"
+              value={element.cornerRadius.bottomLeft}
+              onChange={(e) => handleIndependentChange('bottomLeft', parseFloat(e.target.value) || 0)}
+              className="w-full px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-neutral-400 block mb-1">Низ-право</label>
+            <input
+              type="number"
+              min="0"
+              max="500"
+              value={element.cornerRadius.bottomRight}
+              onChange={(e) => handleIndependentChange('bottomRight', parseFloat(e.target.value) || 0)}
+              className="w-full px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+        </div>
+      ) : (
+        /* Uniform radius */
+        <div>
+          <div className="flex items-center gap-2">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={uniformValue}
+              onChange={(e) => handleUniformChange(parseFloat(e.target.value))}
+              className="flex-1"
+            />
+            <input
+              type="number"
+              min="0"
+              max="500"
+              value={uniformValue}
+              onChange={(e) => handleUniformChange(parseFloat(e.target.value) || 0)}
+              className="w-16 px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+        </div>
+      )}
+    </div>
   )
 }

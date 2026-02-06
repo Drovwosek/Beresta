@@ -263,3 +263,10 @@
 - Pattern Fill реализован (7 паттернов: полосы, точки, сетка, шахматная доска, перекрёстная штриховка)
 - Constraints работают для дочерних элементов внутри фреймов
 - Layout Grids поддерживают множественные сетки на одном фрейме
+
+### ✅ Individual Corner Radius - ЗАВЕРШЕНА
+- UI контроль для радиуса углов (rectangle и frame)
+- Uniform mode: общий радиус для всех углов (slider + number input)
+- Independent mode: отдельный контроль для каждого угла (topLeft, topRight, bottomLeft, bottomRight)
+- Переключатель между режимами
+- CornerRadius уже поддерживался в типах, но не было UI
