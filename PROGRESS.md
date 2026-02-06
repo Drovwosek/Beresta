@@ -79,6 +79,7 @@
 - [x] Star Tool
 - [x] Text Tool
 - [x] Frame Tool + Presets
+- [x] Clip Content (обрезка по границам фрейма)
 - [x] Group Elements
 - [x] Layers Panel
 - [x] Solid Fill

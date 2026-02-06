@@ -140,6 +140,25 @@ function DesignPanel({ selectedElements, updateElement }: DesignPanelProps) {
         <LayoutGridsControls element={element as FrameElement} />
       )}
 
+      {/* Clip Content - показывать для фреймов */}
+      {!multipleSelected && element.type === 'frame' && (
+        <Section title="Обрезка содержимого">
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              checked={(element as FrameElement).clipContent}
+              onChange={(e) =>
+                updateElement(element.id, {
+                  clipContent: e.target.checked,
+                })
+              }
+              className="w-4 h-4 rounded border-neutral-300 text-blue-500 focus:ring-blue-500 focus:ring-offset-0"
+            />
+            <span className="text-neutral-700">Обрезать по границам фрейма</span>
+          </label>
+        </Section>
+      )}
+
       {/* Constraints - показывать для элементов внутри фрейма */}
       {!multipleSelected && element.parentId && (
         <ConstraintsControls element={element} />
