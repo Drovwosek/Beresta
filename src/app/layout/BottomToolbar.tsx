@@ -20,6 +20,7 @@ import {
   ZoomOut,
   Undo2,
   Redo2,
+  History,
 } from 'lucide-react'
 
 interface ToolButton {
@@ -47,9 +48,10 @@ const tools: ToolButton[] = [
 
 interface BottomToolbarProps {
   onToggleComments: () => void
+  onToggleVersionHistory: () => void
 }
 
-export function BottomToolbar({ onToggleComments }: BottomToolbarProps) {
+export function BottomToolbar({ onToggleComments, onToggleVersionHistory }: BottomToolbarProps) {
   const currentTool = useEditorStore((s) => s.currentTool)
   const setTool = useEditorStore((s) => s.setTool)
   const zoom = useEditorStore((s) => s.zoom)
@@ -134,6 +136,13 @@ export function BottomToolbar({ onToggleComments }: BottomToolbarProps) {
         icon={<MessageSquare size={18} />}
         label="Показать панель комментариев"
         onClick={onToggleComments}
+      />
+
+      {/* Version History Toggle */}
+      <ToolbarButton
+        icon={<History size={18} />}
+        label="Показать историю версий"
+        onClick={onToggleVersionHistory}
       />
     </div>
   )

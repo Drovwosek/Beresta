@@ -14,6 +14,7 @@ export type {
   StylesState,
   PrototypeState,
   CommentsState,
+  HistoryState,
   // Action types
   CoreActions,
   ElementsActions,
@@ -30,6 +31,7 @@ export type {
   StylesActions,
   PrototypeActions,
   CommentsActions,
+  HistoryActions,
   // Element types
   Element,
   Point,
@@ -63,6 +65,8 @@ export type {
   LayoutGridType,
   // Comment types
   Comment,
+  // Version types
+  EditorVersion,
   // Tool types
   ToolType,
   BooleanOperation,
@@ -84,3 +88,4 @@ export { createLayoutSlice } from './layout'
 export { initialStylesState, createStylesSlice } from './styles'
 export { initialPrototypeState, createPrototypeSlice } from './prototype'
 export { initialCommentsState, createCommentsSlice } from './comments'
+export { initialHistoryState, createHistorySlice, loadAutosavedState } from './history'

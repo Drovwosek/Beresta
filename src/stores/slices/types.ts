@@ -132,6 +132,24 @@ export interface CommentsState {
   commentMode: boolean  // When true, clicking on canvas adds a comment
 }
 
+export interface EditorVersion {
+  id: string
+  name?: string  // Optional named version (e.g., "v1.0", "Final")
+  description?: string
+  timestamp: number
+  snapshot: EditorState  // Full state snapshot
+  isAutoSave: boolean
+}
+
+export interface HistoryState {
+  versions: EditorVersion[]
+  currentVersionId: string | null
+  lastSavedAt: number | null
+  isSaving: boolean
+  autoSaveEnabled: boolean
+  autoSaveInterval: number  // in milliseconds
+}
+
 // ============================================
 // COMBINED STATE
 // ============================================
@@ -144,7 +162,8 @@ export type EditorState = CoreState &
   ComponentsState &
   StylesState &
   PrototypeState &
-  CommentsState
+  CommentsState &
+  HistoryState
 
 // ============================================
 // ACTION TYPES
@@ -345,6 +364,26 @@ export interface CommentsActions {
   getAllComments: () => Comment[]
 }
 
+export interface HistoryActions {
+  // Version management
+  createVersion: (name?: string, description?: string) => string
+  deleteVersion: (versionId: string) => void
+  restoreVersion: (versionId: string) => void
+  renameVersion: (versionId: string, name: string) => void
+  updateVersionDescription: (versionId: string, description: string) => void
+
+  // Autosave
+  autoSave: () => void
+  toggleAutoSave: () => void
+  setAutoSaveInterval: (interval: number) => void
+  setSaving: (isSaving: boolean) => void
+
+  // Utility
+  getVersions: () => EditorVersion[]
+  getCurrentVersion: () => EditorVersion | null
+  clearOldVersions: (keepCount: number) => void
+}
+
 // ============================================
 // COMBINED ACTIONS
 // ============================================
@@ -363,7 +402,8 @@ export type EditorActions = CoreActions &
   LayoutActions &
   StylesActions &
   PrototypeActions &
-  CommentsActions
+  CommentsActions &
+  HistoryActions
 
 // ============================================
 // FULL STORE TYPE
