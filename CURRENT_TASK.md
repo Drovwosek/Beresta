@@ -1,114 +1,145 @@
-# Текущая задача: Snap to Guides
+# Текущая задача: Auto-measurements
 
 **Начато:** 2026-02-06
-**Статус:** ✅ ЗАВЕРШЕНО (100%)
+**Статус:** Начинаем (0% done)
 **Приоритет:** HIGH
-**Время оценка:** 2-3 часа
+**Время оценка:** 4-5 часов
 
 ## Описание
-Реализация привязки элементов к направляющим линиям при перемещении (как в Figma).
-Элементы автоматически "прилипают" к guides при приближении на 5px.
+Реализация автоматических измерений расстояний между элементами при hover с зажатым Alt (как Dev Mode в Figma).
+Показывает расстояния до ближайших элементов и размеры самого элемента.
 
 ## Checklist
 
-### Phase 1: Core functionality ✅ DONE
-- [x] Добавить `snapToGuides: boolean` в CanvasState
-- [x] Добавить `toggleSnapToGuides` в CanvasActions
-- [x] Инициализировать snapToGuides: false в initialCanvasState
-- [x] Создать функцию `findNearestGuide` в lib/utils.ts
-- [x] Создать функцию `snapToGuides` в lib/utils.ts
+### Phase 1: Core detection
+- [ ] Detect hover над элементом
+- [ ] Detect Alt key pressed
+- [ ] Найти ближайшие элементы (4 направления: top, right, bottom, left)
+- [ ] Вычислить расстояния до них
 
-### Phase 2: Integration ✅ DONE
-- [x] Интегрировать snap в useElementDrag hook
-- [x] Интегрировать snap в Arrow Keys (useKeyboardShortcuts)
-- [x] Snap для всех краёв элемента: left, right, top, bottom, center
+### Phase 2: Measurements component
+- [ ] Создать компонент Measurements.tsx
+- [ ] Рендерить measurement lines (красные линии)
+- [ ] Показывать размеры расстояний (monospace font)
+- [ ] Показывать размеры самого элемента (width x height)
 
-### Phase 3: Visual feedback ✅ DONE
-- [x] Создать компонент SnapIndicator.tsx
-- [x] Показать красную линию при snap (100ms)
-- [x] Рендерить indicator в Canvas
+### Phase 3: Zoom support
+- [ ] Правильное масштабирование линий при zoom
+- [ ] Правильное масштабирование текста при zoom
+- [ ] Поддержка pan offset
 
-### Phase 4: UI Controls ✅ DONE
-- [x] Добавить toggle кнопку в BottomToolbar
-- [x] Добавить keyboard shortcut (Ctrl+Shift+;)
-- [x] Иконка для кнопки (Crosshair из lucide-react)
-- [x] Active state visualization
+### Phase 4: Polish
+- [ ] Цвет линий: #FF0000 (красный)
+- [ ] Толщина линий: 1px
+- [ ] Шрифт: monospace, 11px
+- [ ] Background для текста: white с padding 2px
+- [ ] Только для ближайших элементов (не всех)
 
 ## Технические детали
 
-### Threshold
-- 5px в canvas coordinates (не screen pixels!)
-- Независимо от zoom level
+### Trigger
+- Alt + Hover над элементом → показать measurements
 
-### Snap priority
-1. Guides (highest)
-2. Grid (if both enabled, guides win)
-3. Nothing
+### Measurements
+- Расстояния до 4 ближайших элементов (top, right, bottom, left)
+- Размеры hoveredного элемента (width x height)
+- Красные линии (#FF0000) толщиной 1px
+- Текст: monospace, 11px
 
-### Snap edges
-Проверять 5 точек элемента:
-- Left edge (element.x) ✅
-- Right edge (element.x + element.width) ✅
-- Top edge (element.y) ✅
-- Bottom edge (element.y + element.height) ✅
-- Center (element.x + element.width/2, element.y + element.height/2) ✅
+### Поиск ближайших элементов
+Для каждого направления (top, right, bottom, left):
+1. Найти все элементы в этом направлении
+2. Выбрать ближайший (по расстоянию до края)
+3. Вычислить расстояние между краями
 
-### Visual feedback
-- Color: #FF0000 (red)
-- Width: 1px
-- Duration: 100ms
-- Full canvas height/width
+### Visual structure
+```
+     ┌─────────────┐
+     │   Element   │
+  42px    (200x100)
+     └─────────────┘
+           ↓ 50px
+     ┌─────────────┐
+     │   Nearest   │
+```
 
 ## Прогресс
 
-**Завершено:** 12/12 задач (100%)
-**Текущий шаг:** ✅ Все задачи выполнены!
+**Завершено:** 0/16 задач (0%)
+**Текущий шаг:** Начало Phase 1 (detection)
 
 ## Следующие шаги
-1. ✅ ~~Завершить утилиты snapping~~
-2. ✅ ~~Интегрировать в drag & drop~~
-3. ✅ ~~Интегрировать в keyboard movement~~
-4. ✅ ~~Добавить визуальную индикацию~~
-5. ✅ ~~Добавить UI controls~~
+1. 🔄 Реализовать Alt + Hover detection (NEXT)
+2. ⏳ Найти ближайшие элементы
+3. ⏳ Создать компонент Measurements
+4. ⏳ Добавить zoom support
 
-🎉 **Snap to Guides полностью реализован!**
+## Что нужно реализовать
 
-## Что реализовано
+### Files to create:
+1. `src/components/canvas/Measurements.tsx` - компонент измерений
+2. `src/lib/measurements.ts` - утилиты для поиска ближайших элементов и вычисления расстояний
 
-### Files changed:
-1. `src/stores/slices/types.ts` - добавлен snapToGuides, snapLine в CanvasState; toggleSnapToGuides, setSnapLine, clearSnapLine в CanvasActions
-2. `src/stores/slices/canvas.ts` - initial state и методы toggleSnapToGuides, setSnapLine, clearSnapLine
-3. `src/lib/utils.ts` - функции findNearestGuide и snapToGuides (с snappedGuide return)
-4. `src/features/elements/hooks/useElementDrag.ts` - интеграция snap в drag & drop с visual indicator
-5. `src/lib/useKeyboardShortcuts.ts` - интеграция snap в arrow keys + keyboard shortcut Ctrl+Shift+;
-6. `src/components/canvas/SnapIndicator.tsx` - компонент красной линии (100ms)
-7. `src/components/editor/Canvas.tsx` - рендеринг SnapIndicator
-8. `src/app/layout/BottomToolbar.tsx` - toggle кнопка с иконкой Crosshair
-9. `src/components/editor/KeyboardShortcutsHelp.tsx` - добавлен shortcut в справку
+### Files to modify:
+1. `src/stores/slices/types.ts` - добавить measurementsVisible, hoveredElementId в CanvasState
+2. `src/stores/slices/canvas.ts` - методы setMeasurementsVisible, setHoveredElementId
+3. `src/components/editor/Canvas.tsx` - интеграция Measurements компонента
+4. Все ElementRenderer компоненты - добавить onMouseEnter/onMouseLeave handlers
 
-### Как работает сейчас:
-- При drag элемента проверяются все edges (left, right, top, bottom, center)
-- При перемещении Arrow Keys проверяются все edges аналогично drag
-- Если edge находится в пределах 5px от guide, элемент прилипает к guide
-- Priority: left > center > right для X, top > center > bottom для Y
-- Guides имеют приоритет над grid snapping
-- При snap показывается красная линия (1px) на 100ms в позиции guide
-- Snap indicator автоматически исчезает через 100ms
-- Toggle кнопка в BottomToolbar с иконкой Crosshair
-- Keyboard shortcut: Ctrl+Shift+; для переключения
-- Active state visualization (кнопка подсвечивается когда snap включен)
+## Технические решения
+
+### Как хранить состояние
+```typescript
+interface CanvasState {
+  // ...
+  hoveredElementId: string | null  // ID hoveredного элемента
+  altPressed: boolean  // Alt key pressed
+}
+```
+
+### Как найти ближайшие элементы
+```typescript
+function findNearestElements(
+  targetElement: Element,
+  allElements: Element[]
+): {
+  top: { element: Element; distance: number } | null
+  right: { element: Element; distance: number } | null
+  bottom: { element: Element; distance: number } | null
+  left: { element: Element; distance: number } | null
+} {
+  // Для каждого направления:
+  // 1. Отфильтровать элементы в этом направлении
+  // 2. Выбрать ближайший (min distance)
+  // 3. Вычислить расстояние между краями
+}
+```
+
+### Как рендерить measurements
+```typescript
+<Layer>
+  {/* Vertical line to top element */}
+  <Line points={[x, y1, x, y2]} stroke="#FF0000" strokeWidth={1} />
+  {/* Distance text */}
+  <Text
+    text="42px"
+    x={x}
+    y={(y1 + y2) / 2}
+    fontSize={11}
+    fontFamily="monospace"
+    fill="#000000"
+  />
+  {/* Background for text */}
+  <Rect ... fill="#FFFFFF" />
+</Layer>
+```
 
 ## Заметки
-- Snap работает только если snapToGuides: true
-- Snap имеет приоритет над grid snapping
-- При snap к guide, grid snapping игнорируется
-- Threshold 5px работает в canvas coordinates (не зависит от zoom)
+- Measurements показываются только если Alt зажат И курсор на элементе
+- Показываются только ближайшие элементы (не все)
+- Расстояния вычисляются в canvas coordinates (не screen pixels)
+- Нужно учитывать zoom и pan при рендеринге
 
-## Финальный коммит
-"Snap to Guides - ЗАВЕРШЕНО (Phase 4 - UI Controls) (100%)"
-
-Все 4 фазы реализованы:
-✅ Phase 1: Core functionality
-✅ Phase 2: Integration (drag & arrow keys)
-✅ Phase 3: Visual feedback (red line indicator)
-✅ Phase 4: UI Controls (button + shortcut)
+## Следующий коммит
+После завершения Phase 1-2 сделать коммит:
+"Auto-measurements - Phase 1-2 (detection + component) (~50%)"

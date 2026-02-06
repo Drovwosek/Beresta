@@ -9,25 +9,25 @@
 
 ## 🎯 PHASE 1: Figma-inspired UX Improvements (Приоритет HIGH)
 
-### 1.1 Snap to Guides (Привязка к направляющим) ⭐ НАЧАТЬ ЗДЕСЬ
+### 1.1 Snap to Guides (Привязка к направляющим) ✅ ЗАВЕРШЕНО
 **Время:** ~2-3 часа
 **Описание:** Элементы автоматически "прилипают" к guides при перемещении (как в Figma)
 
 **Задачи:**
-- [ ] Добавить `snapToGuides: boolean` в CanvasState
-- [ ] Создать функцию `findNearestGuide(position, guides, threshold)` в utils
-- [ ] Интегрировать snap в useElementDrag hook
-- [ ] Интегрировать snap в Arrow Keys перемещение
-- [ ] Добавить визуальную индикацию при snap (тонкая красная линия)
-- [ ] Добавить toggle кнопку в toolbar
-- [ ] Добавить keyboard shortcut (Ctrl+Shift+;)
-- [ ] Threshold distance: 5px на canvas (независимо от zoom)
+- [x] Добавить `snapToGuides: boolean` в CanvasState
+- [x] Создать функцию `findNearestGuide(position, guides, threshold)` в utils
+- [x] Интегрировать snap в useElementDrag hook
+- [x] Интегрировать snap в Arrow Keys перемещение
+- [x] Добавить визуальную индикацию при snap (тонкая красная линия)
+- [x] Добавить toggle кнопку в toolbar
+- [x] Добавить keyboard shortcut (Ctrl+Shift+;)
+- [x] Threshold distance: 5px на canvas (независимо от zoom)
 
 **Критерии готовности:**
-- Элементы прилипают к guides при drag
-- Элементы прилипают при Arrow Keys движении
-- Визуальная индикация snap момента
-- Toggle работает из UI и keyboard
+- ✅ Элементы прилипают к guides при drag
+- ✅ Элементы прилипают при Arrow Keys движении
+- ✅ Визуальная индикация snap момента
+- ✅ Toggle работает из UI и keyboard
 
 ---
 
@@ -212,9 +212,10 @@
 
 ## 📈 Progress Tracking
 
-**Общий прогресс:** 0/25 задач
+**Общий прогресс:** 1/25 задач (4%)
 **Текущая фаза:** Phase 1 - Figma UX Improvements
-**Следующая задача:** 1.1 Snap to Guides
+**Текущая задача:** 1.2 Auto-measurements
+**Завершено:** 1.1 Snap to Guides ✅
 
 ---
 
