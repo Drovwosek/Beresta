@@ -31,19 +31,19 @@
 
 ---
 
-### 1.2 Auto-measurements (Автоматические измерения)
+### 1.2 Auto-measurements (Автоматические измерения) ✅ ЗАВЕРШЕНО
 **Время:** ~4-5 часов
 **Описание:** Показ расстояний между элементами при hover (как Dev Mode в Figma)
 
 **Задачи:**
-- [ ] Создать компонент Measurements.tsx
-- [ ] Detect hover над элементом с Alt зажатым
-- [ ] Вычислить расстояния до ближайших элементов (top, right, bottom, left)
-- [ ] Рендерить measurement lines с размерами
-- [ ] Показывать размеры самого элемента (width x height)
-- [ ] Красные линии для measurements
-- [ ] Шрифт monospace для чисел
-- [ ] Поддержка zoom scaling
+- [x] Создать компонент Measurements.tsx
+- [x] Detect hover над элементом с Alt зажатым
+- [x] Вычислить расстояния до ближайших элементов (top, right, bottom, left)
+- [x] Рендерить measurement lines с размерами
+- [x] Показывать размеры самого элемента (width x height)
+- [x] Красные линии для measurements
+- [x] Шрифт monospace для чисел
+- [x] Поддержка zoom scaling
 
 ---
 
@@ -212,10 +212,12 @@
 
 ## 📈 Progress Tracking
 
-**Общий прогресс:** 1/25 задач (4%)
+**Общий прогресс:** 2/25 задач (8%)
 **Текущая фаза:** Phase 1 - Figma UX Improvements
-**Текущая задача:** 1.2 Auto-measurements
-**Завершено:** 1.1 Snap to Guides ✅
+**Текущая задача:** 1.3 Smart Selection
+**Завершено:**
+- 1.1 Snap to Guides ✅
+- 1.2 Auto-measurements ✅
 
 ---
 
