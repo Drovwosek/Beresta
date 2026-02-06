@@ -1,7 +1,7 @@
 # Текущая задача: Auto-measurements
 
 **Начато:** 2026-02-06
-**Статус:** В процессе (25% done)
+**Статус:** ✅ ЗАВЕРШЕНО (100%)
 **Приоритет:** HIGH
 **Время оценка:** 4-5 часов
 
@@ -17,130 +17,67 @@
 - [x] Найти ближайшие элементы (findNearestElements в measurements.ts)
 - [x] Вычислить расстояния до них
 
-### Phase 2: Measurements component
-- [ ] Создать компонент Measurements.tsx
-- [ ] Рендерить measurement lines (красные линии)
-- [ ] Показывать размеры расстояний (monospace font)
-- [ ] Показывать размеры самого элемента (width x height)
+### Phase 2: Measurements component ✅ DONE
+- [x] Создать компонент Measurements.tsx
+- [x] Рендерить measurement lines (красные линии)
+- [x] Показывать размеры расстояний (monospace font)
+- [x] Показывать размеры самого элемента (width x height)
 
-### Phase 3: Zoom support
-- [ ] Правильное масштабирование линий при zoom
-- [ ] Правильное масштабирование текста при zoom
-- [ ] Поддержка pan offset
+### Phase 3: Zoom support ✅ DONE
+- [x] Правильное масштабирование линий при zoom (strokeWidth={1 / zoom})
+- [x] Правильное масштабирование текста при zoom (fontSize={11 / zoom})
+- [x] Поддержка pan offset (Layer x={panX} y={panY})
 
-### Phase 4: Polish
-- [ ] Цвет линий: #FF0000 (красный)
-- [ ] Толщина линий: 1px
-- [ ] Шрифт: monospace, 11px
-- [ ] Background для текста: white с padding 2px
-- [ ] Только для ближайших элементов (не всех)
+### Phase 4: Polish ✅ DONE
+- [x] Цвет линий: #FF0000 (красный)
+- [x] Толщина линий: 1px
+- [x] Шрифт: monospace, 11px
+- [x] Background для текста: white с padding 2px
+- [x] Только для ближайших элементов (не всех)
 
-## Технические детали
+## Прогресс
+
+**Завершено:** 16/16 задач (100%)
+**Текущий шаг:** ✅ Все задачи выполнены!
+
+## Что реализовано
+
+### Files created:
+1. ✅ `src/lib/measurements.ts` - утилита findNearestElements
+2. ✅ `src/components/canvas/Measurements.tsx` - компонент визуализации
+
+### Files modified:
+1. ✅ `src/stores/slices/types.ts` - добавлены hoveredElementId, altPressed
+2. ✅ `src/stores/slices/canvas.ts` - методы setHoveredElement, setAltPressed
+3. ✅ `src/lib/useKeyboardShortcuts.ts` - global Alt key listener
+4. ✅ `src/components/editor/Canvas.tsx` - интеграция Measurements компонента
+5. ✅ `src/features/elements/renderers/ElementRenderer.tsx` - hover handlers
+
+## Как работает
 
 ### Trigger
 - Alt + Hover над элементом → показать measurements
 
-### Measurements
-- Расстояния до 4 ближайших элементов (top, right, bottom, left)
-- Размеры hoveredного элемента (width x height)
-- Красные линии (#FF0000) толщиной 1px
-- Текст: monospace, 11px
+### Алгоритм
+1. При hover элемента → setHoveredElement(elementId)
+2. При нажатии Alt → setAltPressed(true)
+3. Если оба условия true → Measurements компонент активен
+4. findNearestElements находит ближайшие в 4 направлениях
+5. Рендерятся красные линии с текстом расстояний
+6. Показываются размеры hoveredного элемента (width × height)
 
-### Поиск ближайших элементов
-Для каждого направления (top, right, bottom, left):
-1. Найти все элементы в этом направлении
-2. Выбрать ближайший (по расстоянию до края)
-3. Вычислить расстояние между краями
-
-### Visual structure
-```
-     ┌─────────────┐
-     │   Element   │
-  42px    (200x100)
-     └─────────────┘
-           ↓ 50px
-     ┌─────────────┐
-     │   Nearest   │
-```
-
-## Прогресс
-
-**Завершено:** 4/16 задач (25%)
-**Текущий шаг:** Phase 2 - создание Measurements компонента (NEXT)
-
-## Следующие шаги
-1. ✅ ~~Реализовать Alt + Hover detection~~
-2. ✅ ~~Найти ближайшие элементы~~
-3. 🔄 Создать компонент Measurements (NEXT)
-4. ⏳ Добавить zoom support
-
-## Что нужно реализовать
-
-### Files to create:
-1. `src/components/canvas/Measurements.tsx` - компонент измерений (TODO)
-2. ✅ `src/lib/measurements.ts` - утилиты для поиска ближайших элементов (DONE)
-
-### Files modified:
-1. ✅ `src/stores/slices/types.ts` - добавлены hoveredElementId, altPressed в CanvasState
-2. ✅ `src/stores/slices/canvas.ts` - методы setHoveredElement, setAltPressed
-3. ✅ `src/lib/useKeyboardShortcuts.ts` - global Alt key listener
-4. `src/components/editor/Canvas.tsx` - интеграция Measurements компонента (TODO)
-5. Все ElementRenderer компоненты - добавить onMouseEnter/onMouseLeave handlers (TODO)
-
-## Технические решения
-
-### Как хранить состояние
-```typescript
-interface CanvasState {
-  // ...
-  hoveredElementId: string | null  // ID hoveredного элемента
-  altPressed: boolean  // Alt key pressed
-}
-```
-
-### Как найти ближайшие элементы
-```typescript
-function findNearestElements(
-  targetElement: Element,
-  allElements: Element[]
-): {
-  top: { element: Element; distance: number } | null
-  right: { element: Element; distance: number } | null
-  bottom: { element: Element; distance: number } | null
-  left: { element: Element; distance: number } | null
-} {
-  // Для каждого направления:
-  // 1. Отфильтровать элементы в этом направлении
-  // 2. Выбрать ближайший (min distance)
-  // 3. Вычислить расстояние между краями
-}
-```
-
-### Как рендерить measurements
-```typescript
-<Layer>
-  {/* Vertical line to top element */}
-  <Line points={[x, y1, x, y2]} stroke="#FF0000" strokeWidth={1} />
-  {/* Distance text */}
-  <Text
-    text="42px"
-    x={x}
-    y={(y1 + y2) / 2}
-    fontSize={11}
-    fontFamily="monospace"
-    fill="#000000"
-  />
-  {/* Background for text */}
-  <Rect ... fill="#FFFFFF" />
-</Layer>
-```
-
-## Заметки
-- Measurements показываются только если Alt зажат И курсор на элементе
-- Показываются только ближайшие элементы (не все)
-- Расстояния вычисляются в canvas coordinates (не screen pixels)
-- Нужно учитывать zoom и pan при рендеринге
+### Визуализация
+- Красные линии (#FF0000) между элементами
+- Толщина: 1px (масштабируется с zoom)
+- Текст: monospace font, 11px (масштабируется с zoom)
+- Background: white с padding 2px
+- Поддержка zoom и pan
 
 ## Следующий коммит
-После завершения Phase 1-2 сделать коммит:
-"Auto-measurements - Phase 1-2 (detection + component) (~50%)"
+"Auto-measurements - ЗАВЕРШЕНО ✅ (100%)"
+
+Все фазы реализованы:
+✅ Phase 1: Core detection
+✅ Phase 2: Measurements component
+✅ Phase 3: Zoom support
+✅ Phase 4: Polish

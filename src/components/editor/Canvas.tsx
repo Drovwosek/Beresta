@@ -11,6 +11,7 @@ import { CommentMarkers } from './CommentMarkers'
 import { Rulers } from './Rulers'
 import { Guides } from './Guides'
 import { SnapIndicator } from '../canvas/SnapIndicator'
+import { Measurements } from '../canvas/Measurements'
 import { ContextMenu } from './ContextMenu'
 import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
 import type { FrameElement } from '@/features/elements/types'
@@ -614,6 +615,9 @@ export function Canvas({ stageRef }: CanvasProps) {
 
         {/* Snap indicator (shows red line when snapping) */}
         <SnapIndicator />
+
+        {/* Measurements (shows distances between elements on Alt + Hover) */}
+        <Measurements />
 
         {/* Selection layer */}
         <Layer

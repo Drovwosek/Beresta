@@ -1,4 +1,6 @@
 import { memo } from 'react'
+import { Group } from 'react-konva'
+import { useEditorStore } from '@/stores'
 import type { Element } from '../types'
 import { RectangleRenderer } from './RectangleRenderer'
 import { EllipseRenderer } from './EllipseRenderer'
@@ -42,6 +44,8 @@ export const ElementRenderer = memo(function ElementRenderer({
   element,
   isSelected,
 }: ElementRendererProps) {
+  const setHoveredElement = useEditorStore((s) => s.setHoveredElement)
+
   if (!element.visible) {
     return null
   }
@@ -53,5 +57,17 @@ export const ElementRenderer = memo(function ElementRenderer({
     return null
   }
 
-  return <Renderer element={element} isSelected={isSelected} />
+  const handleMouseEnter = () => {
+    setHoveredElement(element.id)
+  }
+
+  const handleMouseLeave = () => {
+    setHoveredElement(null)
+  }
+
+  return (
+    <Group onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+      <Renderer element={element} isSelected={isSelected} />
+    </Group>
+  )
 })
