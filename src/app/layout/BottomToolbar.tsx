@@ -23,6 +23,7 @@ import {
   History,
   Grid,
   Magnet,
+  HelpCircle,
 } from 'lucide-react'
 
 interface ToolButton {
@@ -51,9 +52,10 @@ const tools: ToolButton[] = [
 interface BottomToolbarProps {
   onToggleComments: () => void
   onToggleVersionHistory: () => void
+  onToggleShortcutsHelp: () => void
 }
 
-export function BottomToolbar({ onToggleComments, onToggleVersionHistory }: BottomToolbarProps) {
+export function BottomToolbar({ onToggleComments, onToggleVersionHistory, onToggleShortcutsHelp }: BottomToolbarProps) {
   const currentTool = useEditorStore((s) => s.currentTool)
   const setTool = useEditorStore((s) => s.setTool)
   const zoom = useEditorStore((s) => s.zoom)
@@ -167,6 +169,13 @@ export function BottomToolbar({ onToggleComments, onToggleVersionHistory }: Bott
         icon={<History size={18} />}
         label="Показать историю версий"
         onClick={onToggleVersionHistory}
+      />
+
+      {/* Keyboard Shortcuts Help */}
+      <ToolbarButton
+        icon={<HelpCircle size={18} />}
+        label="Горячие клавиши (Ctrl+/)"
+        onClick={onToggleShortcutsHelp}
       />
     </div>
   )

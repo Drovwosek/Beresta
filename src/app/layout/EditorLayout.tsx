@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import type Konva from 'konva'
 import { LeftPanel } from './LeftPanel'
 import { RightPanel } from './RightPanel'
@@ -7,6 +7,7 @@ import { Canvas } from '@/components/editor/Canvas'
 import { CommentsPanel } from '@/components/editor/CommentsPanel'
 import { VersionHistoryPanel } from '@/components/editor/VersionHistoryPanel'
 import { AutosaveIndicator } from '@/components/editor/AutosaveIndicator'
+import { KeyboardShortcutsHelp } from '@/components/editor/KeyboardShortcutsHelp'
 import { StageProvider } from '@/contexts/StageContext'
 import { useAutosave } from '@/hooks/useAutosave'
 import { useEditorStore } from '@/stores'
@@ -15,10 +16,21 @@ export function EditorLayout() {
   const stageRef = useRef<Konva.Stage>(null)
   const [isCommentsPanelOpen, setIsCommentsPanelOpen] = useState(false)
   const [isVersionHistoryOpen, setIsVersionHistoryOpen] = useState(false)
+  const [isShortcutsHelpOpen, setIsShortcutsHelpOpen] = useState(false)
   const uiVisible = useEditorStore((s) => s.uiVisible)
 
   // Enable autosave
   useAutosave()
+
+  // Listen for keyboard shortcuts help toggle
+  useEffect(() => {
+    const handleToggleShortcutsHelp = () => {
+      setIsShortcutsHelpOpen((prev) => !prev)
+    }
+
+    window.addEventListener('toggle-shortcuts-help', handleToggleShortcutsHelp)
+    return () => window.removeEventListener('toggle-shortcuts-help', handleToggleShortcutsHelp)
+  }, [])
 
   return (
     <StageProvider stageRef={stageRef}>
@@ -63,8 +75,15 @@ export function EditorLayout() {
           <BottomToolbar
             onToggleComments={() => setIsCommentsPanelOpen(!isCommentsPanelOpen)}
             onToggleVersionHistory={() => setIsVersionHistoryOpen(!isVersionHistoryOpen)}
+            onToggleShortcutsHelp={() => setIsShortcutsHelpOpen(!isShortcutsHelpOpen)}
           />
         )}
+
+        {/* Keyboard Shortcuts Help Modal */}
+        <KeyboardShortcutsHelp
+          isOpen={isShortcutsHelpOpen}
+          onClose={() => setIsShortcutsHelpOpen(false)}
+        />
       </div>
     </StageProvider>
   )

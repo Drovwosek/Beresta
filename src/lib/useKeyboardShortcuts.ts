@@ -469,6 +469,15 @@ export function useKeyboardShortcuts() {
         return
       }
 
+      // Keyboard Shortcuts Help: Ctrl/Cmd + /
+      if (isCtrl && key === '/') {
+        e.preventDefault()
+        // Dispatch custom event to open shortcuts help
+        const event = new CustomEvent('toggle-shortcuts-help')
+        window.dispatchEvent(event)
+        return
+      }
+
       // Opacity shortcuts: 0-9 (only in select mode with selected elements)
       if (!isCtrl && !e.altKey && !e.shiftKey && currentTool === 'select' && selectedIds.length > 0) {
         const numKey = parseInt(key)
