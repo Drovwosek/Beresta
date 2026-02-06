@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useEditorStore } from '@/stores'
-import { snapToGrid as snapValue } from '@/lib/utils'
+import { snapToGrid as snapValue, snapToGuides as snapToGuidesUtil } from '@/lib/utils'
 
 interface UseElementDragOptions {
   // For elements positioned by center (like Ellipse), provide offset
@@ -13,7 +13,9 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
   const moveToFrame = useEditorStore((s) => s.moveToFrame)
   const elements = useEditorStore((s) => s.elements)
   const snapToGrid = useEditorStore((s) => s.snapToGrid)
+  const snapToGuides = useEditorStore((s) => s.snapToGuides)
   const gridSize = useEditorStore((s) => s.gridSize)
+  const guides = useEditorStore((s) => s.guides)
 
   // Extract primitive values to avoid dependency issues
   const offsetX = options.centerOffset?.x ?? 0
@@ -34,8 +36,18 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
         newY -= offsetY
       }
 
-      // Snap to grid if enabled
-      if (snapToGrid) {
+      // Snap to guides (priority over grid)
+      if (snapToGuides && guides.length > 0) {
+        const snapped = snapToGuidesUtil(
+          { x: newX, y: newY, width: element.width, height: element.height },
+          guides,
+          5 // threshold in canvas pixels
+        )
+        newX = snapped.x
+        newY = snapped.y
+      }
+      // Snap to grid if enabled (and not snapped to guides)
+      else if (snapToGrid) {
         newX = snapValue(newX, gridSize)
         newY = snapValue(newY, gridSize)
       }
@@ -71,7 +83,7 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
         moveToFrame(elementId, frameId)
       }
     },
-    [elementId, elements, findFrameAtPoint, moveToFrame, updateElement, hasOffset, offsetX, offsetY, snapToGrid, gridSize]
+    [elementId, elements, findFrameAtPoint, moveToFrame, updateElement, hasOffset, offsetX, offsetY, snapToGrid, snapToGuides, gridSize, guides]
   )
 
   return { handleDragEnd }

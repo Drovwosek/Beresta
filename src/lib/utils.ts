@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { nanoid } from 'nanoid'
+import type { Guide } from '@/stores/slices/types'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -89,4 +90,112 @@ export function generateStarPoints(
  */
 export function snapToGrid(value: number, gridSize: number = 10): number {
   return Math.round(value / gridSize) * gridSize
+}
+
+/**
+ * Find nearest guide for snapping
+ * @param value - Current position value (x or y)
+ * @param guides - Array of guides to check
+ * @param type - 'horizontal' or 'vertical'
+ * @param threshold - Distance threshold for snapping (default 5px)
+ * @returns Nearest guide position or null
+ */
+export function findNearestGuide(
+  value: number,
+  guides: Guide[],
+  type: 'horizontal' | 'vertical',
+  threshold: number = 5
+): number | null {
+  const relevantGuides = guides.filter((g) => g.type === type)
+
+  if (relevantGuides.length === 0) return null
+
+  let nearestGuide: Guide | null = null
+  let minDistance = threshold
+
+  for (const guide of relevantGuides) {
+    const distance = Math.abs(guide.position - value)
+    if (distance < minDistance) {
+      minDistance = distance
+      nearestGuide = guide
+    }
+  }
+
+  return nearestGuide ? nearestGuide.position : null
+}
+
+/**
+ * Snap element edges to nearest guides
+ * @param element - Element with x, y, width, height
+ * @param guides - Array of guides
+ * @param threshold - Distance threshold (default 5px)
+ * @returns Snapped position or original position
+ */
+export function snapToGuides(
+  element: { x: number; y: number; width: number; height: number },
+  guides: Guide[],
+  threshold: number = 5
+): { x: number; y: number; snappedX: boolean; snappedY: boolean } {
+  let snappedX = false
+  let snappedY = false
+  let newX = element.x
+  let newY = element.y
+
+  // Check vertical guides (for X position)
+  // Try left edge, center, right edge
+  const leftSnap = findNearestGuide(element.x, guides, 'vertical', threshold)
+  const centerXSnap = findNearestGuide(
+    element.x + element.width / 2,
+    guides,
+    'vertical',
+    threshold
+  )
+  const rightSnap = findNearestGuide(
+    element.x + element.width,
+    guides,
+    'vertical',
+    threshold
+  )
+
+  // Priority: left > center > right
+  if (leftSnap !== null) {
+    newX = leftSnap
+    snappedX = true
+  } else if (centerXSnap !== null) {
+    newX = centerXSnap - element.width / 2
+    snappedX = true
+  } else if (rightSnap !== null) {
+    newX = rightSnap - element.width
+    snappedX = true
+  }
+
+  // Check horizontal guides (for Y position)
+  // Try top edge, center, bottom edge
+  const topSnap = findNearestGuide(element.y, guides, 'horizontal', threshold)
+  const centerYSnap = findNearestGuide(
+    element.y + element.height / 2,
+    guides,
+    'horizontal',
+    threshold
+  )
+  const bottomSnap = findNearestGuide(
+    element.y + element.height,
+    guides,
+    'horizontal',
+    threshold
+  )
+
+  // Priority: top > center > bottom
+  if (topSnap !== null) {
+    newY = topSnap
+    snappedY = true
+  } else if (centerYSnap !== null) {
+    newY = centerYSnap - element.height / 2
+    snappedY = true
+  } else if (bottomSnap !== null) {
+    newY = bottomSnap - element.height
+    snappedY = true
+  }
+
+  return { x: newX, y: newY, snappedX, snappedY }
 }
