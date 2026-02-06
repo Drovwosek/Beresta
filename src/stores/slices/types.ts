@@ -26,6 +26,7 @@ import type {
   LayoutConstraints,
   LayoutGrid,
   LayoutGridType,
+  Comment,
 } from '@/features/elements/types'
 import type { ToolType } from '@/features/tools/types'
 import type { BooleanOperation } from '@/lib/booleanOperations'
@@ -58,6 +59,7 @@ export type {
   LayoutConstraints,
   LayoutGrid,
   LayoutGridType,
+  Comment,
   ToolType,
   BooleanOperation,
 }
@@ -123,6 +125,13 @@ export interface PrototypeState {
   currentOverlayId: string | null
 }
 
+export interface CommentsState {
+  comments: Record<string, Comment>
+  selectedCommentId: string | null
+  showComments: boolean
+  commentMode: boolean  // When true, clicking on canvas adds a comment
+}
+
 // ============================================
 // COMBINED STATE
 // ============================================
@@ -134,7 +143,8 @@ export type EditorState = CoreState &
   PathState &
   ComponentsState &
   StylesState &
-  PrototypeState
+  PrototypeState &
+  CommentsState
 
 // ============================================
 // ACTION TYPES
@@ -318,6 +328,23 @@ export interface PrototypeActions {
   updatePresentSettings: (settings: Partial<PresentSettings>) => void
 }
 
+export interface CommentsActions {
+  toggleCommentMode: () => void
+  setCommentMode: (enabled: boolean) => void
+  toggleShowComments: () => void
+  addComment: (x: number, y: number, content: string, elementId?: string) => string
+  updateComment: (commentId: string, content: string) => void
+  deleteComment: (commentId: string) => void
+  selectComment: (commentId: string | null) => void
+  resolveComment: (commentId: string) => void
+  reopenComment: (commentId: string) => void
+  addReply: (commentId: string, content: string) => string
+  updateReply: (commentId: string, replyId: string, content: string) => void
+  deleteReply: (commentId: string, replyId: string) => void
+  getCommentsForElement: (elementId: string) => Comment[]
+  getAllComments: () => Comment[]
+}
+
 // ============================================
 // COMBINED ACTIONS
 // ============================================
@@ -335,7 +362,8 @@ export type EditorActions = CoreActions &
   VariantsActions &
   LayoutActions &
   StylesActions &
-  PrototypeActions
+  PrototypeActions &
+  CommentsActions
 
 // ============================================
 // FULL STORE TYPE

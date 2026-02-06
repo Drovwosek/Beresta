@@ -45,7 +45,11 @@ const tools: ToolButton[] = [
   { tool: 'comment', icon: <MessageSquare size={20} />, label: 'Комментарий', shortcut: 'C' },
 ]
 
-export function BottomToolbar() {
+interface BottomToolbarProps {
+  onToggleComments: () => void
+}
+
+export function BottomToolbar({ onToggleComments }: BottomToolbarProps) {
   const currentTool = useEditorStore((s) => s.currentTool)
   const setTool = useEditorStore((s) => s.setTool)
   const zoom = useEditorStore((s) => s.zoom)
@@ -122,6 +126,15 @@ export function BottomToolbar() {
 
       {/* Export */}
       <ExportMenu />
+
+      <div className="w-px h-8 bg-neutral-200" />
+
+      {/* Comments Panel Toggle */}
+      <ToolbarButton
+        icon={<MessageSquare size={18} />}
+        label="Показать панель комментариев"
+        onClick={onToggleComments}
+      />
     </div>
   )
 }

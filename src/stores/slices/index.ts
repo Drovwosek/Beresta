@@ -13,6 +13,7 @@ export type {
   ComponentsState,
   StylesState,
   PrototypeState,
+  CommentsState,
   // Action types
   CoreActions,
   ElementsActions,
@@ -28,6 +29,7 @@ export type {
   LayoutActions,
   StylesActions,
   PrototypeActions,
+  CommentsActions,
   // Element types
   Element,
   Point,
@@ -59,6 +61,8 @@ export type {
   LayoutConstraints,
   LayoutGrid,
   LayoutGridType,
+  // Comment types
+  Comment,
   // Tool types
   ToolType,
   BooleanOperation,
@@ -79,3 +83,4 @@ export { createVariantsSlice } from './variants'
 export { createLayoutSlice } from './layout'
 export { initialStylesState, createStylesSlice } from './styles'
 export { initialPrototypeState, createPrototypeSlice } from './prototype'
+export { initialCommentsState, createCommentsSlice } from './comments'

@@ -7,6 +7,7 @@ import { MaskedElementRenderer } from '@/features/elements/renderers/MaskedEleme
 import { SelectionBox } from './SelectionBox'
 import { AllConnectionWires } from './ConnectionWires'
 import { LayoutGridOverlay } from './LayoutGridOverlay'
+import { CommentMarkers } from './CommentMarkers'
 import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
 import type { FrameElement } from '@/features/elements/types'
 
@@ -35,8 +36,10 @@ export function Canvas({ stageRef }: CanvasProps) {
   const drawStartPoint = useEditorStore((s) => s.drawStartPoint)
   const activePathId = useEditorStore((s) => s.activePathId)
   const pathPreviewPoint = useEditorStore((s) => s.pathPreviewPoint)
+  const addComment = useEditorStore((s) => s.addComment)
 
   const setZoom = useEditorStore((s) => s.setZoom)
+  const setTool = useEditorStore((s) => s.setTool)
   const setPan = useEditorStore((s) => s.setPan)
   const panBy = useEditorStore((s) => s.panBy)
   const select = useEditorStore((s) => s.select)
@@ -219,12 +222,22 @@ export function Canvas({ stageRef }: CanvasProps) {
         return
       }
 
+      // Comment tool - add comment at clicked position
+      if (currentTool === 'comment') {
+        const content = window.prompt('Введите комментарий:')
+        if (content && content.trim()) {
+          addComment(point.x, point.y, content.trim())
+          setTool('select') // Switch back to select tool
+        }
+        return
+      }
+
       // Select tool - clicked on empty space
       if (currentTool === 'select' && e.target === e.target.getStage()) {
         clearSelection()
       }
     },
-    [currentTool, getCanvasPoint, startDrawing, addElement, select, clearSelection, rootElementIds.length]
+    [currentTool, getCanvasPoint, startDrawing, addElement, addComment, setTool, select, clearSelection, rootElementIds.length]
   )
 
   const handleMouseMove = useCallback(
@@ -517,6 +530,9 @@ export function Canvas({ stageRef }: CanvasProps) {
 
           {/* Prototype Connection Wires */}
           <AllConnectionWires />
+
+          {/* Comment Markers */}
+          <CommentMarkers zoom={zoom} />
 
           {/* Pen tool preview line */}
           {currentTool === 'pen' && activePathId && pathPreviewPoint && (() => {

@@ -13,6 +13,7 @@ import {
   initialComponentsState,
   initialStylesState,
   initialPrototypeState,
+  initialCommentsState,
   // Slice creators
   createCoreSlice,
   createElementsSlice,
@@ -28,6 +29,7 @@ import {
   createLayoutSlice,
   createStylesSlice,
   createPrototypeSlice,
+  createCommentsSlice,
 } from './slices'
 
 // Re-export types
@@ -46,6 +48,7 @@ const initialState = {
   ...initialComponentsState,
   ...initialStylesState,
   ...initialPrototypeState,
+  ...initialCommentsState,
 }
 
 // ============================================
@@ -70,6 +73,7 @@ export const useEditorStore = create<EditorStore>()(
       ...createLayoutSlice(set, get, api),
       ...createStylesSlice(set, get, api),
       ...createPrototypeSlice(set, get, api),
+      ...createCommentsSlice(set, get, api),
     }))
   )
 )
@@ -84,3 +88,6 @@ export const useCurrentTool = () => useEditorStore((state) => state.currentTool)
 export const useZoom = () => useEditorStore((state) => state.zoom)
 export const usePrototypeMode = () => useEditorStore((state) => state.prototypeMode)
 export const usePresentMode = () => useEditorStore((state) => state.presentMode)
+export const useCommentMode = () => useEditorStore((state) => state.commentMode)
+export const useShowComments = () => useEditorStore((state) => state.showComments)
+export const useComments = () => useEditorStore((state) => state.comments)

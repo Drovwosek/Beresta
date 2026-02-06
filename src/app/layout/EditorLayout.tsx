@@ -1,13 +1,15 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import type Konva from 'konva'
 import { LeftPanel } from './LeftPanel'
 import { RightPanel } from './RightPanel'
 import { BottomToolbar } from './BottomToolbar'
 import { Canvas } from '@/components/editor/Canvas'
+import { CommentsPanel } from '@/components/editor/CommentsPanel'
 import { StageProvider } from '@/contexts/StageContext'
 
 export function EditorLayout() {
   const stageRef = useRef<Konva.Stage>(null)
+  const [isCommentsPanelOpen, setIsCommentsPanelOpen] = useState(false)
 
   return (
     <StageProvider stageRef={stageRef}>
@@ -24,10 +26,16 @@ export function EditorLayout() {
 
           {/* Right Panel - Properties */}
           <RightPanel />
+
+          {/* Comments Panel */}
+          <CommentsPanel
+            isOpen={isCommentsPanelOpen}
+            onClose={() => setIsCommentsPanelOpen(false)}
+          />
         </div>
 
         {/* Bottom Toolbar */}
-        <BottomToolbar />
+        <BottomToolbar onToggleComments={() => setIsCommentsPanelOpen(!isCommentsPanelOpen)} />
       </div>
     </StageProvider>
   )

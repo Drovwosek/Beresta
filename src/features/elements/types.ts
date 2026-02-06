@@ -597,6 +597,35 @@ export type Element =
   | ComponentSetElement
 
 // ============================================
+// COMMENTS & ANNOTATIONS
+// ============================================
+
+export interface CommentReply {
+  id: string
+  authorId: string
+  authorName: string
+  authorAvatar?: string
+  content: string
+  createdAt: string
+  updatedAt?: string
+}
+
+export interface Comment {
+  id: string
+  authorId: string
+  authorName: string
+  authorAvatar?: string
+  content: string
+  x: number  // Position on canvas
+  y: number
+  elementId?: string  // Optional: attached to element
+  resolved: boolean
+  createdAt: string
+  updatedAt?: string
+  replies: CommentReply[]
+}
+
+// ============================================
 // DEFAULTS
 // ============================================
 
