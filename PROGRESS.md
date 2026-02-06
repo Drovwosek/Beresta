@@ -270,3 +270,10 @@
 - Independent mode: отдельный контроль для каждого угла (topLeft, topRight, bottomLeft, bottomRight)
 - Переключатель между режимами
 - CornerRadius уже поддерживался в типах, но не было UI
+
+### ✅ Flip Horizontal/Vertical - ЗАВЕРШЕНА
+- Добавлены свойства scaleX и scaleY в BaseElement
+- Кнопки "Flip H" и "Flip V" в секции Position
+- Работает для всех элементов (rectangle, ellipse, image, text, и т.д.)
+- scaleX: -1 для flip horizontal, scaleY: -1 для flip vertical
+- Применяется в всех рендерерах через Konva scaleX/scaleY props

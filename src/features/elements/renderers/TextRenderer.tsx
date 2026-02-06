@@ -107,6 +107,8 @@ export function TextRenderer({ element, isSelected }: TextRendererProps) {
         width={element.autoWidth ? undefined : element.width - (textStyle.paragraphIndent || 0)}
         height={element.autoHeight ? undefined : element.height}
         rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
 
         // Text content (processed)
         text={processedText}

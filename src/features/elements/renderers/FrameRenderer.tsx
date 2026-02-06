@@ -84,6 +84,8 @@ export function FrameRenderer({ element, isSelected }: FrameRendererProps) {
       x={element.x}
       y={element.y}
       rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
       draggable={currentTool === 'select' && !element.locked}
       onClick={handleClick}
       onTap={handleClick}

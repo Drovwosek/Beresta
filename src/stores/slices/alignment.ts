@@ -230,6 +230,8 @@ export const createAlignmentSlice: SliceCreator<AlignmentActions> = (set, get) =
         width: groupWidth,
         height: groupHeight,
         rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
         parentId: null,
         order: maxOrder,
         visible: true,

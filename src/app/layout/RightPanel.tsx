@@ -209,6 +209,22 @@ function DesignPanel({ selectedElements, updateElement }: DesignPanelProps) {
             suffix="°"
           />
         </div>
+        <div className="mt-2 flex gap-2">
+          <button
+            onClick={() => updateElement(element.id, { scaleX: -element.scaleX })}
+            className="flex-1 px-3 py-1.5 text-xs bg-neutral-100 text-neutral-700 rounded hover:bg-neutral-200 transition-colors"
+            title="Отразить по горизонтали"
+          >
+            ↔ Flip H
+          </button>
+          <button
+            onClick={() => updateElement(element.id, { scaleY: -element.scaleY })}
+            className="flex-1 px-3 py-1.5 text-xs bg-neutral-100 text-neutral-700 rounded hover:bg-neutral-200 transition-colors"
+            title="Отразить по вертикали"
+          >
+            ↕ Flip V
+          </button>
+        </div>
       </Section>
 
       {/* Corner Radius - показывать для rectangle, frame */}

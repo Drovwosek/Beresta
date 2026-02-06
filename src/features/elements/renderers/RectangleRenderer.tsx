@@ -142,6 +142,8 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
         x={element.x}
         y={element.y}
         rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
         draggable={isDraggable}
         onClick={handleClick}
         onTap={handleClick}
@@ -205,6 +207,8 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
         width={element.width}
         height={element.height}
         rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
         {...imgFillProps}
         opacity={element.opacity * imageFill.opacity}
         stroke={stroke?.color}
@@ -233,6 +237,8 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
       width={element.width}
       height={element.height}
       rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
       {...fillProps}
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}

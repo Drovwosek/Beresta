@@ -41,6 +41,8 @@ export function LineRenderer({ element, isSelected: _isSelected }: LineRendererP
       y={element.y}
       points={points}
       rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
 
       // Appearance
       stroke={stroke?.color || '#000000'}

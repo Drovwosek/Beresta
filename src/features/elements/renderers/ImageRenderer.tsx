@@ -75,6 +75,8 @@ export function ImageRenderer({ element, isSelected: _isSelected }: ImageRendere
       width={element.width}
       height={element.height}
       rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
       image={image}
       opacity={element.opacity}
       globalCompositeOperation={globalCompositeOperation}

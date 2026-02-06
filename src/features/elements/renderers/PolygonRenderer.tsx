@@ -52,6 +52,8 @@ export function PolygonRenderer({ element, isSelected: _isSelected }: PolygonRen
       y={element.y}
       points={points}
       rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
       closed={element.closed}
 
       // Appearance

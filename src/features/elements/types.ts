@@ -226,6 +226,8 @@ export interface BaseElement {
   width: number
   height: number
   rotation: number
+  scaleX: number  // 1 = normal, -1 = flipped horizontally
+  scaleY: number  // 1 = normal, -1 = flipped vertically
 
   // Hierarchy
   parentId: string | null

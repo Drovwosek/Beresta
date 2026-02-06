@@ -56,6 +56,8 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
       radiusX={element.width / 2}
       radiusY={element.height / 2}
       rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
       {...fillProps}
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}

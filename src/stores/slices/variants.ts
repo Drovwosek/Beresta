@@ -45,6 +45,8 @@ export const createVariantsSlice: SliceCreator<VariantsActions> = (set, get) => 
         width: bounds.maxX - bounds.minX,
         height: bounds.maxY - bounds.minY,
         rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
         parentId: null,
         order: maxOrder,
         visible: true,

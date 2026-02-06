@@ -58,6 +58,8 @@ export function StarRenderer({ element, isSelected: _isSelected }: StarRendererP
       y={element.y}
       points={points}
       rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
       closed={true}
 
       // Appearance

@@ -99,6 +99,8 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
         y={element.y}
         data={pathData}
         rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
         {...fillProps}
         fill={element.closed ? fillProps.fill : undefined}
         stroke={stroke?.color || '#000000'}
