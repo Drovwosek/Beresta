@@ -1,8 +1,8 @@
 import { useMemo, useCallback } from 'react'
-import { Arc } from 'react-konva'
+import { Arc, Group } from 'react-konva'
 import type { ArcElement } from '../types'
 import { useEditorStore } from '@/stores'
-import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
+import { applyFillToKonva, applyEffectsToKonva, getDropShadows, hasMultipleDropShadows } from '@/lib/gradients'
 import { useElementDrag } from '../hooks/useElementDrag'
 import { getGlobalCompositeOperation } from '@/lib/blendMode'
 
@@ -38,6 +38,9 @@ export function ArcRenderer({ element, isSelected: _isSelected }: ArcRendererPro
     return { outerRadius: outer, innerRadius: outer * element.innerRadius }
   }, [element.width, element.height, element.innerRadius])
 
+  const dropShadows = useMemo(() => getDropShadows(element.effects || []), [element.effects])
+  const hasMultipleShadows = hasMultipleDropShadows(element.effects || [])
+
   const handleClick = useCallback(
     (e: any) => {
       if (element.locked) return
@@ -55,6 +58,50 @@ export function ArcRenderer({ element, isSelected: _isSelected }: ArcRendererPro
   const handleMouseEnter = useCallback(() => setHovered(element.id), [element.id, setHovered])
   const handleMouseLeave = useCallback(() => setHovered(null), [setHovered])
 
+  const isDraggable = currentTool === 'select' && !element.locked
+
+  // Multiple shadows
+  if (hasMultipleShadows) {
+    return (
+      <Group
+        x={element.x + element.width / 2}
+        y={element.y + element.height / 2}
+        rotation={element.rotation + element.startAngle}
+        draggable={isDraggable}
+        onClick={handleClick}
+        onTap={handleClick}
+        onDragEnd={handleDragEnd}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        globalCompositeOperation={globalCompositeOperation}
+      >
+        {dropShadows.map((shadow, index) => {
+          const isLast = index === dropShadows.length - 1
+          return (
+            <Arc
+              key={index}
+              innerRadius={innerRadius}
+              outerRadius={outerRadius}
+              angle={element.endAngle - element.startAngle}
+              {...(isLast ? fillProps : { fill: 'transparent' })}
+              stroke={isLast ? stroke?.color : undefined}
+              strokeWidth={isLast ? stroke?.width || 0 : 0}
+              dash={isLast ? stroke?.dash : undefined}
+              shadowEnabled={true}
+              shadowOffsetX={shadow.offsetX}
+              shadowOffsetY={shadow.offsetY}
+              shadowBlur={shadow.blur}
+              shadowColor={shadow.color}
+              shadowOpacity={shadow.opacity}
+              listening={false}
+            />
+          )
+        })}
+      </Group>
+    )
+  }
+
+  // Single/no shadow
   return (
     <Arc
       id={element.id}
@@ -70,7 +117,7 @@ export function ArcRenderer({ element, isSelected: _isSelected }: ArcRendererPro
       strokeWidth={stroke?.width || 0}
       dash={stroke?.dash}
       {...effectsProps}
-      draggable={currentTool === 'select' && !element.locked}
+      draggable={isDraggable}
       onClick={handleClick}
       onTap={handleClick}
       onDragEnd={handleDragEnd}

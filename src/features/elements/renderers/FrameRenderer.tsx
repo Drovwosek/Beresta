@@ -2,7 +2,7 @@ import { useMemo, useCallback } from 'react'
 import { Rect, Group, Text } from 'react-konva'
 import type { FrameElement } from '../types'
 import { useEditorStore } from '@/stores'
-import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
+import { applyFillToKonva, applyEffectsToKonva, getDropShadows, hasMultipleDropShadows } from '@/lib/gradients'
 import { getGlobalCompositeOperation } from '@/lib/blendMode'
 import { ElementRenderer } from './ElementRenderer'
 
@@ -51,6 +51,9 @@ export function FrameRenderer({ element, isSelected }: FrameRendererProps) {
           ],
     [element.cornerRadius]
   )
+
+  const dropShadows = useMemo(() => getDropShadows(element.effects || []), [element.effects])
+  const hasMultipleShadows = hasMultipleDropShadows(element.effects || [])
 
   const handleClick = useCallback(
     (e: any) => {
@@ -111,17 +114,45 @@ export function FrameRenderer({ element, isSelected }: FrameRendererProps) {
       />
 
       {/* Frame background */}
-      <Rect
-        width={element.width}
-        height={element.height}
-        {...fillProps}
-        stroke={stroke?.color || '#CCCCCC'}
-        strokeWidth={stroke?.width || 1}
-        dash={stroke?.dash}
-        {...effectsProps}
-        cornerRadius={cornerRadius}
-        globalCompositeOperation={globalCompositeOperation}
-      />
+      {hasMultipleShadows ? (
+        <>
+          {dropShadows.map((shadow, index) => {
+            const isLast = index === dropShadows.length - 1
+            return (
+              <Rect
+                key={index}
+                width={element.width}
+                height={element.height}
+                {...(isLast ? fillProps : { fill: 'transparent' })}
+                stroke={isLast ? stroke?.color || '#CCCCCC' : undefined}
+                strokeWidth={isLast ? stroke?.width || 1 : 0}
+                dash={isLast ? stroke?.dash : undefined}
+                shadowEnabled={true}
+                shadowOffsetX={shadow.offsetX}
+                shadowOffsetY={shadow.offsetY}
+                shadowBlur={shadow.blur}
+                shadowColor={shadow.color}
+                shadowOpacity={shadow.opacity}
+                cornerRadius={cornerRadius}
+                globalCompositeOperation={isLast ? globalCompositeOperation : undefined}
+                listening={false}
+              />
+            )
+          })}
+        </>
+      ) : (
+        <Rect
+          width={element.width}
+          height={element.height}
+          {...fillProps}
+          stroke={stroke?.color || '#CCCCCC'}
+          strokeWidth={stroke?.width || 1}
+          dash={stroke?.dash}
+          {...effectsProps}
+          cornerRadius={cornerRadius}
+          globalCompositeOperation={globalCompositeOperation}
+        />
+      )}
 
       {/* Render children */}
       {children.map((child) => (

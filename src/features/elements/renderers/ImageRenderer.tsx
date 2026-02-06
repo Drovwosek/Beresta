@@ -1,7 +1,8 @@
 import { useCallback, useMemo } from 'react'
-import { Image } from 'react-konva'
+import { Image, Group } from 'react-konva'
 import useImage from 'use-image'
 import { useEditorStore } from '@/stores'
+import { getDropShadows, hasMultipleDropShadows } from '@/lib/gradients'
 import type { ImageElement } from '../types'
 import { useElementDrag } from '../hooks/useElementDrag'
 import { getGlobalCompositeOperation } from '@/lib/blendMode'
@@ -26,6 +27,8 @@ export function ImageRenderer({ element, isSelected: _isSelected }: ImageRendere
     () => getGlobalCompositeOperation(element.blendMode),
     [element.blendMode]
   )
+  const dropShadows = useMemo(() => getDropShadows(element.effects || []), [element.effects])
+  const hasMultipleShadows = hasMultipleDropShadows(element.effects || [])
 
   const handleClick = useCallback(
     (e: any) => {
@@ -67,6 +70,50 @@ export function ImageRenderer({ element, isSelected: _isSelected }: ImageRendere
 
   if (!element.visible) return null
 
+  const isDraggable = currentTool === 'select' && !element.locked
+
+  // Multiple shadows
+  if (hasMultipleShadows) {
+    return (
+      <Group
+        x={element.x}
+        y={element.y}
+        rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
+        draggable={isDraggable}
+        onClick={handleClick}
+        onTap={handleClick}
+        onDragEnd={handleDragEnd}
+        onTransformEnd={handleTransformEnd}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        globalCompositeOperation={globalCompositeOperation}
+      >
+        {dropShadows.map((shadow, index) => {
+          const isLast = index === dropShadows.length - 1
+          return (
+            <Image
+              key={index}
+              width={element.width}
+              height={element.height}
+              image={image}
+              opacity={isLast ? element.opacity : 0}
+              shadowEnabled={true}
+              shadowOffsetX={shadow.offsetX}
+              shadowOffsetY={shadow.offsetY}
+              shadowBlur={shadow.blur}
+              shadowColor={shadow.color}
+              shadowOpacity={shadow.opacity}
+              listening={false}
+            />
+          )
+        })}
+      </Group>
+    )
+  }
+
+  // Single/no shadow
   return (
     <Image
       id={element.id}
@@ -75,12 +122,12 @@ export function ImageRenderer({ element, isSelected: _isSelected }: ImageRendere
       width={element.width}
       height={element.height}
       rotation={element.rotation}
-        scaleX={element.scaleX}
-        scaleY={element.scaleY}
+      scaleX={element.scaleX}
+      scaleY={element.scaleY}
       image={image}
       opacity={element.opacity}
       globalCompositeOperation={globalCompositeOperation}
-      draggable={currentTool === 'select' && !element.locked}
+      draggable={isDraggable}
       onClick={handleClick}
       onTap={handleClick}
       onDragEnd={handleDragEnd}

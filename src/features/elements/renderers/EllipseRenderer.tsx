@@ -1,8 +1,8 @@
 import { useMemo, useCallback } from 'react'
-import { Ellipse } from 'react-konva'
+import { Ellipse, Group } from 'react-konva'
 import type { EllipseElement } from '../types'
 import { useEditorStore } from '@/stores'
-import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
+import { applyFillToKonva, applyEffectsToKonva, getDropShadows, hasMultipleDropShadows } from '@/lib/gradients'
 import { getGlobalCompositeOperation } from '@/lib/blendMode'
 import { useElementDrag } from '../hooks/useElementDrag'
 
@@ -32,6 +32,8 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
     () => getGlobalCompositeOperation(element.blendMode),
     [element.blendMode]
   )
+  const dropShadows = useMemo(() => getDropShadows(element.effects || []), [element.effects])
+  const hasMultipleShadows = hasMultipleDropShadows(element.effects || [])
 
   const handleClick = useCallback((e: any) => {
     if (element.locked) return
@@ -47,6 +49,51 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
   const handleMouseEnter = useCallback(() => setHovered(element.id), [element.id, setHovered])
   const handleMouseLeave = useCallback(() => setHovered(null), [setHovered])
 
+  const isDraggable = currentTool === 'select' && !element.locked
+
+  // Multiple shadows
+  if (hasMultipleShadows) {
+    return (
+      <Group
+        x={element.x + element.width / 2}
+        y={element.y + element.height / 2}
+        rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
+        draggable={isDraggable}
+        onClick={handleClick}
+        onTap={handleClick}
+        onDragEnd={handleDragEnd}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        globalCompositeOperation={globalCompositeOperation}
+      >
+        {dropShadows.map((shadow, index) => {
+          const isLast = index === dropShadows.length - 1
+          return (
+            <Ellipse
+              key={index}
+              radiusX={element.width / 2}
+              radiusY={element.height / 2}
+              {...(isLast ? fillProps : { fill: 'transparent' })}
+              stroke={isLast ? stroke?.color : undefined}
+              strokeWidth={isLast ? stroke?.width || 0 : 0}
+              dash={isLast ? stroke?.dash : undefined}
+              shadowEnabled={true}
+              shadowOffsetX={shadow.offsetX}
+              shadowOffsetY={shadow.offsetY}
+              shadowBlur={shadow.blur}
+              shadowColor={shadow.color}
+              shadowOpacity={shadow.opacity}
+              listening={false}
+            />
+          )
+        })}
+      </Group>
+    )
+  }
+
+  // Single/no shadow
   return (
     <Ellipse
       id={element.id}
@@ -56,14 +103,14 @@ export function EllipseRenderer({ element, isSelected: _isSelected }: EllipseRen
       radiusX={element.width / 2}
       radiusY={element.height / 2}
       rotation={element.rotation}
-        scaleX={element.scaleX}
-        scaleY={element.scaleY}
+      scaleX={element.scaleX}
+      scaleY={element.scaleY}
       {...fillProps}
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}
       dash={stroke?.dash}
       {...effectsProps}
-      draggable={currentTool === 'select' && !element.locked}
+      draggable={isDraggable}
       onClick={handleClick}
       onTap={handleClick}
       onDragEnd={handleDragEnd}

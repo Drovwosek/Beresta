@@ -1,11 +1,10 @@
 import { useCallback, useMemo } from 'react'
-import { Line } from 'react-konva'
+import { Line, Group } from 'react-konva'
 import { useEditorStore } from '@/stores'
 import { generatePolygonPoints } from '@/lib/utils'
-import { applyFillToKonva } from '@/lib/gradients'
+import { applyFillToKonva, getDropShadows, hasMultipleDropShadows } from '@/lib/gradients'
 import type { PolygonElement } from '../types'
 import { useElementDrag } from '../hooks/useElementDrag'
-
 import { getGlobalCompositeOperation } from '@/lib/blendMode'
 interface PolygonRendererProps {
   element: PolygonElement
@@ -44,7 +43,55 @@ export function PolygonRenderer({ element, isSelected: _isSelected }: PolygonRen
     () => getGlobalCompositeOperation(element.blendMode),
     [element.blendMode]
   )
+  const dropShadows = useMemo(() => getDropShadows(element.effects || []), [element.effects])
+  const hasMultipleShadows = hasMultipleDropShadows(element.effects || [])
 
+  const isDraggable = currentTool === 'select' && !element.locked
+
+  // Multiple shadows
+  if (hasMultipleShadows) {
+    return (
+      <Group
+        x={element.x}
+        y={element.y}
+        rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
+        draggable={isDraggable}
+        onClick={handleClick}
+        onTap={handleClick}
+        onDragEnd={handleDragEnd}
+        globalCompositeOperation={globalCompositeOperation}
+      >
+        {dropShadows.map((shadow, index) => {
+          const isLast = index === dropShadows.length - 1
+          return (
+            <Line
+              key={index}
+              points={points}
+              closed={element.closed}
+              {...(isLast ? fillProps : { fill: 'transparent' })}
+              stroke={isLast ? stroke?.color : undefined}
+              strokeWidth={isLast ? stroke?.width || 0 : 0}
+              strokeEnabled={isLast && !!stroke}
+              dash={isLast ? stroke?.dash : undefined}
+              lineCap={stroke?.cap || 'round'}
+              lineJoin={stroke?.join || 'round'}
+              shadowEnabled={true}
+              shadowOffsetX={shadow.offsetX}
+              shadowOffsetY={shadow.offsetY}
+              shadowBlur={shadow.blur}
+              shadowColor={shadow.color}
+              shadowOpacity={shadow.opacity}
+              listening={false}
+            />
+          )
+        })}
+      </Group>
+    )
+  }
+
+  // Single/no shadow
   return (
     <Line
       // Transform
@@ -52,13 +99,12 @@ export function PolygonRenderer({ element, isSelected: _isSelected }: PolygonRen
       y={element.y}
       points={points}
       rotation={element.rotation}
-        scaleX={element.scaleX}
-        scaleY={element.scaleY}
+      scaleX={element.scaleX}
+      scaleY={element.scaleY}
       closed={element.closed}
 
       // Appearance
       {...fillProps}
-
       stroke={stroke?.color}
       strokeWidth={stroke?.width || 0}
       strokeEnabled={!!stroke}
@@ -70,7 +116,7 @@ export function PolygonRenderer({ element, isSelected: _isSelected }: PolygonRen
       // Interaction
       onClick={handleClick}
       onTap={handleClick}
-      draggable={currentTool === 'select' && !element.locked}
+      draggable={isDraggable}
       onDragEnd={handleDragEnd}
 
       // Selection

@@ -3,7 +3,7 @@ import { Rect, Group } from 'react-konva'
 import useImage from 'use-image'
 import type { RectangleElement, Element, ImageFill } from '../types'
 import { useEditorStore } from '@/stores'
-import { applyFillToKonva, applyEffectsToKonva } from '@/lib/gradients'
+import { applyFillToKonva, applyEffectsToKonva, getDropShadows, hasMultipleDropShadows } from '@/lib/gradients'
 import { getGlobalCompositeOperation } from '@/lib/blendMode'
 import { useElementDrag } from '../hooks/useElementDrag'
 
@@ -25,6 +25,8 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
   const effectsProps = useMemo(() => applyEffectsToKonva(element.effects || []), [element.effects])
   const globalCompositeOperation = useMemo(() => getGlobalCompositeOperation(element.blendMode), [element.blendMode])
   const hasMultipleFills = element.fills.length > 1
+  const dropShadows = useMemo(() => getDropShadows(element.effects || []), [element.effects])
+  const hasMultipleShadows = hasMultipleDropShadows(element.effects || [])
 
   // Image fill
   const imageFill = element.fills.find((f) => f.type === 'image') as ImageFill | undefined
@@ -137,6 +139,81 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
 
   // Render multiple fills
   if (hasMultipleFills) {
+    // Multiple fills + multiple shadows
+    if (hasMultipleShadows) {
+      return (
+        <Group
+          x={element.x}
+          y={element.y}
+          rotation={element.rotation}
+          scaleX={element.scaleX}
+          scaleY={element.scaleY}
+          draggable={isDraggable}
+          onClick={handleClick}
+          onTap={handleClick}
+          onDragEnd={handleDragEnd}
+          onTransformEnd={handleTransformEnd}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          globalCompositeOperation={globalCompositeOperation}
+        >
+          {dropShadows.map((shadow, shadowIndex) => {
+            const isLastShadow = shadowIndex === dropShadows.length - 1
+            return element.fills.map((fill, fillIndex) => {
+              const isLastFill = fillIndex === element.fills.length - 1
+
+              if (fill.type === 'image') {
+                const imgFillProps = getImageFillProps(fill, image)
+                return (
+                  <Rect
+                    key={`shadow-${shadowIndex}-fill-${fillIndex}`}
+                    width={element.width}
+                    height={element.height}
+                    {...(isLastShadow && isLastFill ? imgFillProps : {})}
+                    opacity={isLastShadow && isLastFill ? fill.opacity : 0}
+                    stroke={isLastShadow && isLastFill ? stroke?.color : undefined}
+                    strokeWidth={isLastShadow && isLastFill ? stroke?.width || 0 : 0}
+                    dash={isLastShadow && isLastFill ? stroke?.dash : undefined}
+                    shadowEnabled={true}
+                    shadowOffsetX={shadow.offsetX}
+                    shadowOffsetY={shadow.offsetY}
+                    shadowBlur={shadow.blur}
+                    shadowColor={shadow.color}
+                    shadowOpacity={shadow.opacity}
+                    cornerRadius={cornerRadius}
+                    listening={false}
+                  />
+                )
+              }
+
+              const tempElement: Element = { ...element, fills: [fill] }
+              const tempFillProps = applyFillToKonva(tempElement)
+              return (
+                <Rect
+                  key={`shadow-${shadowIndex}-fill-${fillIndex}`}
+                  width={element.width}
+                  height={element.height}
+                  {...(isLastShadow && isLastFill ? tempFillProps : { fill: 'transparent' })}
+                  stroke={isLastShadow && isLastFill ? stroke?.color : undefined}
+                  strokeWidth={isLastShadow && isLastFill ? stroke?.width || 0 : 0}
+                  dash={isLastShadow && isLastFill ? stroke?.dash : undefined}
+                  shadowEnabled={true}
+                  shadowOffsetX={shadow.offsetX}
+                  shadowOffsetY={shadow.offsetY}
+                  shadowBlur={shadow.blur}
+                  shadowColor={shadow.color}
+                  shadowOpacity={shadow.opacity}
+                  cornerRadius={cornerRadius}
+                  listening={false}
+                />
+              )
+            })
+          })}
+        </Group>
+      )
+    }
+
+    // Multiple fills + single/no shadow
     return (
       <Group
         x={element.x}
@@ -199,6 +276,53 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
   // Single fill - check if it's an image fill
   if (imageFill && image) {
     const imgFillProps = getImageFillProps(imageFill, image)
+
+    // Image fill + multiple shadows
+    if (hasMultipleShadows) {
+      return (
+        <Group
+          x={element.x}
+          y={element.y}
+          rotation={element.rotation}
+          scaleX={element.scaleX}
+          scaleY={element.scaleY}
+          draggable={isDraggable}
+          onClick={handleClick}
+          onTap={handleClick}
+          onDragEnd={handleDragEnd}
+          onTransformEnd={handleTransformEnd}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          globalCompositeOperation={globalCompositeOperation}
+        >
+          {dropShadows.map((shadow, index) => {
+            const isLast = index === dropShadows.length - 1
+            return (
+              <Rect
+                key={index}
+                width={element.width}
+                height={element.height}
+                {...(isLast ? imgFillProps : {})}
+                opacity={isLast ? element.opacity * imageFill.opacity : 0}
+                stroke={isLast ? stroke?.color : undefined}
+                strokeWidth={isLast ? stroke?.width || 0 : 0}
+                dash={isLast ? stroke?.dash : undefined}
+                shadowEnabled={true}
+                shadowOffsetX={shadow.offsetX}
+                shadowOffsetY={shadow.offsetY}
+                shadowBlur={shadow.blur}
+                shadowColor={shadow.color}
+                shadowOpacity={shadow.opacity}
+                cornerRadius={cornerRadius}
+                listening={false}
+              />
+            )
+          })}
+        </Group>
+      )
+    }
+
+    // Image fill + single/no shadow
     return (
       <Rect
         id={element.id}
@@ -225,6 +349,50 @@ export function RectangleRenderer({ element, isSelected: _isSelected }: Rectangl
         onMouseLeave={handleMouseLeave}
         globalCompositeOperation={globalCompositeOperation}
       />
+    )
+  }
+
+  // Single fill with multiple shadows
+  if (hasMultipleShadows) {
+    return (
+      <Group
+        x={element.x}
+        y={element.y}
+        rotation={element.rotation}
+        scaleX={element.scaleX}
+        scaleY={element.scaleY}
+        draggable={isDraggable}
+        onClick={handleClick}
+        onTap={handleClick}
+        onDragEnd={handleDragEnd}
+        onTransformEnd={handleTransformEnd}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        globalCompositeOperation={globalCompositeOperation}
+      >
+        {dropShadows.map((shadow, index) => {
+          const isLast = index === dropShadows.length - 1
+          return (
+            <Rect
+              key={index}
+              width={element.width}
+              height={element.height}
+              {...(isLast ? fillProps : { fill: 'transparent' })}
+              stroke={isLast ? stroke?.color : undefined}
+              strokeWidth={isLast ? stroke?.width || 0 : 0}
+              dash={isLast ? stroke?.dash : undefined}
+              shadowEnabled={true}
+              shadowOffsetX={shadow.offsetX}
+              shadowOffsetY={shadow.offsetY}
+              shadowBlur={shadow.blur}
+              shadowColor={shadow.color}
+              shadowOpacity={shadow.opacity}
+              cornerRadius={cornerRadius}
+              listening={false}
+            />
+          )
+        })}
+      </Group>
     )
   }
 

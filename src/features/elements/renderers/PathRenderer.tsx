@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Path, Circle, Line, Group } from 'react-konva'
 import { useEditorStore } from '@/stores'
-import { applyFillToKonva } from '@/lib/gradients'
+import { applyFillToKonva, getDropShadows, hasMultipleDropShadows } from '@/lib/gradients'
 import { getGlobalCompositeOperation } from '@/lib/blendMode'
 import { generateSVGPath } from '@/lib/vectorMath'
 import type { PathElement } from '../types'
@@ -51,6 +51,9 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
     [element.blendMode]
   )
 
+  const dropShadows = useMemo(() => getDropShadows(element.effects || []), [element.effects])
+  const hasMultipleShadows = hasMultipleDropShadows(element.effects || [])
+
   const handleClick = useCallback(
     (e: any) => {
       if (currentTool === 'select' && !element.locked) {
@@ -91,31 +94,73 @@ export function PathRenderer({ element, isSelected }: PathRendererProps) {
 
   if (!element.visible) return null
 
+  const isDraggable = currentTool === 'select' && !element.locked && !isDrawing
+
   return (
     <Group>
-      {/* Main path */}
-      <Path
-        x={element.x}
-        y={element.y}
-        data={pathData}
-        rotation={element.rotation}
-        scaleX={element.scaleX}
-        scaleY={element.scaleY}
-        {...fillProps}
-        fill={element.closed ? fillProps.fill : undefined}
-        stroke={stroke?.color || '#000000'}
-        strokeWidth={stroke?.width || 1}
-        opacity={element.opacity * (stroke?.opacity || 1)}
-        dash={stroke?.dash}
-        lineCap={stroke?.cap || 'round'}
-        lineJoin={stroke?.join || 'round'}
-        globalCompositeOperation={globalCompositeOperation}
-        onClick={handleClick}
-        onTap={handleClick}
-        draggable={currentTool === 'select' && !element.locked && !isDrawing}
-        onDragEnd={handleDragEnd}
-        listening={!element.locked && !isDrawing}
-      />
+      {/* Main path - multiple shadows */}
+      {hasMultipleShadows ? (
+        <Group
+          x={element.x}
+          y={element.y}
+          rotation={element.rotation}
+          scaleX={element.scaleX}
+          scaleY={element.scaleY}
+          draggable={isDraggable}
+          onClick={handleClick}
+          onTap={handleClick}
+          onDragEnd={handleDragEnd}
+          globalCompositeOperation={globalCompositeOperation}
+        >
+          {dropShadows.map((shadow, index) => {
+            const isLast = index === dropShadows.length - 1
+            return (
+              <Path
+                key={index}
+                data={pathData}
+                {...(isLast ? fillProps : {})}
+                fill={isLast && element.closed ? fillProps.fill : undefined}
+                stroke={isLast ? stroke?.color || '#000000' : 'transparent'}
+                strokeWidth={isLast ? stroke?.width || 1 : 0}
+                opacity={isLast ? element.opacity * (stroke?.opacity || 1) : 0}
+                dash={isLast ? stroke?.dash : undefined}
+                lineCap={stroke?.cap || 'round'}
+                lineJoin={stroke?.join || 'round'}
+                shadowEnabled={true}
+                shadowOffsetX={shadow.offsetX}
+                shadowOffsetY={shadow.offsetY}
+                shadowBlur={shadow.blur}
+                shadowColor={shadow.color}
+                shadowOpacity={shadow.opacity}
+                listening={false}
+              />
+            )
+          })}
+        </Group>
+      ) : (
+        <Path
+          x={element.x}
+          y={element.y}
+          data={pathData}
+          rotation={element.rotation}
+          scaleX={element.scaleX}
+          scaleY={element.scaleY}
+          {...fillProps}
+          fill={element.closed ? fillProps.fill : undefined}
+          stroke={stroke?.color || '#000000'}
+          strokeWidth={stroke?.width || 1}
+          opacity={element.opacity * (stroke?.opacity || 1)}
+          dash={stroke?.dash}
+          lineCap={stroke?.cap || 'round'}
+          lineJoin={stroke?.join || 'round'}
+          globalCompositeOperation={globalCompositeOperation}
+          onClick={handleClick}
+          onTap={handleClick}
+          draggable={isDraggable}
+          onDragEnd={handleDragEnd}
+          listening={!element.locked && !isDrawing}
+        />
+      )}
 
       {/* Segment lines for adding anchor points or bending (when editable or bend mode) */}
       {(isEditable || isBendMode) &&

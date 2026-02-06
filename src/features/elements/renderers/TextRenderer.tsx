@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Text } from 'react-konva'
+import { Text, Group } from 'react-konva'
 import { useEditorStore } from '@/stores'
-import { applyFillToKonva } from '@/lib/gradients'
+import { applyFillToKonva, getDropShadows, hasMultipleDropShadows } from '@/lib/gradients'
 import type { TextElement, TextCase, ListType } from '../types'
 import { useElementDrag } from '../hooks/useElementDrag'
 import { getGlobalCompositeOperation } from '@/lib/blendMode'
@@ -84,6 +84,9 @@ export function TextRenderer({ element, isSelected }: TextRendererProps) {
     return textStyle.lineHeight
   }, [textStyle.lineHeight, textStyle.paragraphSpacing, textStyle.fontSize])
 
+  const dropShadows = useMemo(() => getDropShadows(element.effects || []), [element.effects])
+  const hasMultipleShadows = hasMultipleDropShadows(element.effects || [])
+
   const handleClick = useCallback(() => {
     if (currentTool === 'select' && !element.locked) {
       select(element.id)
@@ -98,47 +101,100 @@ export function TextRenderer({ element, isSelected }: TextRendererProps) {
 
   if (!element.visible) return null
 
-  return (
-    <>
-      <Text
-        // Transform
-        x={element.x + (textStyle.paragraphIndent || 0)}
+  const isDraggable = currentTool === 'select' && !element.locked && !isEditing
+  const textX = element.x + (textStyle.paragraphIndent || 0)
+  const textWidth = element.autoWidth ? undefined : element.width - (textStyle.paragraphIndent || 0)
+  const textHeight = element.autoHeight ? undefined : element.height
+
+  // Multiple shadows
+  if (hasMultipleShadows) {
+    return (
+      <Group
+        x={textX}
         y={element.y}
-        width={element.autoWidth ? undefined : element.width - (textStyle.paragraphIndent || 0)}
-        height={element.autoHeight ? undefined : element.height}
         rotation={element.rotation}
         scaleX={element.scaleX}
         scaleY={element.scaleY}
-
-        // Text content (processed)
-        text={processedText}
-
-        // Text styling
-        fontFamily={textStyle.fontFamily}
-        fontSize={textStyle.fontSize}
-        fontStyle={textStyle.fontStyle}
-        fontVariant={textStyle.fontWeight.toString()}
-        align={textStyle.textAlign}
-        verticalAlign={textStyle.verticalAlign}
-        lineHeight={effectiveLineHeight}
-        letterSpacing={textStyle.letterSpacing}
-        textDecoration={textStyle.textDecoration}
-
-        // Appearance
-        {...fillProps}
-        globalCompositeOperation={globalCompositeOperation}
-
-        // Interaction
+        draggable={isDraggable}
         onClick={handleClick}
         onTap={handleClick}
         onDblClick={handleDblClick}
         onDblTap={handleDblClick}
-        draggable={currentTool === 'select' && !element.locked && !isEditing}
         onDragEnd={handleDragEnd}
+        globalCompositeOperation={globalCompositeOperation}
+      >
+        {dropShadows.map((shadow, index) => {
+          const isLast = index === dropShadows.length - 1
+          return (
+            <Text
+              key={index}
+              width={textWidth}
+              height={textHeight}
+              text={processedText}
+              fontFamily={textStyle.fontFamily}
+              fontSize={textStyle.fontSize}
+              fontStyle={textStyle.fontStyle}
+              fontVariant={textStyle.fontWeight.toString()}
+              align={textStyle.textAlign}
+              verticalAlign={textStyle.verticalAlign}
+              lineHeight={effectiveLineHeight}
+              letterSpacing={textStyle.letterSpacing}
+              textDecoration={textStyle.textDecoration}
+              {...(isLast ? fillProps : { fill: 'transparent' })}
+              shadowEnabled={true}
+              shadowOffsetX={shadow.offsetX}
+              shadowOffsetY={shadow.offsetY}
+              shadowBlur={shadow.blur}
+              shadowColor={shadow.color}
+              shadowOpacity={shadow.opacity}
+              listening={false}
+            />
+          )
+        })}
+      </Group>
+    )
+  }
 
-        // Selection
-        listening={!element.locked}
-      />
-    </>
+  // Single/no shadow
+  return (
+    <Text
+      // Transform
+      x={textX}
+      y={element.y}
+      width={textWidth}
+      height={textHeight}
+      rotation={element.rotation}
+      scaleX={element.scaleX}
+      scaleY={element.scaleY}
+
+      // Text content (processed)
+      text={processedText}
+
+      // Text styling
+      fontFamily={textStyle.fontFamily}
+      fontSize={textStyle.fontSize}
+      fontStyle={textStyle.fontStyle}
+      fontVariant={textStyle.fontWeight.toString()}
+      align={textStyle.textAlign}
+      verticalAlign={textStyle.verticalAlign}
+      lineHeight={effectiveLineHeight}
+      letterSpacing={textStyle.letterSpacing}
+      textDecoration={textStyle.textDecoration}
+
+      // Appearance
+      {...fillProps}
+      globalCompositeOperation={globalCompositeOperation}
+
+      // Interaction
+      onClick={handleClick}
+      onTap={handleClick}
+      onDblClick={handleDblClick}
+      onDblTap={handleDblClick}
+      draggable={isDraggable}
+      onDragEnd={handleDragEnd}
+
+      // Selection
+      listening={!element.locked}
+    />
   )
 }

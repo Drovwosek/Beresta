@@ -526,7 +526,7 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
  * Extracts drop-shadow effects and converts to Konva shadow props
  */
 export function applyEffectsToKonva(effects: Effect[]): Record<string, any> {
-  // Find first drop-shadow effect (Konva only supports one shadow)
+  // Find first drop-shadow effect (Konva only supports one shadow natively)
   const dropShadow = effects.find((e) => e.type === 'drop-shadow')
 
   if (!dropShadow || dropShadow.type !== 'drop-shadow') {
@@ -543,4 +543,19 @@ export function applyEffectsToKonva(effects: Effect[]): Record<string, any> {
     shadowColor: dropShadow.color,
     shadowOpacity: dropShadow.opacity,
   }
+}
+
+/**
+ * Get all drop shadows from effects array
+ * Returns array of drop shadow effects for multiple shadows rendering
+ */
+export function getDropShadows(effects: Effect[]) {
+  return effects.filter((e) => e.type === 'drop-shadow') as Extract<Effect, { type: 'drop-shadow' }>[]
+}
+
+/**
+ * Check if element has multiple drop shadows
+ */
+export function hasMultipleDropShadows(effects: Effect[]): boolean {
+  return effects.filter((e) => e.type === 'drop-shadow').length > 1
 }
