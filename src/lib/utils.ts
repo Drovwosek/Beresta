@@ -129,17 +129,24 @@ export function findNearestGuide(
  * @param element - Element with x, y, width, height
  * @param guides - Array of guides
  * @param threshold - Distance threshold (default 5px)
- * @returns Snapped position or original position
+ * @returns Snapped position and guide info for visual indicator
  */
 export function snapToGuides(
   element: { x: number; y: number; width: number; height: number },
   guides: Guide[],
   threshold: number = 5
-): { x: number; y: number; snappedX: boolean; snappedY: boolean } {
+): {
+  x: number
+  y: number
+  snappedX: boolean
+  snappedY: boolean
+  snappedGuide: { type: 'horizontal' | 'vertical'; position: number } | null
+} {
   let snappedX = false
   let snappedY = false
   let newX = element.x
   let newY = element.y
+  let snappedGuide: { type: 'horizontal' | 'vertical'; position: number } | null = null
 
   // Check vertical guides (for X position)
   // Try left edge, center, right edge
@@ -161,12 +168,15 @@ export function snapToGuides(
   if (leftSnap !== null) {
     newX = leftSnap
     snappedX = true
+    snappedGuide = { type: 'vertical', position: leftSnap }
   } else if (centerXSnap !== null) {
     newX = centerXSnap - element.width / 2
     snappedX = true
+    snappedGuide = { type: 'vertical', position: centerXSnap }
   } else if (rightSnap !== null) {
     newX = rightSnap - element.width
     snappedX = true
+    snappedGuide = { type: 'vertical', position: rightSnap }
   }
 
   // Check horizontal guides (for Y position)
@@ -189,13 +199,23 @@ export function snapToGuides(
   if (topSnap !== null) {
     newY = topSnap
     snappedY = true
+    // If already snapped to vertical, keep it; otherwise set horizontal
+    if (!snappedGuide) {
+      snappedGuide = { type: 'horizontal', position: topSnap }
+    }
   } else if (centerYSnap !== null) {
     newY = centerYSnap - element.height / 2
     snappedY = true
+    if (!snappedGuide) {
+      snappedGuide = { type: 'horizontal', position: centerYSnap }
+    }
   } else if (bottomSnap !== null) {
     newY = bottomSnap - element.height
     snappedY = true
+    if (!snappedGuide) {
+      snappedGuide = { type: 'horizontal', position: bottomSnap }
+    }
   }
 
-  return { x: newX, y: newY, snappedX, snappedY }
+  return { x: newX, y: newY, snappedX, snappedY, snappedGuide }
 }

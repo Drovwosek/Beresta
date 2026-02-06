@@ -1,7 +1,7 @@
 # Текущая задача: Snap to Guides
 
 **Начато:** 2026-02-06
-**Статус:** В процессе (58% done)
+**Статус:** В процессе (83% done)
 **Приоритет:** HIGH
 **Время оценка:** 2-3 часа
 
@@ -23,10 +23,10 @@
 - [x] Интегрировать snap в Arrow Keys (useKeyboardShortcuts)
 - [x] Snap для всех краёв элемента: left, right, top, bottom, center
 
-### Phase 3: Visual feedback
-- [ ] Создать компонент SnapIndicator.tsx
-- [ ] Показать красную линию при snap (100ms)
-- [ ] Рендерить indicator в Canvas
+### Phase 3: Visual feedback ✅ DONE
+- [x] Создать компонент SnapIndicator.tsx
+- [x] Показать красную линию при snap (100ms)
+- [x] Рендерить indicator в Canvas
 
 ### Phase 4: UI Controls
 - [ ] Добавить toggle кнопку в BottomToolbar
@@ -61,24 +61,26 @@
 
 ## Прогресс
 
-**Завершено:** 7/12 задач (58%)
-**Текущий шаг:** Визуальная индикация snap (Phase 3)
+**Завершено:** 10/12 задач (83%)
+**Текущий шаг:** UI Controls (Phase 4)
 
 ## Следующие шаги
 1. ✅ ~~Завершить утилиты snapping~~
 2. ✅ ~~Интегрировать в drag & drop~~
 3. ✅ ~~Интегрировать в keyboard movement~~
-4. 🔄 Добавить визуальную индикацию (NEXT)
-5. ⏳ Добавить UI controls
+4. ✅ ~~Добавить визуальную индикацию~~
+5. 🔄 Добавить UI controls (NEXT)
 
 ## Что реализовано
 
 ### Files changed:
-1. `src/stores/slices/types.ts` - добавлен snapToGuides в CanvasState, toggleSnapToGuides в CanvasActions
-2. `src/stores/slices/canvas.ts` - initial state и метод toggleSnapToGuides
-3. `src/lib/utils.ts` - функции findNearestGuide и snapToGuides
-4. `src/features/elements/hooks/useElementDrag.ts` - интеграция snap в drag & drop
-5. `src/lib/useKeyboardShortcuts.ts` - интеграция snap в arrow keys movement
+1. `src/stores/slices/types.ts` - добавлен snapToGuides, snapLine в CanvasState; toggleSnapToGuides, setSnapLine, clearSnapLine в CanvasActions
+2. `src/stores/slices/canvas.ts` - initial state и методы toggleSnapToGuides, setSnapLine, clearSnapLine
+3. `src/lib/utils.ts` - функции findNearestGuide и snapToGuides (с snappedGuide return)
+4. `src/features/elements/hooks/useElementDrag.ts` - интеграция snap в drag & drop с visual indicator
+5. `src/lib/useKeyboardShortcuts.ts` - интеграция snap в arrow keys movement с visual indicator
+6. `src/components/canvas/SnapIndicator.tsx` - компонент красной линии (100ms)
+7. `src/components/editor/Canvas.tsx` - рендеринг SnapIndicator
 
 ### Как работает сейчас:
 - При drag элемента проверяются все edges (left, right, top, bottom, center)
@@ -86,6 +88,8 @@
 - Если edge находится в пределах 5px от guide, элемент прилипает к guide
 - Priority: left > center > right для X, top > center > bottom для Y
 - Guides имеют приоритет над grid snapping
+- При snap показывается красная линия (1px) на 100ms в позиции guide
+- Snap indicator автоматически исчезает через 100ms
 
 ## Заметки
 - Snap работает только если snapToGuides: true
@@ -94,5 +98,5 @@
 - Threshold 5px работает в canvas coordinates (не зависит от zoom)
 
 ## Следующий коммит
-После завершения Phase 2 сделать коммит:
-"Snap to Guides - Phase 1-2 (core + integration) (58%)"
+После завершения Phase 3 сделать коммит:
+"Snap to Guides - Phase 3 (visual feedback) (83%)"

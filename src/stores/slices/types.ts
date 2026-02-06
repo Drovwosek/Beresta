@@ -104,6 +104,7 @@ export interface CanvasState {
   gridSize: number
   snapToGrid: boolean  // Snap elements to grid when moving
   snapToGuides: boolean  // Snap elements to guides when moving
+  snapLine: { type: 'horizontal' | 'vertical'; position: number } | null  // Visual snap indicator
   showRulers: boolean  // Show/Hide rulers
   guides: Guide[]  // Horizontal and vertical guides
   uiVisible: boolean  // Show/Hide UI panels
@@ -236,6 +237,8 @@ export interface CanvasActions {
   toggleGrid: () => void
   toggleSnapToGrid: () => void  // Toggle snap to grid
   toggleSnapToGuides: () => void  // Toggle snap to guides
+  setSnapLine: (type: 'horizontal' | 'vertical', position: number) => void  // Show snap indicator
+  clearSnapLine: () => void  // Hide snap indicator
   toggleRulers: () => void  // Show/Hide rulers
   addGuide: (type: 'horizontal' | 'vertical', position: number) => string  // Add guide, returns id
   removeGuide: (id: string) => void  // Remove guide

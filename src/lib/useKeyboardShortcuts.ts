@@ -66,6 +66,7 @@ export function useKeyboardShortcuts() {
   const snapToGuides = useEditorStore((s) => s.snapToGuides)
   const gridSize = useEditorStore((s) => s.gridSize)
   const guides = useEditorStore((s) => s.guides)
+  const setSnapLine = useEditorStore((s) => s.setSnapLine)
   const copyElements = useEditorStore((s) => s.copyElements)
   const pasteElements = useEditorStore((s) => s.pasteElements)
 
@@ -247,6 +248,11 @@ export function useKeyboardShortcuts() {
                 )
                 newX = snapped.x
                 newY = snapped.y
+
+                // Show snap indicator if snapped
+                if (snapped.snappedGuide) {
+                  setSnapLine(snapped.snappedGuide.type, snapped.snappedGuide.position)
+                }
               }
               // Snap to grid if enabled (and not snapped to guides)
               else if (snapToGrid) {
@@ -563,6 +569,7 @@ export function useKeyboardShortcuts() {
     snapToGuides,
     gridSize,
     guides,
+    setSnapLine,
     copyElements,
     pasteElements,
   ])

@@ -16,6 +16,7 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
   const snapToGuides = useEditorStore((s) => s.snapToGuides)
   const gridSize = useEditorStore((s) => s.gridSize)
   const guides = useEditorStore((s) => s.guides)
+  const setSnapLine = useEditorStore((s) => s.setSnapLine)
 
   // Extract primitive values to avoid dependency issues
   const offsetX = options.centerOffset?.x ?? 0
@@ -45,6 +46,11 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
         )
         newX = snapped.x
         newY = snapped.y
+
+        // Show snap indicator if snapped
+        if (snapped.snappedGuide) {
+          setSnapLine(snapped.snappedGuide.type, snapped.snappedGuide.position)
+        }
       }
       // Snap to grid if enabled (and not snapped to guides)
       else if (snapToGrid) {
@@ -83,7 +89,7 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
         moveToFrame(elementId, frameId)
       }
     },
-    [elementId, elements, findFrameAtPoint, moveToFrame, updateElement, hasOffset, offsetX, offsetY, snapToGrid, snapToGuides, gridSize, guides]
+    [elementId, elements, findFrameAtPoint, moveToFrame, updateElement, hasOffset, offsetX, offsetY, snapToGrid, snapToGuides, gridSize, guides, setSnapLine]
   )
 
   return { handleDragEnd }

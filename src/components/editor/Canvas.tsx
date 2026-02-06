@@ -10,6 +10,7 @@ import { LayoutGridOverlay } from './LayoutGridOverlay'
 import { CommentMarkers } from './CommentMarkers'
 import { Rulers } from './Rulers'
 import { Guides } from './Guides'
+import { SnapIndicator } from '../canvas/SnapIndicator'
 import { ContextMenu } from './ContextMenu'
 import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
 import type { FrameElement } from '@/features/elements/types'
@@ -610,6 +611,9 @@ export function Canvas({ stageRef }: CanvasProps) {
         <Layer listening={true}>
           <Guides />
         </Layer>
+
+        {/* Snap indicator (shows red line when snapping) */}
+        <SnapIndicator />
 
         {/* Selection layer */}
         <Layer

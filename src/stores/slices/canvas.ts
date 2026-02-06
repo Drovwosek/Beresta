@@ -15,6 +15,7 @@ export const initialCanvasState: CanvasState = {
   gridSize: 10,
   snapToGrid: false,  // Disabled by default
   snapToGuides: false,  // Disabled by default
+  snapLine: null,  // No snap indicator initially
   showRulers: true,  // Show rulers by default
   guides: [],  // No guides initially
   uiVisible: true,  // Show UI panels by default
@@ -263,6 +264,18 @@ export const createCanvasSlice: SliceCreator<CanvasActions> = (set, _get) => ({
   toggleSnapToGuides: () => {
     set((state) => {
       state.snapToGuides = !state.snapToGuides
+    })
+  },
+
+  setSnapLine: (type, position) => {
+    set((state) => {
+      state.snapLine = { type, position }
+    })
+  },
+
+  clearSnapLine: () => {
+    set((state) => {
+      state.snapLine = null
     })
   },
 
