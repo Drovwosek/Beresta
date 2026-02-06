@@ -46,6 +46,7 @@ export function useKeyboardShortcuts() {
   const zoomIn = useEditorStore((s) => s.zoomIn)
   const zoomOut = useEditorStore((s) => s.zoomOut)
   const setZoom = useEditorStore((s) => s.setZoom)
+  const updateElement = useEditorStore((s) => s.updateElement)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -142,6 +143,38 @@ export function useKeyboardShortcuts() {
           pasteStyles(selectedIds)
         }
         return
+      }
+
+      // Arrow Keys: Move selected elements
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+        // Only if elements are selected and not editing path
+        if (selectedIds.length > 0 && !activePathId && selectedAnchorIndex === null) {
+          e.preventDefault()
+
+          // Shift modifier = 10px, otherwise 1px
+          const step = e.shiftKey ? 10 : 1
+
+          // Calculate offset
+          let dx = 0
+          let dy = 0
+          if (key === 'arrowleft') dx = -step
+          if (key === 'arrowright') dx = step
+          if (key === 'arrowup') dy = -step
+          if (key === 'arrowdown') dy = step
+
+          // Move all selected elements
+          selectedIds.forEach((id) => {
+            const element = elements[id]
+            if (element && !element.locked) {
+              updateElement(id, {
+                x: element.x + dx,
+                y: element.y + dy,
+              })
+            }
+          })
+
+          return
+        }
       }
 
       // Delete: Delete anchor point or selected elements
@@ -252,5 +285,6 @@ export function useKeyboardShortcuts() {
     zoomIn,
     zoomOut,
     setZoom,
+    updateElement,
   ])
 }
