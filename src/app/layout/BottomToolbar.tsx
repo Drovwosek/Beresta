@@ -21,6 +21,8 @@ import {
   Undo2,
   Redo2,
   History,
+  Grid,
+  Magnet,
 } from 'lucide-react'
 
 interface ToolButton {
@@ -61,6 +63,10 @@ export function BottomToolbar({ onToggleComments, onToggleVersionHistory }: Bott
   const redo = useEditorStore((s) => s.redo)
   const canUndo = useEditorStore((s) => s.canUndo)
   const canRedo = useEditorStore((s) => s.canRedo)
+  const showGrid = useEditorStore((s) => s.showGrid)
+  const toggleGrid = useEditorStore((s) => s.toggleGrid)
+  const snapToGrid = useEditorStore((s) => s.snapToGrid)
+  const toggleSnapToGrid = useEditorStore((s) => s.toggleSnapToGrid)
 
   return (
     <div className="h-16 bg-white border-t border-neutral-200 flex items-center justify-center px-4 gap-4">
@@ -131,6 +137,24 @@ export function BottomToolbar({ onToggleComments, onToggleVersionHistory }: Bott
 
       <div className="w-px h-8 bg-neutral-200" />
 
+      {/* Grid Toggle */}
+      <ToolbarButton
+        icon={<Grid size={18} />}
+        label={`${showGrid ? 'Скрыть' : 'Показать'} сетку (Ctrl+')`}
+        onClick={toggleGrid}
+        active={showGrid}
+      />
+
+      {/* Snap to Grid Toggle */}
+      <ToolbarButton
+        icon={<Magnet size={18} />}
+        label={`${snapToGrid ? 'Отключить' : 'Включить'} привязку к сетке (Ctrl+Shift+')`}
+        onClick={toggleSnapToGrid}
+        active={snapToGrid}
+      />
+
+      <div className="w-px h-8 bg-neutral-200" />
+
       {/* Comments Panel Toggle */}
       <ToolbarButton
         icon={<MessageSquare size={18} />}
@@ -153,16 +177,19 @@ interface ToolbarButtonProps {
   label: string
   onClick: () => void
   disabled?: boolean
+  active?: boolean
 }
 
-function ToolbarButton({ icon, label, onClick, disabled }: ToolbarButtonProps) {
+function ToolbarButton({ icon, label, onClick, disabled, active }: ToolbarButtonProps) {
   return (
     <button
       onClick={onClick}
       disabled={disabled}
       className={cn(
         'p-2 rounded-md transition-colors',
-        'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100',
+        active
+          ? 'bg-blue-100 text-blue-600 hover:bg-blue-200'
+          : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100',
         disabled && 'opacity-40 cursor-not-allowed hover:bg-transparent'
       )}
       title={label}

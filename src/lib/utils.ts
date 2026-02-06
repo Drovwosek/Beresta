@@ -80,3 +80,13 @@ export function generateStarPoints(
 
   return points
 }
+
+/**
+ * Snap a value to the nearest grid increment
+ * @param value - Value to snap
+ * @param gridSize - Grid size (default 10)
+ * @returns Snapped value
+ */
+export function snapToGrid(value: number, gridSize: number = 10): number {
+  return Math.round(value / gridSize) * gridSize
+}

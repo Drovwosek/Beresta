@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useEditorStore } from '@/stores'
 import type { ToolType } from '@/features/tools/types'
+import { snapToGrid as snapValue } from '@/lib/utils'
 
 const toolShortcuts: Record<string, ToolType> = {
   v: 'select',
@@ -59,6 +60,9 @@ export function useKeyboardShortcuts() {
   const toggleUI = useEditorStore((s) => s.toggleUI)
   const toggleRulers = useEditorStore((s) => s.toggleRulers)
   const toggleGrid = useEditorStore((s) => s.toggleGrid)
+  const toggleSnapToGrid = useEditorStore((s) => s.toggleSnapToGrid)
+  const snapToGrid = useEditorStore((s) => s.snapToGrid)
+  const gridSize = useEditorStore((s) => s.gridSize)
   const copyElements = useEditorStore((s) => s.copyElements)
   const pasteElements = useEditorStore((s) => s.pasteElements)
 
@@ -228,9 +232,18 @@ export function useKeyboardShortcuts() {
           selectedIds.forEach((id) => {
             const element = elements[id]
             if (element && !element.locked) {
+              let newX = element.x + dx
+              let newY = element.y + dy
+
+              // Snap to grid if enabled
+              if (snapToGrid) {
+                newX = snapValue(newX, gridSize)
+                newY = snapValue(newY, gridSize)
+              }
+
               updateElement(id, {
-                x: element.x + dx,
-                y: element.y + dy,
+                x: newX,
+                y: newY,
               })
             }
           })
@@ -409,9 +422,16 @@ export function useKeyboardShortcuts() {
       }
 
       // Toggle Grid: Ctrl/Cmd + '
-      if (isCtrl && key === "'") {
+      if (isCtrl && !e.shiftKey && key === "'") {
         e.preventDefault()
         toggleGrid()
+        return
+      }
+
+      // Toggle Snap to Grid: Ctrl/Cmd + Shift + '
+      if (isCtrl && e.shiftKey && key === "'") {
+        e.preventDefault()
+        toggleSnapToGrid()
         return
       }
 
@@ -501,6 +521,9 @@ export function useKeyboardShortcuts() {
     toggleUI,
     toggleRulers,
     toggleGrid,
+    toggleSnapToGrid,
+    snapToGrid,
+    gridSize,
     copyElements,
     pasteElements,
   ])

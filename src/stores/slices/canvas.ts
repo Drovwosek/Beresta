@@ -12,6 +12,7 @@ export const initialCanvasState: CanvasState = {
   backgroundColor: '#FFFFFF',
   showGrid: true,
   gridSize: 10,
+  snapToGrid: false,  // Disabled by default
   showRulers: true,  // Show rulers by default
   uiVisible: true,  // Show UI panels by default
   clipboard: [],  // Empty clipboard initially
@@ -247,6 +248,12 @@ export const createCanvasSlice: SliceCreator<CanvasActions> = (set, _get) => ({
   toggleGrid: () => {
     set((state) => {
       state.showGrid = !state.showGrid
+    })
+  },
+
+  toggleSnapToGrid: () => {
+    set((state) => {
+      state.snapToGrid = !state.snapToGrid
     })
   },
 

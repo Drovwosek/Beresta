@@ -96,6 +96,7 @@ export interface CanvasState {
   backgroundColor: string
   showGrid: boolean
   gridSize: number
+  snapToGrid: boolean  // Snap elements to grid when moving
   showRulers: boolean  // Show/Hide rulers
   uiVisible: boolean  // Show/Hide UI panels
   clipboard: Element[]  // Copied elements for paste
@@ -225,6 +226,7 @@ export interface CanvasActions {
   setCanvasSize: (width: number, height: number) => void
   setBackgroundColor: (color: string) => void
   toggleGrid: () => void
+  toggleSnapToGrid: () => void  // Toggle snap to grid
   toggleRulers: () => void  // Show/Hide rulers
   toggleUI: () => void  // Show/Hide UI panels
   copyElements: () => void  // Copy selected elements to clipboard

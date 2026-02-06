@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { useEditorStore } from '@/stores'
+import { snapToGrid as snapValue } from '@/lib/utils'
 
 interface UseElementDragOptions {
   // For elements positioned by center (like Ellipse), provide offset
@@ -11,6 +12,8 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
   const findFrameAtPoint = useEditorStore((s) => s.findFrameAtPoint)
   const moveToFrame = useEditorStore((s) => s.moveToFrame)
   const elements = useEditorStore((s) => s.elements)
+  const snapToGrid = useEditorStore((s) => s.snapToGrid)
+  const gridSize = useEditorStore((s) => s.gridSize)
 
   // Extract primitive values to avoid dependency issues
   const offsetX = options.centerOffset?.x ?? 0
@@ -29,6 +32,12 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
       if (hasOffset) {
         newX -= offsetX
         newY -= offsetY
+      }
+
+      // Snap to grid if enabled
+      if (snapToGrid) {
+        newX = snapValue(newX, gridSize)
+        newY = snapValue(newY, gridSize)
       }
 
       // Calculate absolute position for frame detection
@@ -62,7 +71,7 @@ export function useElementDrag(elementId: string, options: UseElementDragOptions
         moveToFrame(elementId, frameId)
       }
     },
-    [elementId, elements, findFrameAtPoint, moveToFrame, updateElement, hasOffset, offsetX, offsetY]
+    [elementId, elements, findFrameAtPoint, moveToFrame, updateElement, hasOffset, offsetX, offsetY, snapToGrid, gridSize]
   )
 
   return { handleDragEnd }
