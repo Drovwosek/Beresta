@@ -14,6 +14,7 @@ import { SnapIndicator } from '../canvas/SnapIndicator'
 import { Measurements } from '../canvas/Measurements'
 import { ContextMenu } from './ContextMenu'
 import { BackgroundBlurOverlay } from './BackgroundBlurOverlay'
+import { NoiseOverlay } from './NoiseOverlay'
 import { DEFAULT_FILL, DEFAULT_CORNER_RADIUS, DEFAULT_TEXT_STYLE } from '@/features/elements/types'
 import type { FrameElement } from '@/features/elements/types'
 
@@ -633,6 +634,9 @@ export function Canvas({ stageRef }: CanvasProps) {
 
       {/* Background Blur Overlay (CSS backdrop-filter) */}
       <BackgroundBlurOverlay />
+
+      {/* Noise Overlay */}
+      <NoiseOverlay />
 
       {/* Rulers */}
       <Rulers containerWidth={stageSize.width} containerHeight={stageSize.height} />

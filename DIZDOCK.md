@@ -215,13 +215,18 @@
 
 ## 📈 Progress Tracking
 
-**Общий прогресс:** 3/25 задач (12%)
-**Текущая фаза:** Phase 1 - Figma UX Improvements
-**Текущая задача:** 1.4 Mini-map для навигации (NEXT)
+**Общий прогресс:** 8/25 задач (32%)
+**Текущая фаза:** Phase 2 - Advanced Effects
+**Текущая задача:** 2.3 Noise Effects (NEXT)
 **Завершено:**
 - 1.1 Snap to Guides ✅
 - 1.2 Auto-measurements ✅
 - 1.3 Smart Selection ✅
+- 1.5 Design Tokens / Variables ✅
+- 2.1 Background Blur ✅
+- 2.2 Multiple Drop Shadows ✅
+- 3.1 Context Menu ✅
+- 3.2 CSS Code Generation ✅
 
 ---
 

@@ -25,6 +25,9 @@ export function EffectsEditor({ effects, onChange }: EffectsEditorProps) {
       case 'background-blur':
         newEffect = { type: 'background-blur', blur: 10 }
         break
+      case 'noise':
+        newEffect = { type: 'noise', noiseType: 'gaussian', intensity: 0.1 }
+        break
     }
 
     onChange([...effects, newEffect])
@@ -55,7 +58,9 @@ export function EffectsEditor({ effects, onChange }: EffectsEditorProps) {
                   ? 'Layer Blur'
                   : effect.type === 'background-blur'
                     ? 'Background Blur'
-                    : 'Inner Shadow'}
+                    : effect.type === 'noise'
+                      ? 'Noise'
+                      : 'Inner Shadow'}
             </button>
             <button
               onClick={() => removeEffect(index)}
@@ -91,6 +96,12 @@ export function EffectsEditor({ effects, onChange }: EffectsEditorProps) {
                   onChange={(updates) => updateEffect(index, updates)}
                 />
               )}
+              {effect.type === 'noise' && (
+                <NoiseEditor
+                  effect={effect}
+                  onChange={(updates) => updateEffect(index, updates)}
+                />
+              )}
             </div>
           )}
         </div>
@@ -110,6 +121,7 @@ function AddEffectDropdown({ onAdd }: { onAdd: (type: Effect['type']) => void })
     { type: 'inner-shadow', label: 'Inner Shadow' },
     { type: 'layer-blur', label: 'Layer Blur' },
     { type: 'background-blur', label: 'Background Blur' },
+    { type: 'noise', label: 'Noise' },
   ]
 
   return (
@@ -337,6 +349,42 @@ function InnerShadowEditor({ effect, onChange }: InnerShadowEditorProps) {
           className="w-full"
         />
         <div className="text-xs text-neutral-600 text-right">{Math.round(effect.opacity * 100)}%</div>
+      </div>
+    </div>
+  )
+}
+
+interface NoiseEditorProps {
+  effect: Extract<Effect, { type: 'noise' }>
+  onChange: (updates: Partial<Effect>) => void
+}
+
+function NoiseEditor({ effect, onChange }: NoiseEditorProps) {
+  return (
+    <div className="space-y-2">
+      <div>
+        <label className="text-xs text-neutral-500">Тип</label>
+        <select
+          value={effect.noiseType}
+          onChange={(e) => onChange({ noiseType: e.target.value as 'gaussian' | 'uniform' })}
+          className="w-full px-2 py-1 text-xs bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
+        >
+          <option value="gaussian">Gaussian</option>
+          <option value="uniform">Uniform</option>
+        </select>
+      </div>
+
+      <div>
+        <label className="text-xs text-neutral-500">Интенсивность</label>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={effect.intensity * 100}
+          onChange={(e) => onChange({ intensity: parseFloat(e.target.value) / 100 })}
+          className="w-full"
+        />
+        <div className="text-xs text-neutral-600 text-right">{Math.round(effect.intensity * 100)}%</div>
       </div>
     </div>
   )
