@@ -1,4 +1,4 @@
-# Текущая задача: Multiple Drop Shadows (Множественные тени)
+# Текущая задача: Context Menu (Контекстное меню)
 
 **Начато:** 2026-02-06
 **Статус:** Начинаем (0% done)
@@ -6,47 +6,67 @@
 **Время оценка:** 2-3 часа
 
 ## Описание
-Поддержка до 8 внешних теней на один элемент (как в Figma).
-Сейчас поддерживается только 1 тень, нужно расширить.
+Контекстное меню (правый клик) для быстрого доступа к часто используемым операциям.
 
 ## Checklist
 
-### Phase 1: Расширить UI
-- [ ] EffectsEditor: поддержка multiple shadows
-- [ ] Кнопка "+ Add Shadow" (до 8 теней)
-- [ ] Удаление тени
-- [ ] Reorder shadows (порядок важен)
+### Phase 1: Базовое контекстное меню
+- [ ] Создать ContextMenu компонент
+- [ ] Обработка right-click на элементах
+- [ ] Позиционирование меню у курсора
+- [ ] Закрытие при клике вне меню
 
-### Phase 2: Рендеринг
-- [ ] Multiple shadows в рендерерах
-- [ ] Stacking order (первая = нижний слой)
+### Phase 2: Основные команды
+- [ ] Copy (Ctrl+C)
+- [ ] Paste (Ctrl+V)
+- [ ] Duplicate (Ctrl+D)
+- [ ] Delete (Del)
+- [ ] Lock/Unlock (Ctrl+Shift+L)
+- [ ] Show/Hide (Ctrl+Shift+H)
+
+### Phase 3: Порядок слоёв
+- [ ] Bring Forward (Ctrl+])
+- [ ] Send Backward (Ctrl+[)
+- [ ] Bring to Front (Ctrl+Shift+])
+- [ ] Send to Back (Ctrl+Shift+[)
+
+### Phase 4: Группы и стили
+- [ ] Group (Ctrl+G)
+- [ ] Ungroup (Ctrl+Shift+G)
+- [ ] Copy Styles (Ctrl+Alt+C)
+- [ ] Paste Styles (Ctrl+Alt+V)
 
 ## Технические детали
 
-### Konva Workaround
-Konva поддерживает только 1 shadow. Решение - render multiple Groups:
-
+### Структура компонента
 ```typescript
-<Group>
-  {dropShadows.map((shadow, i) => (
-    <Rect
-      key={i}
-      shadowEnabled={true}
-      shadowColor={shadow.color}
-      shadowOffsetX={shadow.offsetX}
-      shadowOffsetY={shadow.offsetY}
-      shadowBlur={shadow.blur}
-      shadowOpacity={shadow.opacity}
-      fill={i === last ? fill : 'transparent'}
-    />
-  ))}
-</Group>
+interface ContextMenuItem {
+  label: string
+  shortcut?: string
+  action: () => void
+  separator?: boolean
+  disabled?: boolean
+}
+
+<ContextMenu
+  x={mouseX}
+  y={mouseY}
+  isOpen={isOpen}
+  onClose={() => setIsOpen(false)}
+  items={menuItems}
+/>
 ```
 
+### Позиционирование
+- Показывать у курсора
+- Не выходить за границы viewport
+- Закрывать при Escape или клике вне меню
+
 ## Прогресс
-**Завершено:** 0/6 задач (0%)
+**Завершено:** 0/16 задач (0%)
 **Текущий шаг:** Phase 1 (NEXT)
 
 ## Файлы
-1. `src/components/editor/EffectsEditor.tsx`
-2. `src/features/elements/renderers/*.tsx`
+1. `src/components/ui/ContextMenu.tsx` (НОВЫЙ)
+2. `src/features/elements/renderers/ElementRenderer.tsx`
+3. `src/components/editor/Canvas.tsx`

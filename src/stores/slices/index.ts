@@ -15,6 +15,8 @@ export type {
   PrototypeState,
   CommentsState,
   HistoryState,
+  VariablesState,
+  VariablesActions,
   // Action types
   CoreActions,
   ElementsActions,
@@ -89,3 +91,4 @@ export { initialStylesState, createStylesSlice } from './styles'
 export { initialPrototypeState, createPrototypeSlice } from './prototype'
 export { initialCommentsState, createCommentsSlice } from './comments'
 export { initialHistoryState, createHistorySlice, loadAutosavedState } from './history'
+export { initialVariablesState, createVariablesSlice } from './variables'

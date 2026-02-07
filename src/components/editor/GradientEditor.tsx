@@ -3,15 +3,17 @@ import type { Fill, GradientStop, ImageFill, ImageFillMode, PatternFill, Pattern
 import { createDefaultGradientStops } from '@/lib/gradients'
 import { DEFAULT_PATTERN_FILL } from '@/features/elements/types'
 import { Plus, Trash2, Image as ImageIcon } from 'lucide-react'
+import { VariableBindButton } from './VariableBindButton'
 
 interface GradientEditorProps {
   fills: Fill[]
   onChange: (fills: Fill[]) => void
+  elementId?: string
 }
 
 type FillTypeOption = 'solid' | 'linear-gradient' | 'radial-gradient' | 'angular-gradient' | 'diamond-gradient' | 'image' | 'pattern'
 
-export function GradientEditor({ fills, onChange }: GradientEditorProps) {
+export function GradientEditor({ fills, onChange, elementId }: GradientEditorProps) {
   const [selectedFillIndex, setSelectedFillIndex] = useState(0)
   const fill = fills[selectedFillIndex] || fills[0]
   const [fillType, setFillType] = useState<FillTypeOption>(
@@ -202,6 +204,13 @@ export function GradientEditor({ fills, onChange }: GradientEditorProps) {
             }
             className="flex-1 px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
           />
+          {elementId && (
+            <VariableBindButton
+              elementId={elementId}
+              property={`fills[${selectedFillIndex}].color`}
+              filterType="color"
+            />
+          )}
         </div>
       </div>
     )

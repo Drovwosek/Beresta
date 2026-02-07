@@ -15,6 +15,7 @@ import {
   initialPrototypeState,
   initialCommentsState,
   initialHistoryState,
+  initialVariablesState,
   // Slice creators
   createCoreSlice,
   createElementsSlice,
@@ -32,6 +33,7 @@ import {
   createPrototypeSlice,
   createCommentsSlice,
   createHistorySlice,
+  createVariablesSlice,
 } from './slices'
 
 // Re-export types
@@ -52,6 +54,7 @@ const initialState = {
   ...initialPrototypeState,
   ...initialCommentsState,
   ...initialHistoryState,
+  ...initialVariablesState,
 }
 
 // ============================================
@@ -78,6 +81,7 @@ export const useEditorStore = create<EditorStore>()(
       ...createPrototypeSlice(set, get, api),
       ...createCommentsSlice(set, get, api),
       ...createHistorySlice(set, get, api),
+      ...createVariablesSlice(set, get, api),
     }))
   )
 )

@@ -21,10 +21,12 @@ import {
   Palette,
   Search,
   X,
+  Variable,
 } from 'lucide-react'
 import type { ElementType } from '@/features/elements/types'
 import { FramePresetsPanel } from '@/components/editor/FramePresetsPanel'
 import { StylesPanel } from '@/components/editor/StylesPanel'
+import { VariablesPanel } from '@/components/editor/VariablesPanel'
 
 const elementIcons: Record<ElementType, React.ReactNode> = {
   rectangle: <Square size={14} />,
@@ -44,7 +46,7 @@ const elementIcons: Record<ElementType, React.ReactNode> = {
 }
 
 export function LeftPanel() {
-  const [activeTab, setActiveTab] = useState<'layers' | 'presets' | 'styles'>('layers')
+  const [activeTab, setActiveTab] = useState<'layers' | 'presets' | 'styles' | 'variables'>('layers')
   const [searchQuery, setSearchQuery] = useState('')
   const documentName = useEditorStore((s) => s.documentName)
   const setDocumentName = useEditorStore((s) => s.setDocumentName)
@@ -141,6 +143,18 @@ export function LeftPanel() {
           <Palette className="w-4 h-4" />
           <span>Стили</span>
         </button>
+        <button
+          onClick={() => setActiveTab('variables')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-1 px-2 py-2 text-xs transition-colors',
+            activeTab === 'variables'
+              ? 'bg-white text-blue-600 border-b-2 border-blue-600'
+              : 'bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
+          )}
+        >
+          <Variable className="w-4 h-4" />
+          <span>Токены</span>
+        </button>
       </div>
 
       {/* Content */}
@@ -198,6 +212,7 @@ export function LeftPanel() {
       )}
       {activeTab === 'presets' && <FramePresetsPanel />}
       {activeTab === 'styles' && <StylesPanel />}
+      {activeTab === 'variables' && <VariablesPanel />}
     </div>
   )
 }

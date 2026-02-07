@@ -170,6 +170,11 @@ export interface HistoryState {
 // COMBINED STATE
 // ============================================
 
+export interface VariablesState {
+  variables: Record<string, import('@/features/variables/types').Variable>
+  variableBindings: Record<string, import('@/features/variables/types').VariableBinding[]>  // elementId -> bindings
+}
+
 export type EditorState = CoreState &
   ElementsState &
   SelectionState &
@@ -179,7 +184,8 @@ export type EditorState = CoreState &
   StylesState &
   PrototypeState &
   CommentsState &
-  HistoryState
+  HistoryState &
+  VariablesState
 
 // ============================================
 // ACTION TYPES
@@ -429,6 +435,18 @@ export interface HistoryActions {
 // COMBINED ACTIONS
 // ============================================
 
+export interface VariablesActions {
+  addVariable: (variable: Omit<import('@/features/variables/types').Variable, 'id'>) => string
+  updateVariable: (id: string, updates: Partial<import('@/features/variables/types').Variable>) => void
+  deleteVariable: (id: string) => void
+  bindVariable: (elementId: string, variableId: string, property: string) => void
+  unbindVariable: (elementId: string, property: string) => void
+  applyVariableBindings: () => void
+  exportVariablesJSON: () => string
+  exportVariablesCSS: () => string
+  importVariables: (json: string) => void
+}
+
 export type EditorActions = CoreActions &
   ElementsActions &
   SelectionActions &
@@ -444,7 +462,8 @@ export type EditorActions = CoreActions &
   StylesActions &
   PrototypeActions &
   CommentsActions &
-  HistoryActions
+  HistoryActions &
+  VariablesActions
 
 // ============================================
 // FULL STORE TYPE

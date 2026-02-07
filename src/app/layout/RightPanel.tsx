@@ -6,6 +6,7 @@ import { GradientEditor } from '@/components/editor/GradientEditor'
 import { EffectsEditor } from '@/components/editor/EffectsEditor'
 import { AlignmentToolbar } from '@/components/editor/AlignmentToolbar'
 import { PrototypePanel } from '@/components/editor/PrototypePanel'
+import { VariableBindButton } from '@/components/editor/VariableBindButton'
 import { Combine, Minus, Maximize2, X, Layers, Scan, EyeOff, Eye, Trash2, Component, Copy, Unlink, RotateCcw, Palette, Zap, Grid, Plus, LayoutGrid, AlignHorizontalJustifyStart, AlignVerticalJustifyStart, WrapText, MoveHorizontal, MoveVertical, Columns, Rows, Italic, Underline, Strikethrough, List, ListOrdered, Pilcrow, Link, Link2Off } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -744,6 +745,7 @@ function DesignPanel({ selectedElements, updateElement }: DesignPanelProps) {
         <GradientEditor
           fills={element.fills}
           onChange={(fills) => updateElement(element.id, { fills })}
+          elementId={element.id}
         />
       </Section>
 
@@ -752,6 +754,7 @@ function DesignPanel({ selectedElements, updateElement }: DesignPanelProps) {
         <StrokeEditor
           strokes={element.strokes}
           onChange={(strokes) => updateElement(element.id, { strokes })}
+          elementId={element.id}
         />
       </Section>
 
@@ -888,9 +891,10 @@ function PropertyInput({ label, value, onChange, suffix }: PropertyInputProps) {
 interface StrokeEditorProps {
   strokes: Element['strokes']
   onChange: (strokes: Element['strokes']) => void
+  elementId?: string
 }
 
-function StrokeEditor({ strokes, onChange }: StrokeEditorProps) {
+function StrokeEditor({ strokes, onChange, elementId }: StrokeEditorProps) {
   const stroke = strokes[0]
 
   const handleColorChange = (color: string) => {
@@ -978,6 +982,13 @@ function StrokeEditor({ strokes, onChange }: StrokeEditorProps) {
           onChange={(e) => handleColorChange(e.target.value)}
           className="flex-1 px-2 py-1 text-sm bg-neutral-50 border border-neutral-200 rounded focus:border-blue-500 focus:outline-none"
         />
+        {elementId && (
+          <VariableBindButton
+            elementId={elementId}
+            property="strokes[0].color"
+            filterType="color"
+          />
+        )}
       </div>
       <PropertyInput
         label="Толщина"
