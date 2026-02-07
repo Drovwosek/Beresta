@@ -11,29 +11,21 @@ export function EffectsEditor({ effects, onChange }: EffectsEditorProps) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null)
 
   const addEffect = (type: Effect['type']) => {
-    const newEffect: Effect =
-      type === 'drop-shadow'
-        ? {
-            type: 'drop-shadow',
-            offsetX: 0,
-            offsetY: 4,
-            blur: 8,
-            color: '#000000',
-            opacity: 0.25,
-          }
-        : type === 'layer-blur'
-          ? {
-              type: 'layer-blur',
-              blur: 4,
-            }
-          : {
-              type: 'inner-shadow',
-              offsetX: 0,
-              offsetY: 2,
-              blur: 4,
-              color: '#000000',
-              opacity: 0.25,
-            }
+    let newEffect: Effect
+    switch (type) {
+      case 'drop-shadow':
+        newEffect = { type: 'drop-shadow', offsetX: 0, offsetY: 4, blur: 8, color: '#000000', opacity: 0.25 }
+        break
+      case 'inner-shadow':
+        newEffect = { type: 'inner-shadow', offsetX: 0, offsetY: 2, blur: 4, color: '#000000', opacity: 0.25 }
+        break
+      case 'layer-blur':
+        newEffect = { type: 'layer-blur', blur: 4 }
+        break
+      case 'background-blur':
+        newEffect = { type: 'background-blur', blur: 10 }
+        break
+    }
 
     onChange([...effects, newEffect])
     setExpandedIndex(effects.length)
@@ -61,7 +53,9 @@ export function EffectsEditor({ effects, onChange }: EffectsEditorProps) {
                 ? 'Drop Shadow'
                 : effect.type === 'layer-blur'
                   ? 'Layer Blur'
-                  : 'Inner Shadow'}
+                  : effect.type === 'background-blur'
+                    ? 'Background Blur'
+                    : 'Inner Shadow'}
             </button>
             <button
               onClick={() => removeEffect(index)}
@@ -91,6 +85,12 @@ export function EffectsEditor({ effects, onChange }: EffectsEditorProps) {
                   onChange={(updates) => updateEffect(index, updates)}
                 />
               )}
+              {effect.type === 'background-blur' && (
+                <BackgroundBlurEditor
+                  effect={effect}
+                  onChange={(updates) => updateEffect(index, updates)}
+                />
+              )}
             </div>
           )}
         </div>
@@ -109,6 +109,7 @@ function AddEffectDropdown({ onAdd }: { onAdd: (type: Effect['type']) => void })
     { type: 'drop-shadow', label: 'Drop Shadow' },
     { type: 'inner-shadow', label: 'Inner Shadow' },
     { type: 'layer-blur', label: 'Layer Blur' },
+    { type: 'background-blur', label: 'Background Blur' },
   ]
 
   return (
@@ -244,6 +245,30 @@ function LayerBlurEditor({ effect, onChange }: LayerBlurEditorProps) {
 interface InnerShadowEditorProps {
   effect: Extract<Effect, { type: 'inner-shadow' }>
   onChange: (updates: Partial<Effect>) => void
+}
+
+interface BackgroundBlurEditorProps {
+  effect: Extract<Effect, { type: 'background-blur' }>
+  onChange: (updates: Partial<Effect>) => void
+}
+
+function BackgroundBlurEditor({ effect, onChange }: BackgroundBlurEditorProps) {
+  return (
+    <div className="space-y-2">
+      <div>
+        <label className="text-xs text-neutral-500">Размытие</label>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={effect.blur}
+          onChange={(e) => onChange({ blur: parseFloat(e.target.value) })}
+          className="w-full"
+        />
+        <div className="text-xs text-neutral-600 text-right">{effect.blur}px</div>
+      </div>
+    </div>
+  )
 }
 
 function InnerShadowEditor({ effect, onChange }: InnerShadowEditorProps) {

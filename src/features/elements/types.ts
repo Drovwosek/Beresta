@@ -159,7 +159,7 @@ export interface Stroke {
 // EFFECT TYPES
 // ============================================
 
-export type EffectType = 'drop-shadow' | 'inner-shadow' | 'layer-blur'
+export type EffectType = 'drop-shadow' | 'inner-shadow' | 'layer-blur' | 'background-blur'
 
 export interface DropShadowEffect {
   type: 'drop-shadow'
@@ -184,7 +184,12 @@ export interface LayerBlurEffect {
   blur: number
 }
 
-export type Effect = DropShadowEffect | InnerShadowEffect | LayerBlurEffect
+export interface BackgroundBlurEffect {
+  type: 'background-blur'
+  blur: number
+}
+
+export type Effect = DropShadowEffect | InnerShadowEffect | LayerBlurEffect | BackgroundBlurEffect
 
 // ============================================
 // TEXT TYPES
