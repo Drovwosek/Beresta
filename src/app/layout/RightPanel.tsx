@@ -7,10 +7,11 @@ import { EffectsEditor } from '@/components/editor/EffectsEditor'
 import { AlignmentToolbar } from '@/components/editor/AlignmentToolbar'
 import { PrototypePanel } from '@/components/editor/PrototypePanel'
 import { VariableBindButton } from '@/components/editor/VariableBindButton'
-import { Combine, Minus, Maximize2, X, Layers, Scan, EyeOff, Eye, Trash2, Component, Copy, Unlink, RotateCcw, Palette, Zap, Grid, Plus, LayoutGrid, AlignHorizontalJustifyStart, AlignVerticalJustifyStart, WrapText, MoveHorizontal, MoveVertical, Columns, Rows, Italic, Underline, Strikethrough, List, ListOrdered, Pilcrow, Link, Link2Off } from 'lucide-react'
+import { CodePanel } from '@/components/editor/CodePanel'
+import { Combine, Minus, Maximize2, X, Layers, Scan, EyeOff, Eye, Trash2, Component, Copy, Unlink, RotateCcw, Palette, Zap, Code, Grid, Plus, LayoutGrid, AlignHorizontalJustifyStart, AlignVerticalJustifyStart, WrapText, MoveHorizontal, MoveVertical, Columns, Rows, Italic, Underline, Strikethrough, List, ListOrdered, Pilcrow, Link, Link2Off } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-type RightPanelTab = 'design' | 'prototype'
+type RightPanelTab = 'design' | 'prototype' | 'code'
 
 export function RightPanel() {
   const [activeTab, setActiveTab] = useState<RightPanelTab>('design')
@@ -51,11 +52,28 @@ export function RightPanel() {
           <Zap size={14} />
           <span>Прототип</span>
         </button>
+        <button
+          onClick={() => setActiveTab('code')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-1 px-2 py-2 text-xs transition-colors',
+            activeTab === 'code'
+              ? 'bg-white text-blue-600 border-b-2 border-blue-600'
+              : 'bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
+          )}
+        >
+          <Code size={14} />
+          <span>Код</span>
+        </button>
       </div>
 
       {/* Prototype Tab Content */}
       {activeTab === 'prototype' && (
         <PrototypePanel />
+      )}
+
+      {/* Code Tab Content */}
+      {activeTab === 'code' && (
+        <CodePanel />
       )}
 
       {/* Design Tab Content */}
