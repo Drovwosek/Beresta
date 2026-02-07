@@ -13,6 +13,10 @@ import {
   ChevronDown,
   ChevronsUp,
   ChevronsDown,
+  Group,
+  Ungroup,
+  Pipette,
+  PaintBucket,
 } from 'lucide-react'
 
 interface ContextMenuProps {
@@ -36,8 +40,30 @@ export function ContextMenu({ x, y, elementId, onClose }: ContextMenuProps) {
   const sendToBack = useEditorStore((s) => s.sendToBack)
   const select = useEditorStore((s) => s.select)
   const clipboard = useEditorStore((s) => s.clipboard)
+  const selectedIds = useEditorStore((s) => s.selectedIds)
+  const groupSelected = useEditorStore((s) => s.groupSelected)
+  const ungroupSelected = useEditorStore((s) => s.ungroupSelected)
+  const copyStyles = useEditorStore((s) => s.copyStyles)
+  const pasteStyles = useEditorStore((s) => s.pasteStyles)
 
   const element = elementId ? elements[elementId] : null
+
+  // Adjust position to keep menu within viewport
+  useEffect(() => {
+    if (!menuRef.current) return
+
+    const menu = menuRef.current
+    const rect = menu.getBoundingClientRect()
+    const viewportWidth = window.innerWidth
+    const viewportHeight = window.innerHeight
+
+    if (x + rect.width > viewportWidth) {
+      menu.style.left = `${viewportWidth - rect.width - 8}px`
+    }
+    if (y + rect.height > viewportHeight) {
+      menu.style.top = `${viewportHeight - rect.height - 8}px`
+    }
+  }, [x, y])
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -147,6 +173,40 @@ export function ContextMenu({ x, y, elementId, onClose }: ContextMenuProps) {
         label="На задний план"
         shortcut="Ctrl+Shift+["
         onClick={() => handleAction(() => sendToBack(element.id))}
+      />
+
+      <Divider />
+
+      {/* Group / Ungroup */}
+      {selectedIds.length >= 2 && (
+        <MenuItem
+          icon={<Group size={16} />}
+          label="Сгруппировать"
+          shortcut="Ctrl+G"
+          onClick={() => handleAction(groupSelected)}
+        />
+      )}
+      {element.type === 'group' && (
+        <MenuItem
+          icon={<Ungroup size={16} />}
+          label="Разгруппировать"
+          shortcut="Ctrl+Shift+G"
+          onClick={() => handleAction(ungroupSelected)}
+        />
+      )}
+
+      {/* Copy / Paste Styles */}
+      <MenuItem
+        icon={<Pipette size={16} />}
+        label="Копировать стили"
+        shortcut="Ctrl+Alt+C"
+        onClick={() => handleAction(() => copyStyles(element.id))}
+      />
+      <MenuItem
+        icon={<PaintBucket size={16} />}
+        label="Вставить стили"
+        shortcut="Ctrl+Alt+V"
+        onClick={() => handleAction(() => pasteStyles([element.id]))}
       />
 
       <Divider />
